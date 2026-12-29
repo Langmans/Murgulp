@@ -1,0 +1,53 @@
+local _, ns = ...
+
+-- What a view is: everything the controller asks of one, each doing nothing here. A view is made with
+-- View.New and has its own version of what it shows; how that looks is up to the view. The addon's own
+-- is the window (Window.lua); tools/text-view.lua draws the same game as text.
+
+---@type Addon
+local Addon = ns
+local L = Addon.L
+
+local View = {} --[[@as AddonView]]
+View.__index = View
+Addon.View = View
+
+---@param view table its own methods
+---@return AddonView
+function View.New(view)
+    return setmetatable(view, View) --[[@as AddonView]]
+end
+
+---Shows or hides the whole view. The controller comes along for the player's keys and the time.
+---@param shown boolean
+---@param controller AddonController
+function View:SetShown(shown, controller) end
+
+---A level begins: every potion is there again.
+---@param game AddonGame
+function View:ShowLevel(game) end
+
+---A potion was drunk.
+---@param cell number
+function View:TakePotion(cell) end
+
+---Something happened: a moment for a sound or an effect.
+---@param event AddonGameEvent
+function View:OnEvent(event) end
+
+---Draws what moves and changes, once per frame.
+---@param game AddonGame
+---@param best number the best score so far
+function View:Draw(game, best) end
+
+---What to say across the maze.
+---@param game AddonGame
+---@return string text "" while playing
+function View.Message(game)
+    local state = game:State()
+    if state == "over" then return L.OVER end
+    if game.paused then return L.PAUSED end
+    if state == "ready" then return L.READY end
+    if state == "cleared" then return L.CLEARED:format(game.level + 1) end
+    return ""
+end

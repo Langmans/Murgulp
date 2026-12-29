@@ -1,0 +1,189 @@
+---@meta
+-- The addon's own types, for the language server only: not in the .toc.
+
+---@class Addon: AceAddon, AceConsole-3.0, AceEvent-3.0
+---@field L table<string, string> the texts in the client's language
+---@field NAME string the folder's name
+---@field SLASH_ALIAS string the slash command's short name
+---@field isEra boolean Classic Era rather than WoW: Forever
+---@field db AddonDB
+---@field StateMachine AddonStateMachine
+---@field Maze AddonMaze
+---@field HunterKinds AddonHunterKind[]
+---@field HunterStates table<string, AddonHunterState>
+---@field Game AddonGame
+---@field View AddonView
+---@field Controller AddonController
+---@field WindowView AddonWindowView
+---@field controller AddonController the one of the window
+---@field DevOptions? fun(self: Addon): table only in a copy straight from the repository
+
+---@class AddonDB: AceDBObject-3.0
+---@field profile AddonProfile
+---@field global AddonGlobal
+
+---@class AddonProfile
+
+---@class AddonGlobal
+---@field best number the best score
+---@field dev? AddonDevData
+
+---@class AddonDevData
+---@field on boolean the dev screenshots are switched on
+---@field shots table<string, string> when each kind was shot, which finds its screenshot
+
+---@class AddonCommand
+---@field args string what it takes, for the list
+---@field help string what it does
+---@field run fun(rest: string)
+
+---@class AddonState
+---@field enter? fun(owner: any, arg?: string|number)
+---@field update? fun(owner: any, dt: number, time: number)
+---@field leave? fun(owner: any)
+
+---@class AddonStateMachine
+---@field owner table
+---@field states table<string, AddonState>
+---@field name string the state it is in
+---@field time number seconds in it
+---@field New fun(owner: table, states: table<string, AddonState>): AddonStateMachine
+---@field Go fun(self: AddonStateMachine, name: string, arg?: string|number)
+---@field Update fun(self: AddonStateMachine, dt: number)
+
+---@class AddonMaze
+---@field WIDTH number
+---@field HEIGHT number
+---@field UP number
+---@field LEFT number
+---@field DOWN number
+---@field RIGHT number
+---@field DX number[] per direction
+---@field DY number[] per direction
+---@field START number the murloc's cell
+---@field EXIT number the cell outside the door
+---@field HOME number the middle of the house
+---@field count { potion: number, big: number }
+---@field toExit table<number, number> steps from each cell
+---@field toHome table<number, number> steps from each cell
+---@field Index fun(x: number, y: number): number
+---@field Position fun(cell: number): number, number
+---@field Kind fun(cell: number): string
+---@field Next fun(cell: number, dir: number): number?
+---@field Opposite fun(dir: number): number
+---@field IsOpen fun(cell: number?): boolean
+
+---@alias AddonGameEvent "level"|"potion"|"shield"|"shieldEnd"|"slay"|"death"|"extraLife"|"cleared"|"over"
+
+---@class AddonActor
+---@field cell number where it is, or comes from
+---@field next? number the cell it goes to
+---@field progress number how far, 0 to 1
+---@field dir number
+
+---@class AddonPlayer: AddonActor
+---@field wanted? number the direction asked for
+
+---@class AddonHunterKind
+---@field key string
+---@field cornerX number where it rests
+---@field cornerY number
+---@field wait number seconds in the house at the start
+---@field target fun(game: AddonGame, hunter: AddonHunter): number, number
+
+---@class AddonHunterState
+---@field enter? fun(hunter: AddonHunter)
+---@field update? fun(hunter: AddonHunter, dt: number, time: number)
+---@field leave? fun(hunter: AddonHunter)
+---@field steer? fun(hunter: AddonHunter): number?
+
+---@class AddonHunter: AddonActor
+---@field game AddonGame
+---@field kind AddonHunterKind
+---@field machine AddonStateMachine
+---@field wait number seconds to stay in the house
+---@field slain boolean during this shield
+
+---@class AddonGame
+---@field Maze AddonMaze
+---@field listener fun(game: AddonGame, event: AddonGameEvent, cell?: number)
+---@field random fun(n: number): number
+---@field machine AddonStateMachine
+---@field level number
+---@field score number
+---@field lives number
+---@field paused boolean
+---@field behind number seconds not played yet
+---@field left number potions left
+---@field potions table<number, string>
+---@field player AddonPlayer
+---@field hunters AddonHunter[]
+---@field shield number seconds of it left
+---@field slain number hunters, during this shield
+---@field phase number
+---@field phaseTime number
+---@field New fun(listener: (fun(game: AddonGame, event: AddonGameEvent, cell?: number)), random: (fun(n: number): number)): AddonGame
+---@field Tell fun(self: AddonGame, event: AddonGameEvent, cell?: number)
+---@field State fun(self: AddonGame): string
+---@field StartLevel fun(self: AddonGame, level: number)
+---@field PlaceAll fun(self: AddonGame)
+---@field IsScattering fun(self: AddonGame): boolean
+---@field ShieldTime fun(self: AddonGame): number
+---@field HunterSpeed fun(self: AddonGame, hunter: AddonHunter): number
+---@field Where fun(self: AddonGame, actor: AddonActor): number, number
+---@field Turn fun(self: AddonGame, dir: number)
+---@field AddScore fun(self: AddonGame, points: number)
+---@field Drink fun(self: AddonGame)
+---@field StartShield fun(self: AddonGame)
+---@field EndShield fun(self: AddonGame)
+---@field UpdateTimers fun(self: AddonGame, dt: number)
+---@field Meet fun(self: AddonGame, hunter: AddonHunter)
+---@field Play fun(self: AddonGame, dt: number)
+---@field Advance fun(self: AddonGame, elapsed: number)
+
+---@class AddonView
+---@field New fun(view: table): AddonView
+---@field SetShown fun(self: AddonView, shown: boolean, controller: AddonController)
+---@field ShowLevel fun(self: AddonView, game: AddonGame)
+---@field TakePotion fun(self: AddonView, cell: number)
+---@field OnEvent fun(self: AddonView, event: AddonGameEvent)
+---@field Draw fun(self: AddonView, game: AddonGame, best: number)
+---@field Message fun(game: AddonGame): string
+
+---@class AddonFigure
+---@field body Texture
+---@field eye Texture
+
+---@class AddonWindowView: AddonView
+---@field COLORS table<string, number[]>
+---@field CELL number the size of a cell
+---@field Build fun(self: AddonWindowView, controller: AddonController)
+---@field frame Frame
+---@field board Frame
+---@field score FontString
+---@field best FontString
+---@field lives FontString
+---@field level FontString
+---@field message FontString
+---@field drops ObjectPool
+---@field bigs ObjectPool
+---@field potions table<number, Texture>
+---@field shield Texture
+---@field murloc AddonFigure
+---@field hunters AddonFigure[]
+
+---@class AddonController
+---@field view AddonView
+---@field store AddonGlobal
+---@field random fun(n: number): number
+---@field shown boolean
+---@field game AddonGame
+---@field New fun(view: AddonView, store: AddonGlobal, random: (fun(n: number): number)): AddonController
+---@field NewGame fun(self: AddonController)
+---@field OnGameEvent fun(self: AddonController, game: AddonGame, event: AddonGameEvent, cell?: number)
+---@field KeepBest fun(self: AddonController)
+---@field Open fun(self: AddonController)
+---@field Close fun(self: AddonController)
+---@field Pause fun(self: AddonController)
+---@field Key fun(self: AddonController, key: string): boolean
+---@field Tick fun(self: AddonController, elapsed: number)

@@ -1,0 +1,62 @@
+# Murgulp
+
+[![CI](https://github.com/Langmans/Murgulp/actions/workflows/ci.yml/badge.svg)](https://github.com/Langmans/Murgulp/actions/workflows/ci.yml)
+![Coverage](https://img.shields.io/badge/coverage-100%25-brightgreen)
+![WoW Forever](https://img.shields.io/badge/WoW-Forever%20(16001)-c79c6e)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
+A maze game with a murloc, in a window in World of Warcraft: slurp up all the health potions while four
+adventurers hunt you. A big potion gives Divine Shield: for a few seconds they flee, and you can catch
+them.
+
+![The maze: the murloc in its bubble, and adventurers fleeing from it](docs/game.svg)
+
+## Playing
+
+`/gulp` (or `/murgulp`) opens the game and puts it away, paused.
+
+| Key | |
+|---|---|
+| Arrows or W A S D | swim |
+| P | pause, go on, or a new game |
+| Esc | close |
+
+Every other key keeps doing what it does. In a fight the game pauses and closes by itself.
+
+| Adventurer | Hunts by |
+|---|---|
+| Warrior (brown) | charging straight at you |
+| Rogue (yellow) | cutting you off from ahead |
+| Hunter (green) | coming from the other side than the warrior |
+| Mage (blue) | keeping at range: close by, he backs off to his corner |
+
+A potion is 10 points, a big one 50. Adventurers caught in one bubble are worth 200, 400, 800 and 1600.
+At 10000 points you get a life. Every level they are faster, and the bubble is shorter.
+
+## Technical
+
+Three parts that know little of each other:
+
+- **Model** (`Game/`): the rules, as state machines: one for the game, one per hunter. It never calls the
+  game client.
+- **View** (`UI/View.lua`): what a view has to be able to do. `UI/Window.lua` is the one in the game.
+- **Controller** (`UI/Controller.lua`): keys and time to the model, what happens to the view.
+
+So the game also runs without World of Warcraft, with a view that draws text:
+
+```
+lua tools/play.lua --demo   plays by itself in the terminal
+lua tools/play.lua          w, a, s or d and Enter
+lua tools/drawing.lua       draws docs/game.svg, the picture above
+```
+
+## Development
+
+- `.lua\bin\lua.exe tests\check.lua`: StyLua, WoW Lua LS (type coverage must be 100%), then the
+  specs with line coverage (must be 100%). `test --filter=x` for a partial run, `format` to
+  format, `libs` to fetch `Libs\` from the `.pkgmeta` externals. Without `.lua\` yet, run
+  `tests\setup-lua.ps1`.
+- Every name the game sees is made from the folder name (`Addon.NAME`, `Addon.Global`);
+  `tests/names_spec.lua` loads the addon as "Tester" to prove it.
+- In a copy straight from the repository, General → Development switches on screenshots of
+  the moments the in-game checks look at (`Core/Dev.lua`).

@@ -1,0 +1,21 @@
+local addonName = ...
+
+-- English, the default: a missing translation falls back to these.
+local L = LibStub("AceLocale-3.0"):NewLocale(addonName, "enUS", true)
+
+L.GENERAL = "General"
+L.HELP_OPTIONS = "opens or closes the options"
+L.HELP_PLAY = "opens or closes the game (so does the command by itself)"
+
+L.SCORE = "Score %d"
+L.BEST = "Best %d"
+L.LIVES = "Lives %d"
+L.LEVEL = "Level %d"
+L.READY = "Mrglglgl!"
+L.CLEARED = "All gone! Level %d..."
+L.PAUSED = "Paused - P to go on"
+L.OVER = "You were slain - P for a new game"
+L.KEYS = "Arrows or WASD: swim   P: pause   Esc: close"
+
+L.FIGHT = "Paused for the fight: type %s to go on."
+L.NOT_IN_COMBAT = "Not in combat."

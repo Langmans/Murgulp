@@ -1,0 +1,262 @@
+-- What is around the game's rules: the view interface, the controller, the window, and the text view that
+-- plays outside the game client (tools\).
+
+---A view that keeps every call.
+local function recorder(Addon)
+    local calls = {}
+    local view = Addon.View.New({ calls = calls })
+    for _, name in ipairs({ "SetShown", "ShowLevel", "TakePotion", "OnEvent", "Draw" }) do
+        view[name] = function(_, value)
+            calls[#calls + 1] = { name, value }
+        end
+    end
+    function view.count(name, value)
+        local n = 0
+        for _, call in ipairs(calls) do
+            if call[1] == name and (value == nil or call[2] == value) then n = n + 1 end
+        end
+        return n
+    end
+    return view
+end
+
+---@return table controller, table view, table store
+local function opened()
+    local Addon = NewClient():login().Addon
+    local view, store = recorder(Addon), { best = 70 }
+    local controller = Addon.Controller.New(view, store, function()
+        return 1
+    end)
+    controller:Open()
+    return controller, view, store
+end
+
+---@param controller table
+---@param seconds number
+local function run(controller, seconds)
+    for _ = 1, seconds * 20 do
+        controller:Tick(0.05)
+    end
+end
+
+describe("a view", function()
+    it("may leave out whatever it does not show", function()
+        local Addon = NewClient():login().Addon
+        local controller = Addon.Controller.New(Addon.View.New({}), { best = 0 }, math.random)
+        controller:Open()
+        controller:Key("LEFT")
+        run(controller, 3)
+        controller:Close()
+        assert.is_true(controller.game.score > 0)
+    end)
+
+    it("says what is going on", function()
+        local controller, view = opened()
+        local game, L = controller.game, NewClient():login().Addon.L
+        assert.are.equal(L.READY, view.Message(game))
+        game.machine:Go("playing")
+        assert.are.equal("", view.Message(game))
+        game.machine:Go("cleared")
+        assert.are.equal("All gone! Level 2...", view.Message(game))
+        game.paused = true
+        assert.are.equal(L.PAUSED, view.Message(game))
+        game.machine:Go("over")
+        assert.are.equal(L.OVER, view.Message(game))
+    end)
+end)
+
+describe("the controller", function()
+    it("hands the view the level, the potions drunk and every event", function()
+        local controller, view = opened()
+        assert.are.equal(1, view.count("SetShown", true))
+        assert.are.equal(1, view.count("ShowLevel"))
+        assert.are.equal(1, view.count("OnEvent", "level"))
+        assert.is_true(controller:Key("LEFT"))
+        run(controller, 2.1)
+        assert.is_true(controller:Key("A"))
+        run(controller, 0.3)
+        local Maze = controller.game.Maze
+        assert.are.equal(1, view.count("TakePotion", Maze.START - 1))
+        assert.is_true(view.count("OnEvent", "potion") >= 1)
+    end)
+
+    it("leaves the keys it does not use, and those to move while paused", function()
+        local controller = opened()
+        assert.is_false(controller:Key("ENTER"))
+        assert.is_true(controller:Key("P"))
+        assert.is_true(controller.game.paused)
+        assert.is_false(controller:Key("W"))
+        assert.is_true(controller:Key("P"))
+        assert.is_false(controller.game.paused)
+        assert.is_true(controller:Key("W"))
+    end)
+
+    it("puts the game away paused, and brings the same one back", function()
+        local controller, view = opened()
+        local game = controller.game
+        assert.is_true(controller:Key("ESCAPE"))
+        assert.is_false(controller.shown)
+        assert.are.equal(1, view.count("SetShown", false))
+        controller:Open()
+        assert.are.equal(game, controller.game)
+        assert.is_true(game.paused)
+    end)
+
+    it("keeps the best score, and starts a new game after the last life", function()
+        local controller, _, store = opened()
+        local game = controller.game
+        game.score = 30
+        controller:Close()
+        assert.are.equal(70, store.best)
+        game.score = 500
+        game.machine:Go("over")
+        assert.are.equal(500, store.best)
+        assert.is_false(controller:Key("W"))
+        controller:Key("P")
+        assert.are_not.equal(game, controller.game)
+        assert.are.equal(0, controller.game.score)
+    end)
+end)
+
+describe("the window", function()
+    ---@return table client, table view, table controller
+    local function window()
+        local client = NewClient():login()
+        client:slash("")
+        return client, client.Addon.WindowView, client.Addon.controller
+    end
+
+    it("opens and closes with the slash command, and by its cross", function()
+        local client, view, controller = window()
+        assert.is_true(view.frame:IsShown())
+        assert.are.equal(view.frame, _G[client.Addon.Global("Window")])
+        client:slash("play")
+        assert.is_false(view.frame:IsShown())
+        client:slash("")
+        for _, frame in ipairs(client.frames) do
+            if frame.template == "UIPanelCloseButton" then frame.scripts.OnClick(frame) end
+        end
+        assert.is_false(controller.shown)
+        assert.are.same({}, client.errors)
+    end)
+
+    it("keeps the keys it uses, and lets the others through", function()
+        local _, view = window()
+        local press = view.frame.scripts.OnKeyDown
+        press(view.frame, "LEFT")
+        assert.is_false(view.frame.propagates)
+        press(view.frame, "ENTER")
+        assert.is_true(view.frame.propagates)
+    end)
+
+    it("lets key bindings with Shift, Ctrl or Alt through", function()
+        local client, view, controller = window()
+        client.modifier = true
+        view.frame.scripts.OnKeyDown(view.frame, "P")
+        assert.is_true(view.frame.propagates)
+        assert.is_false(controller.game.paused)
+    end)
+
+    it("keeps the best score at a reload in the middle of a game", function()
+        local client, _, controller = window()
+        controller.game.score = 5000
+        client:fire("PLAYER_LOGOUT")
+        assert.are.equal(5000, client.Addon.db.global.best)
+    end)
+
+    it("has no best score to keep when nothing was played", function()
+        local client = NewClient():login()
+        client:fire("PLAYER_LOGOUT")
+        -- AceDB leaves the defaults out of what is saved.
+        assert.is_nil(client.Addon.db.global.best)
+        assert.are.same({}, client.errors)
+    end)
+
+    it("goes away for a fight, and does not open during one", function()
+        local client, view = window()
+        client.inCombat = true
+        view.frame.scripts.OnKeyDown(view.frame, "LEFT")
+        client:fire("PLAYER_REGEN_DISABLED")
+        assert.is_false(view.frame:IsShown())
+        assert.is_true(client:printedContains("/" .. client.Addon.SLASH_ALIAS))
+        local lines = #client.printed
+        client:fire("PLAYER_REGEN_DISABLED")
+        assert.are.equal(lines, #client.printed)
+        client:slash("")
+        assert.is_false(view.frame:IsShown())
+        assert.is_true(client:printedContains("Not in combat."))
+    end)
+
+    it("shows every potion, takes away the drunk ones and brings them back with the next level", function()
+        local client, view, controller = window()
+        local count, game = controller.game.Maze.count, controller.game
+        assert.are.equal(count.potion, view.drops:GetNumActive())
+        assert.are.equal(count.big, view.bigs:GetNumActive())
+        game.machine:Go("playing")
+        game.player.cell = game.Maze.Index(2, 2)
+        controller:Tick(0.02)
+        assert.are.equal(count.big - 1, view.bigs:GetNumActive())
+        controller:Key("RIGHT")
+        client:advance(0.4)
+        assert.is_true(view.drops:GetNumActive() < count.potion)
+        game:StartLevel(2)
+        assert.are.equal(count.potion, view.drops:GetNumActive())
+        assert.are.equal(count.big, view.bigs:GetNumActive())
+    end)
+
+    it("draws everyone where they are, coloured by how they are", function()
+        local _, view, controller = window()
+        local game = controller.game
+        local hunters = game.hunters
+        local _, _, _, x, y = view.murloc.body:GetPoint()
+        assert.are.same({ 9.5 * 22, -15.5 * 22 }, { x, y })
+        assert.is_false(view.shield:IsShown())
+        local own = view.hunters[1].body.color
+        game.paused = true
+        game.shield = 5
+        hunters[1].machine:Go("fleeing")
+        hunters[2].machine:Go("spirit")
+        controller:Tick(0)
+        assert.is_true(view.shield:IsShown())
+        assert.are_not.same(own, view.hunters[1].body.color)
+        assert.are.equal(0.35, view.hunters[2].body.color[4])
+        -- Nearly over: it blinks.
+        local blue = view.hunters[1].body.color
+        game.shield = 0.05
+        controller:Tick(0)
+        assert.is_false(view.shield:IsShown())
+        assert.are_not.same(blue, view.hunters[1].body.color)
+    end)
+
+    it("lets a slain murloc shrink away", function()
+        local _, view, controller = window()
+        local whole = view.murloc.body:GetWidth()
+        controller.game.machine:Go("dying")
+        controller:Tick(0.25)
+        controller:Tick(0.25)
+        assert.is_true(view.murloc.body:GetWidth() < whole)
+        assert.is_false(view.murloc.eye:IsShown())
+    end)
+end)
+
+describe("outside the game client", function()
+    it("the game plays by itself as text, with the same model and controller", function()
+        local Addon = dofile("tools/load.lua")()
+        local last
+        local view = dofile("tools/text-view.lua")(Addon, function(text)
+            last = text
+        end)
+        math.randomseed(3)
+        local controller = Addon.Controller.New(view, { best = 0 }, math.random)
+        local bot = dofile("tools/bot.lua")(Addon)
+        controller:Open()
+        assert.is_truthy(last:find("Score 0  Best 0  Lives 3  Level 1\n###################\n#o...#", 1, true))
+        assert.is_truthy(last:find("M", 1, true))
+        for _ = 1, 20 * 20 do
+            controller.game:Turn(bot(controller.game) or 1)
+            controller:Tick(0.05)
+        end
+        assert.is_true(controller.game.score > 300)
+        assert.are.equal("level", view.events[1])
+    end)
+end)

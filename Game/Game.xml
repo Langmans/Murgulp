@@ -1,0 +1,7 @@
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
+    <!-- The model: no file here calls the game client, so tools/play.lua runs them without it. -->
+    <Script file="StateMachine.lua"/>
+    <Script file="Maze.lua"/>
+    <Script file="Hunters.lua"/>
+    <Script file="Game.lua"/>
+</Ui>
