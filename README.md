@@ -62,10 +62,8 @@ same score: [how that works](docs/scores.md). The switch on that page leaves you
 
 ## On your desktop
 
-The same game also runs [in a window of its own](docs/desktop.md), without World of Warcraft: with stone boards,
-music and the murloc's wet feet, out of your own installation.
-
-![The game in its own window, on the board of Blackfathom Deeps](docs/desktop.jpg)
+The same game also runs in a window of its own, without World of Warcraft, with music and a choice of themes:
+[Murgulp Desktop](https://github.com/Langmans/Murgulp-Desktop).
 
 ## Technical
 
@@ -76,7 +74,7 @@ Three parts that know little of each other:
 - **View** (`UI/View.lua`): what a view has to be able to do. `UI/Window.lua` is the one in the game.
 - **Controller** (`UI/Controller.lua`): keys and time to the model, what happens to the view.
 
-So the game also runs without World of Warcraft: in [a window of its own](docs/desktop.md), and with a view
+So the game also runs without World of Warcraft: in [a window of its own](https://github.com/Langmans/Murgulp-Desktop), and with a view
 that draws text:
 
 ```

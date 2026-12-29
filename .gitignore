@@ -15,6 +15,3 @@ Libs/
 .luarocks/
 coverage/
 .release/
-
-# Icons and sounds of the game for tools/desktop, out of the game on this computer: not ours to share.
-.art/

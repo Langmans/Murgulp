@@ -9,5 +9,5 @@
 - Difficulty: Easy, Normal (the speeds and times of the arcade classic) and Hard, each with its own best score.
 - `/gulp demo`: the game plays by itself.
 - An option to tell your guild, group or everyone near about a cleared level; off at first.
-- In the repository: the game [in a window of its own](docs/desktop.md), without World of Warcraft, with music and the murloc's wet feet.
+- The game without World of Warcraft, in a window of its own: [Murgulp Desktop](https://github.com/Langmans/Murgulp-Desktop).
 - Guild scores: the best of guild members who have the addon, each checked by playing its game over, and to be watched.
