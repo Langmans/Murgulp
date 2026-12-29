@@ -1,7 +1,8 @@
 local _, ns = ...
 
--- The view in the game client: a window with the maze, everyone in it as a simple coloured disc with an
--- eye that looks where it goes. Made when it is first shown.
+-- The view in the game client: a window with the maze, and everyone in it as an icon of the game in a
+-- coloured ring, or as a plain coloured disc with an eye that looks where it goes, as the player likes.
+-- Made when it is first shown.
 
 ---@type Addon
 local Addon = ns
@@ -34,9 +35,26 @@ local COLORS = {
     mage = { 0.25, 0.78, 0.92 },
 }
 
+-- The figures' icons; a hunter has its class's.
+---@type table<string, string>
+local ICONS = {
+    murloc = "INV_Misc_Head_Murloc_01",
+    fleeing = "Spell_Nature_Polymorph",
+    big = "INV_Potion_54",
+    warrior = "ClassIcon_Warrior",
+    rogue = "ClassIcon_Rogue",
+    hunter = "ClassIcon_Hunter",
+    mage = "ClassIcon_Mage",
+}
+-- An icon's own border stays out of sight.
+local INSET = 0.08
+-- In cells: a figure with its ring, the icon in it, and a plain disc.
+local RING_SIZE, ICON_SIZE, DISC_SIZE = 1.3, 1.12, 0.9
+
 local WindowView = Addon.View.New({}) --[[@as AddonWindowView]]
 Addon.WindowView = WindowView
 WindowView.COLORS, WindowView.CELL = COLORS, CELL
+WindowView.ICONS, WindowView.RING_SIZE, WindowView.ICON_SIZE = ICONS, RING_SIZE, ICON_SIZE
 
 ---@param texture Texture
 ---@param color string a key of COLORS
@@ -68,10 +86,36 @@ local function Disc(layer, level, size, color)
     return disc
 end
 
+---Puts an icon of the game in a round texture.
+---@param texture Texture
+---@param name string a key of ICONS
+---@param mirrored? boolean
+local function SetIcon(texture, name, mirrored)
+    texture:SetTexture("Interface\\Icons\\" .. ICONS[name])
+    local left, right = INSET, 1 - INSET
+    if mirrored then
+        left, right = right, left
+    end
+    texture:SetTexCoord(left, right, INSET, 1 - INSET)
+end
+
 ---@param color string
 ---@return AddonFigure
 local function Figure(color)
-    return { body = Disc("OVERLAY", 1, CELL * 0.9, color), eye = Disc("OVERLAY", 2, CELL * 0.25, "background") }
+    local figure = {
+        body = Disc("OVERLAY", 1, CELL, color),
+        icon = Disc("OVERLAY", 2, CELL * ICON_SIZE, "warning"),
+        eye = Disc("OVERLAY", 3, CELL * 0.25, "background"),
+        shows = color,
+        mirrored = false,
+    }
+    SetIcon(figure.icon, color)
+    return figure
+end
+
+---@return boolean
+local function HasIcons()
+    return Addon.db.profile.look == "icons"
 end
 
 ---The walls: a block per row of wall cells side by side, and the door of the house.
@@ -174,7 +218,7 @@ function WindowView:Build(controller)
     self.bigs = CreateTexturePool(self.board, "ARTWORK")
     ---@type table<number, Texture>
     self.potions = {}
-    self.shield = Disc("OVERLAY", 0, CELL * 1.5, "shield")
+    self.shield = Disc("OVERLAY", 0, CELL * 1.7, "shield")
     self.murloc = Figure("murloc")
     ---@type AddonFigure[]
     self.hunters = {}
@@ -188,6 +232,28 @@ end
 function WindowView:SetShown(shown, controller)
     if not self.frame then self:Build(controller) end
     self.frame:SetShown(shown)
+end
+
+---A big potion, in the look the player chose.
+---@param potion Texture
+local function ShowBig(potion)
+    local hasIcons = HasIcons()
+    local size = CELL * (hasIcons and 0.95 or 0.6)
+    potion:SetSize(size, size)
+    Paint(potion, hasIcons and "warning" or "big")
+    if hasIcons then
+        SetIcon(potion, "big")
+    else
+        potion:SetTexture(WHITE)
+    end
+end
+
+---The player chose another look.
+function WindowView:ApplyLook()
+    if not self.frame then return end
+    for cell, potion in pairs(self.potions) do
+        if Maze.Kind(cell) == "o" then ShowBig(potion) end
+    end
 end
 
 ---@param game AddonGame
@@ -204,12 +270,13 @@ function WindowView:ShowLevel(game, kind)
         ---@type Texture, boolean
         local potion, isNew = pool:Acquire()
         if isNew then
-            local size = big and CELL * 0.6 or CELL * 0.2
+            local size = CELL * 0.2
             potion:SetTexture(WHITE)
             potion:SetMask(DISC)
             potion:SetSize(size, size)
-            Paint(potion, big and "big" or "potion")
+            Paint(potion, "potion")
         end
+        if big then ShowBig(potion) end
         PutAt(potion, Maze.Position(cell))
         potion:Show()
         self.potions[cell] = potion
@@ -223,16 +290,44 @@ function WindowView:TakePotion(cell)
     self.potions[cell] = nil
 end
 
+---@param event AddonGameEvent
+---@param which? number
+function WindowView:OnEvent(event, which)
+    if event == "level" then Addon.Voices.Cast(Addon.Random) end
+    Addon.Voices.Play(event, which)
+end
+
 ---@param figure AddonFigure
 ---@param game AddonGame
 ---@param actor AddonActor
----@param color string
+---@param color string of the disc, or of the ring around the icon
+---@param icon string a key of ICONS
+---@param size number 1 for its whole size
 ---@param alpha? number
-local function DrawFigure(figure, game, actor, color, alpha)
+local function DrawFigure(figure, game, actor, color, icon, size, alpha)
+    local hasIcons = HasIcons()
     local x, y = game:Where(actor)
     PutAt(figure.body, x, y)
-    PutAt(figure.eye, x + Maze.DX[actor.dir] * 0.22, y + Maze.DY[actor.dir] * 0.22)
     Paint(figure.body, color, alpha)
+    local bodySize = CELL * size * (hasIcons and RING_SIZE or DISC_SIZE)
+    figure.body:SetSize(bodySize, bodySize)
+    figure.icon:SetShown(hasIcons)
+    figure.eye:SetShown(not hasIcons and size == 1)
+    if not hasIcons then
+        PutAt(figure.eye, x + Maze.DX[actor.dir] * 0.22, y + Maze.DY[actor.dir] * 0.22)
+        return
+    end
+    PutAt(figure.icon, x, y)
+    figure.icon:SetSize(CELL * size * ICON_SIZE, CELL * size * ICON_SIZE)
+    figure.icon:SetAlpha(alpha or 1)
+    figure.icon:SetDesaturated(alpha ~= nil)
+    -- The murloc's icon looks right; up and down it stays as it was. The others have no left or right.
+    local mirrored = figure.mirrored
+    if icon == "murloc" and Maze.DX[actor.dir] ~= 0 then mirrored = actor.dir == Maze.LEFT end
+    if icon ~= figure.shows or mirrored ~= figure.mirrored then
+        figure.shows, figure.mirrored = icon, mirrored
+        SetIcon(figure.icon, icon, mirrored)
+    end
 end
 
 ---@param game AddonGame
@@ -240,22 +335,20 @@ end
 function WindowView:Draw(game, best)
     -- On and off by turns, for what is about to end.
     local blink = game.shield < WARNING and math.floor(game.shield * 6) % 2 == 0
-    DrawFigure(self.murloc, game, game.player, "murloc")
     -- Slain, it shrinks away.
     local dying = game:State() == "dying" and math.max(1 - game.machine.time, 0.05) or 1
-    self.murloc.body:SetSize(CELL * 0.9 * dying, CELL * 0.9 * dying)
-    self.murloc.eye:SetShown(dying == 1)
+    DrawFigure(self.murloc, game, game.player, "murloc", "murloc", dying)
     self.shield:SetShown(game.shield > 0 and not blink)
     PutAt(self.shield, game:Where(game.player))
     Paint(self.shield, "shield", 0.45)
     for i, hunter in ipairs(game.hunters) do
         local state = hunter.machine.name
         if state == "fleeing" then
-            DrawFigure(self.hunters[i], game, hunter, blink and "warning" or "fleeing")
+            DrawFigure(self.hunters[i], game, hunter, blink and "warning" or "fleeing", "fleeing", 1)
         elseif state == "spirit" then
-            DrawFigure(self.hunters[i], game, hunter, "spirit", 0.35)
+            DrawFigure(self.hunters[i], game, hunter, "spirit", hunter.kind.key, 1, 0.35)
         else
-            DrawFigure(self.hunters[i], game, hunter, hunter.kind.key)
+            DrawFigure(self.hunters[i], game, hunter, hunter.kind.key, hunter.kind.key, 1)
         end
     end
     self.score:SetFormattedText(L.SCORE, game.score)
@@ -263,4 +356,5 @@ function WindowView:Draw(game, best)
     self.lives:SetFormattedText(L.LIVES, game.lives)
     self.level:SetFormattedText(L.LEVEL, game.level)
     self.message:SetText(self.Message(game))
+    Addon.Voices.Watch(game)
 end

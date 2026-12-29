@@ -16,6 +16,12 @@ Addon.SLASH_ALIAS = "gulp"
 -- Classic Era; else WoW: Forever.
 Addon.isEra = WOW_PROJECT_ID == WOW_PROJECT_CLASSIC
 
+---@param n number
+---@return number a whole number from 1 to n
+function Addon.Random(n)
+    return math.random(n)
+end
+
 ---A global name of the addon's own (a frame's, the saved variables'), NAME first.
 ---@param suffix string
 ---@return string
@@ -26,7 +32,7 @@ end
 -- The saved data: the settings per profile, what is the same for every character in global.
 local DEFAULTS = {
     ---@type AddonProfile
-    profile = { difficulty = "normal", tell = "nobody", share = true },
+    profile = { difficulty = "normal", look = "icons", sounds = true, tell = "nobody", share = true },
     ---@type AddonGlobal
     global = { bestScores = { easy = 0, normal = 0, hard = 0 }, guilds = {} },
     -- Of the character, as a recorded game is worth nothing under another name.
@@ -36,11 +42,6 @@ local DEFAULTS = {
 
 function Addon:OnInitialize()
     self.db = LibStub("AceDB-3.0"):New(Addon.Global("DB"), DEFAULTS, true) --[[@as AddonDB]]
-    ---@param n number
-    ---@return number
-    local function Random(n)
-        return math.random(n)
-    end
     local profile = self.db.profile --[[@as AddonProfile]]
     ---@type AddonStore
     local store = {
@@ -48,7 +49,7 @@ function Addon:OnInitialize()
         bestScores = self.db.global.bestScores,
         records = self.db.char.records,
     }
-    self.controller = Addon.Controller.New(Addon.WindowView, store, Random, profile.difficulty)
+    self.controller = Addon.Controller.New(Addon.WindowView, store, Addon.Random, profile.difficulty)
     self.controller.OnCleared = Addon.TellCleared
     self.controller.OnRecord = Addon.Guild.Offer
     self:RegisterComm(Addon.NAME, "OnGuildMessage")
@@ -70,6 +71,7 @@ end
 function Addon:ApplyProfile()
     local profile = self.db.profile --[[@as AddonProfile]]
     self.controller:SetDifficulty(profile.difficulty)
+    Addon.WindowView:ApplyLook()
 end
 
 ---A logout or reload, before AceDB takes its defaults out: a game may still be going on.

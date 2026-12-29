@@ -33,6 +33,10 @@ Every other key keeps doing what it does. In a fight the game pauses and closes 
 | Hunter (green) | coming from the other side than the warrior |
 | Mage (blue) | keeping at range: close by, he backs off to his corner |
 
+Every level each of them is someone else, a man or a woman of a race the class can have, with that race's
+voice: close behind a murloc that swims away they laugh or do the chicken, whoever slays you laughs or is
+rude about it, and slain they die as that race does.
+
 A potion is 10 points, a big one 50. Adventurers caught in one bubble are worth 200, 400, 800 and 1600.
 At 10000 points you get a life. The levels get faster, and the bubble gets shorter.
 
@@ -44,7 +48,7 @@ At 10000 points you get a life. The levels get faster, and the bubble gets short
 | Normal | the speeds and times of the arcade classic |
 | Hard | starts as fast as Normal's level 5 |
 
-There too: tell your guild, your group or everyone near about each level you clear, in one chat message.
+There too: the game's icons or plain coloured discs, and the sounds on or off. And: tell your guild, your group or everyone near about each level you clear, in one chat message.
 It is off until you choose whom.
 
 `/gulp scores` lists the best scores of guild members who have the addon too, per difficulty. Each has a
@@ -68,7 +72,7 @@ So the game also runs without World of Warcraft, with a view that draws text:
 .\tools\play.ps1 hard       live on the keys, in a Windows terminal; Q or Esc stops
 .\tools\play.ps1 -Demo      plays by itself, until you press a key to swim
 lua tools/play.lua          w, a, s or d and Enter
-lua tools/drawing.lua       draws docs/game.svg, the picture above
+lua tools/drawing.lua <icons>   draws docs/game.svg, the picture above, with the icons (.tga) of a folder
 ```
 
 ## Development

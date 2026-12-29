@@ -50,9 +50,10 @@ local STATES = {
     },
     dying = {
         ---@param game AddonGame
-        enter = function(game)
+        ---@param number number of the hunter who did it
+        enter = function(game, number)
             game.lives = game.lives - 1
-            game:Tell("death")
+            game:Tell("death", number)
         end,
         ---@param game AddonGame
         ---@param _ number
@@ -99,7 +100,7 @@ local function Seed(name, salt)
 end
 
 ---A new game, at its first level. The same difficulty, name, salt and turns make the same game.
----@param listener fun(game: AddonGame, event: AddonGameEvent, cell?: number)
+---@param listener fun(game: AddonGame, event: AddonGameEvent, which?: number)
 ---@param difficulty AddonDifficulty
 ---@param name string the player's
 ---@param salt number a whole number, another for every game
@@ -123,7 +124,7 @@ function Game.New(listener, difficulty, name, salt)
     }, Game) --[[@as AddonGame]]
     game.machine = Addon.StateMachine.New(game, STATES)
     for i, kind in ipairs(Addon.HunterKinds) do
-        local hunter = { game = game, kind = kind } --[[@as AddonHunter]]
+        local hunter = { game = game, kind = kind, number = i } --[[@as AddonHunter]]
         hunter.machine = Addon.StateMachine.New(hunter, Addon.HunterStates --[[@as table<string, AddonState>]])
         game.hunters[i] = hunter
     end
@@ -132,9 +133,9 @@ function Game.New(listener, difficulty, name, salt)
 end
 
 ---@param event AddonGameEvent
----@param cell? number of a potion
-function Game:Tell(event, cell)
-    self.listener(self, event, cell)
+---@param which? number the cell of a potion, or the number of the hunter who slew or was slain
+function Game:Tell(event, which)
+    self.listener(self, event, which)
 end
 
 ---@param n number
@@ -355,12 +356,12 @@ function Game:Meet(hunter)
     across = math.min(across, Maze.WIDTH - across)
     if across + math.abs(y - hunterY) >= TOUCH then return end
     if hunter.machine.name == "hunting" then
-        self.machine:Go("dying")
+        self.machine:Go("dying", hunter.number)
     elseif hunter.machine.name == "fleeing" then
         self.slain = self.slain + 1
         self:AddScore(SLAY * 2 ^ (self.slain - 1))
         hunter.machine:Go("spirit")
-        self:Tell("slay")
+        self:Tell("slay", hunter.number)
     end
 end
 

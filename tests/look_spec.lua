@@ -1,0 +1,234 @@
+-- What the window looks and sounds like (UI\Window.lua, UI\Voices.lua).
+
+---@return table client logged in, with the window open
+local function opened()
+    local client = NewClient():login()
+    client.Addon.controller:Open()
+    client.played = {}
+    return client
+end
+
+---Everything a race can say, by its sound kit: which race and what.
+local function kits(Voices)
+    local all = {}
+    for race, voices in pairs(Voices.RACES) do
+        for sex, voice in ipairs(voices) do
+            for what, kit in pairs(voice) do
+                assert.is_nil(all[kit], race .. sex .. what)
+                all[kit] = { race = race, what = what }
+            end
+        end
+    end
+    return all
+end
+
+describe("the sounds", function()
+    it("know a man and a woman of every race a class can have", function()
+        local Voices = NewClient():login().Addon.Voices
+        kits(Voices)
+        for _, races in pairs(Voices.CLASSES) do
+            for _, race in ipairs(races) do
+                assert.are.equal(2, #Voices.RACES[race])
+            end
+        end
+        -- As the game has it: no tauren mage.
+        assert.are_not.equal("tauren", table.concat(Voices.CLASSES.mage, " "):match("tauren"))
+    end)
+
+    it("are the murloc's for the shield and its end", function()
+        local client = opened()
+        client.Addon.WindowView:OnEvent("shield")
+        assert.are.same({ 416 }, client.played)
+        client.Addon.WindowView:OnEvent("shieldEnd")
+        assert.are.same({ 416 }, client.played)
+    end)
+
+    it("let a slain hunter die with the voice of its race", function()
+        local client = opened()
+        local Voices = client.Addon.Voices
+        local known, view = kits(Voices), client.Addon.WindowView
+        for number, kind in ipairs(client.Addon.HunterKinds) do
+            for _ = 1, 30 do
+                view:OnEvent("level")
+                client.played = {}
+                view:OnEvent("slay", number)
+                local said = known[client.played[1]]
+                assert.are.equal("death", said.what)
+                assert.is_truthy(
+                    (" " .. table.concat(Voices.CLASSES[kind.key], " ") .. " "):find(" " .. said.race .. " ")
+                )
+            end
+        end
+    end)
+
+    it("let who slew the murloc gloat after its last cry, unless the window is gone", function()
+        local client = opened()
+        local known, said = kits(client.Addon.Voices), {}
+        -- Else the hunters play on meanwhile.
+        client.Addon.controller.game.paused = true
+        for _ = 1, 60 do
+            client.played = {}
+            client.Addon.WindowView:OnEvent("level")
+            client.Addon.WindowView:OnEvent("death", 4)
+            assert.are.same({ 420 }, client.played)
+            client:advance(1)
+            assert.are.equal(2, #client.played)
+            said[known[client.played[2]].what] = true
+        end
+        assert.are.same({ laugh = true, rude = true }, said)
+        client.played = {}
+        client.Addon.WindowView:OnEvent("death", 1)
+        client.Addon.controller:Close()
+        client:advance(2)
+        assert.are.same({ 420 }, client.played)
+    end)
+
+    it("come from the game itself, with the hunter it is about", function()
+        local client = opened()
+        local game = client.Addon.controller.game
+        game.machine:Go("playing")
+        local mage = game.hunters[4]
+        mage.cell, mage.next = game.player.cell, nil
+        mage.machine:Go("fleeing")
+        client.played = {}
+        game:Meet(mage)
+        assert.are.equal("death", kits(client.Addon.Voices)[client.played[1]].what)
+        mage.machine:Go("hunting")
+        game:Meet(mage)
+        assert.are.equal(420, client.played[2])
+    end)
+
+    it("can be switched off", function()
+        local client = opened()
+        local sounds = client.Addon:GetOptionsTable().args.general.args.sounds
+        assert.is_true(sounds.get())
+        sounds.set(nil, false)
+        for _, event in ipairs({ "shield", "death", "slay", "cleared", "extraLife" }) do
+            client.Addon.WindowView:OnEvent(event, 1)
+        end
+        client:advance(2)
+        assert.are.same({}, client.played)
+    end)
+end)
+
+describe("the figures", function()
+    local function draw(client)
+        local controller = client.Addon.controller
+        client.Addon.WindowView:Draw(controller.game, 0)
+        return client.Addon.WindowView
+    end
+
+    it("are icons in a ring: a murloc that looks where it swims, and the classes", function()
+        local client = opened()
+        local view = draw(client)
+        assert.are.equal("Interface\\Icons\\INV_Misc_Head_Murloc_01", view.murloc.icon.texture)
+        assert.are.equal("Interface\\Icons\\ClassIcon_Mage", view.hunters[4].icon.texture)
+        assert.is_true(view.murloc.icon.shown)
+        assert.is_false(view.murloc.eye.shown)
+        local game = client.Addon.controller.game
+        game.player.dir = game.Maze.LEFT
+        local left = draw(client).murloc.icon.texCoord
+        -- The icon itself looks right.
+        assert.is_true(left[1] > left[2])
+        game.player.dir = game.Maze.RIGHT
+        local right = draw(client).murloc.icon.texCoord
+        assert.are.equal(left[1], right[2])
+        assert.are.equal(left[2], right[1])
+        -- Up and down it keeps looking the way it did.
+        game.player.dir = game.Maze.UP
+        assert.are.same(right, draw(client).murloc.icon.texCoord)
+    end)
+
+    it("turn into sheep when they flee, and grey and faint once slain", function()
+        local client = opened()
+        local hunter = client.Addon.controller.game.hunters[1]
+        hunter.machine:Go("fleeing")
+        local icon = draw(client).hunters[1].icon
+        assert.are.equal("Interface\\Icons\\Spell_Nature_Polymorph", icon.texture)
+        hunter.machine:Go("spirit")
+        draw(client)
+        assert.are.equal("Interface\\Icons\\ClassIcon_Warrior", icon.texture)
+        assert.is_true(icon.desaturated)
+        assert.is_true(icon.alpha < 1)
+        hunter.machine:Go("hunting")
+        draw(client)
+        assert.is_false(icon.desaturated)
+        assert.are.equal(1, icon.alpha)
+    end)
+
+    it("are plain discs with an eye when the player likes that better", function()
+        local client = opened()
+        local look = client.Addon:GetOptionsTable().args.general.args.look
+        assert.are.equal("icons", look.get())
+        look.set(nil, "discs")
+        local view = draw(client)
+        assert.is_false(view.murloc.icon.shown)
+        assert.is_true(view.murloc.eye.shown)
+        assert.is_false(view.hunters[2].icon.shown)
+        assert.is_true(view.hunters[2].eye.shown)
+    end)
+end)
+
+describe("a hunter close behind", function()
+    ---A window with the warrior so many cells to the right of the murloc, which swims to the left.
+    local function chased(cells)
+        local client = opened()
+        local game = client.Addon.controller.game
+        game.machine:Go("playing")
+        game.player.dir, game.paused = game.Maze.LEFT, false
+        local x, y = game.Maze.Position(game.player.cell)
+        for i, hunter in ipairs(game.hunters) do
+            hunter.machine:Go(i == 1 and "hunting" or "home")
+        end
+        game.hunters[1].cell, game.hunters[1].next = game.Maze.Index(x + cells, y), nil
+        client.Addon.Voices.Cast(function()
+            return 1
+        end)
+        client.played = {}
+        -- Drawn only, so nobody moves.
+        local function watch(seconds)
+            for _ = 1, seconds * 10 do
+                client:advance(0.1)
+                client.Addon.WindowView:Draw(game, 0)
+            end
+        end
+        client.Addon.WindowView.frame.scripts.OnUpdate = nil
+        return client, game, watch
+    end
+
+    it("mocks a murloc that swims away from it, and not again at once", function()
+        local human = { [6923] = true, [6919] = true }
+        local client, _, watch = chased(3)
+        watch(0.5)
+        assert.are.same({}, client.played)
+        watch(1)
+        assert.are.equal(1, #client.played)
+        assert.is_true(human[client.played[1]])
+        watch(6)
+        assert.are.equal(1, #client.played)
+        watch(12)
+        assert.is_true(#client.played >= 2)
+    end)
+
+    it("says nothing when it is far, or the murloc comes at it, or the game is paused, or it flees", function()
+        local client, _, watch = chased(6)
+        watch(3)
+        assert.are.same({}, client.played)
+        local game
+        client, game, watch = chased(3)
+        game.player.dir = game.Maze.RIGHT
+        watch(3)
+        assert.are.same({}, client.played)
+        game.player.dir, game.paused = game.Maze.LEFT, true
+        watch(3)
+        assert.are.same({}, client.played)
+        game.paused = false
+        game.hunters[1].machine:Go("fleeing")
+        watch(3)
+        assert.are.same({}, client.played)
+        client.Addon.db.profile.sounds = false
+        game.hunters[1].machine:Go("hunting")
+        watch(3)
+        assert.are.same({}, client.played)
+    end)
+end)

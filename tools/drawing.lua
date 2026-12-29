@@ -1,9 +1,12 @@
 -- Draws docs/game.svg for the README: a moment of a real game, played by Game/Bot.lua, in the window's
--- own colours. From the repository's root: lua tools/drawing.lua
+-- own colours. Its icons come from a folder of them as .tga files, by ImageMagick. From the repository's
+-- root: lua tools/drawing.lua <folder>
 
 package.path = "./?.lua;" .. package.path
 local Addon = require("tools.load")()
 local Maze, COLORS, CELL = Addon.Maze, Addon.WindowView.COLORS, Addon.WindowView.CELL
+
+local Window, folder = Addon.WindowView, assert(arg[1], "the folder of the icons?")
 
 local parts = {}
 local function add(text, ...)
@@ -18,6 +21,45 @@ end
 local function disc(x, y, size, color, alpha)
     local place = '<circle cx="%.1f" cy="%.1f" r="%.1f" fill="%s" fill-opacity="%.2f"/>'
     add(place, (x - 0.5) * CELL, (y - 0.5) * CELL, size * CELL / 2, hex(color), alpha or 1)
+end
+
+-- Each icon once in the picture, and then used by its name.
+local used = {}
+
+local function icon(name, x, y, size, alpha, mirrored)
+    used[name] = true
+    local half = size * CELL / 2
+    add(
+        '<use href="#%s" transform="translate(%.1f %.1f) scale(%.3f %.3f)" opacity="%.2f"/>',
+        name,
+        (x - 0.5) * CELL,
+        (y - 0.5) * CELL,
+        mirrored and -half or half,
+        half,
+        alpha or 1
+    )
+end
+
+---The icons used, as webp in the picture itself.
+local function symbols()
+    local names = {}
+    for name in pairs(used) do
+        names[#names + 1] = name
+    end
+    table.sort(names)
+    local texts = { '<defs><clipPath id="round"><circle r="1"/></clipPath>' }
+    for _, name in ipairs(names) do
+        local command =
+            'magick "%s/%s.tga" -gravity center -crop 84%%x84%%+0+0 +repage -resize 56x56 -quality 85 inline:webp:-'
+        local pipe = assert(io.popen(command:format(folder, Window.ICONS[name])))
+        local data = pipe:read("*a"):gsub("%s", "")
+        pipe:close()
+        assert(data:find("^data:image/webp;base64,"), "no icon " .. name)
+        local image = '<g id="%s" clip-path="url(#round)"><image x="-1" y="-1" width="2" height="2" href="%s"/></g>'
+        texts[#texts + 1] = image:format(name, data)
+    end
+    texts[#texts + 1] = "</defs>"
+    return table.concat(texts, "\n")
 end
 
 local view = Addon.View.New({})
@@ -35,22 +77,23 @@ function view:Draw(game)
         if kind == "#" then add(rect, (x - 1) * CELL, (y - 1) * CELL, CELL, CELL, hex("wall")) end
         if kind == "-" then add(rect, (x - 1) * CELL, (y - 0.5) * CELL - 2, CELL, 4, hex("door")) end
         if game.potions[cell] == "." then disc(x, y, 0.2, "potion") end
-        if game.potions[cell] == "o" then disc(x, y, 0.6, "big") end
+        if game.potions[cell] == "o" then icon("big", x, y, 0.95) end
     end
-    local function figure(actor, color, alpha)
+    local function figure(actor, color, name, alpha)
         local x, y = game:Where(actor)
-        disc(x, y, 0.9, color, alpha)
-        disc(x + Maze.DX[actor.dir] * 0.22, y + Maze.DY[actor.dir] * 0.22, 0.25, "background")
+        disc(x, y, Window.RING_SIZE, color, alpha)
+        icon(name, x, y, Window.ICON_SIZE, alpha, name == "murloc" and actor.dir == Maze.LEFT)
     end
     if game.shield > 0 then
         local x, y = game:Where(game.player)
-        disc(x, y, 1.5, "shield", 0.45)
+        disc(x, y, 1.7, "shield", 0.45)
     end
-    figure(game.player, "murloc")
+    figure(game.player, "murloc", "murloc")
     for _, hunter in ipairs(game.hunters) do
         local state = hunter.machine.name
         local spirit = state == "spirit"
-        figure(hunter, state == "fleeing" and state or spirit and state or hunter.kind.key, spirit and 0.35 or 1)
+        local name = state == "fleeing" and state or hunter.kind.key
+        figure(hunter, spirit and state or name, name, spirit and 0.35 or 1)
     end
     add("</svg>")
 end
@@ -60,7 +103,12 @@ local function pretty(game)
     local fleeing, spirits = 0, 0
     for _, hunter in ipairs(game.hunters) do
         if hunter.machine.name == "fleeing" then fleeing = fleeing + 1 end
-        if hunter.machine.name == "spirit" then spirits = spirits + 1 end
+        if hunter.machine.name == "spirit" then
+            spirits = spirits + 1
+            local x, y = game:Where(hunter)
+            local murlocX, murlocY = game:Where(game.player)
+            if math.abs(x - murlocX) + math.abs(y - murlocY) < 4 then return false end
+        end
     end
     return game.shield > 2 and fleeing >= 2 and spirits == 1
 end
@@ -92,5 +140,5 @@ while not play(seed) do
     assert(seed < 500, "no such moment in 500 games")
 end
 local file = assert(io.open("docs/game.svg", "wb"))
-file:write(table.concat(parts, "\n"), "\n")
+file:write(table.remove(parts, 1), "\n", symbols(), "\n", table.concat(parts, "\n"), "\n")
 file:close()

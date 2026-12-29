@@ -85,6 +85,10 @@ local function Choice(key, name, desc, order, choices)
     }
 end
 
+-- In the order to choose from.
+---@type AddonLook[]
+local LOOKS = { "icons", "discs" }
+
 -- As many scores as the page shows per difficulty.
 local ROWS = 10
 
@@ -161,6 +165,21 @@ function Addon:GetOptionsTable()
                 args = {
                     desc = { type = "description", name = C_AddOns.GetAddOnMetadata(Addon.NAME, "Notes"), order = 1 },
                     difficulty = Choice("difficulty", L.DIFFICULTY, L.DIFFICULTY_DESC, 2, Addon.Levels.ORDER),
+                    look = Choice("look", L.LOOK, L.LOOK_DESC, 2.1, LOOKS),
+                    sounds = {
+                        type = "toggle",
+                        name = L.SOUNDS,
+                        desc = L.SOUNDS_DESC,
+                        order = 2.2,
+                        get = function()
+                            return Addon.db.profile.sounds
+                        end,
+                        ---@param _ table
+                        ---@param value boolean
+                        set = function(_, value)
+                            Addon.db.profile.sounds = value
+                        end,
+                    },
                     tell = Choice("tell", L.TELL, L.TELL_DESC, 3, Addon.TELL_ORDER),
                     demo = {
                         type = "execute",

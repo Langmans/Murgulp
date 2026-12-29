@@ -1,0 +1,145 @@
+local _, ns = ...
+
+-- What the window lets hear: the game client's own sounds, by their sound kits. Every level each hunter
+-- is someone else: a man or a woman of a race its class can have, with the voice of that race. The view
+-- draws the lots, not the game, so a recorded game plays the same (docs/scores.md).
+
+---@type Addon
+local Addon = ns
+---@type AddonMaze
+local Maze = Addon.Maze
+
+local Voices = {} --[[@as AddonVoices]]
+Addon.Voices = Voices
+
+-- Seconds after the murloc's last cry before who slew it has something to say.
+local GLOAT_AFTER = 0.9
+-- A hunter this near, in cells, mocks a murloc that has swum away from it for so many seconds; then
+-- nobody does for a while, by chance up to MOCK_SPREAD longer.
+local MOCK_RANGE, MOCK_AFTER, MOCK_AGAIN, MOCK_SPREAD = 4, 1, 8, 6
+
+-- Sound kits: the murloc's cries, and what the client plays for a level and a quest.
+---@type table<string, number>
+local SOUNDS = { shield = 416, death = 420, extraLife = 888, cleared = 878 }
+
+-- Sound kits per race, the man's then the woman's: /lol, /chicken, /rude and dying. The client's own tables have
+-- them (EmotesTextSound, CreatureSoundData). The gnome woman's /rude is a dwarf there, so she has none.
+Voices.RACES = {
+    human = {
+        { laugh = 6923, chicken = 6919, rude = 2679, death = 2944 },
+        { laugh = 6918, chicken = 6914, rude = 2691, death = 2940 },
+    },
+    orc = {
+        { laugh = 6943, chicken = 6939, rude = 2703, death = 1322 },
+        { laugh = 6938, chicken = 6934, rude = 2715, death = 213 },
+    },
+    dwarf = {
+        { laugh = 6903, chicken = 6899, rude = 2727, death = 2932 },
+        { laugh = 6894, chicken = 6896, rude = 2739, death = 2928 },
+    },
+    nightElf = {
+        { laugh = 6933, chicken = 6929, rude = 2751, death = 2959 },
+        { laugh = 6928, chicken = 6924, rude = 2763, death = 2936 },
+    },
+    undead = {
+        { laugh = 6974, chicken = 6970, rude = 2775, death = 1318 },
+        { laugh = 6969, chicken = 6965, rude = 2787, death = 1364 },
+    },
+    tauren = {
+        { laugh = 6953, chicken = 6949, rude = 2800, death = 1356 },
+        { laugh = 6948, chicken = 6944, rude = 2812, death = 229 },
+    },
+    gnome = {
+        { laugh = 6913, chicken = 6909, rude = 2837, death = 3278 },
+        { laugh = 6908, chicken = 6904, death = 3272 },
+    },
+    troll = {
+        { laugh = 6963, chicken = 6959, rude = 2861, death = 3310 },
+        { laugh = 6958, chicken = 6954, rude = 2873, death = 3304 },
+    },
+    skyborne = {
+        { laugh = 357323, chicken = 357271, rude = 357329, death = 354617 },
+        { laugh = 356874, chicken = 356822, rude = 356880, death = 354610 },
+    },
+}
+
+-- The races each class can have in WoW: Forever (CharBaseInfo).
+Voices.CLASSES = {
+    warrior = { "human", "orc", "dwarf", "nightElf", "undead", "tauren", "gnome", "troll", "skyborne" },
+    rogue = { "human", "orc", "dwarf", "nightElf", "undead", "gnome", "troll", "skyborne" },
+    hunter = { "human", "orc", "dwarf", "nightElf", "tauren", "troll", "skyborne" },
+    mage = { "human", "orc", "undead", "gnome", "troll", "skyborne" },
+}
+
+---The voices of this level, per hunter.
+---@type AddonVoice[]
+local cast = {}
+
+---Draws who the hunters are.
+---@param random fun(n: number): number
+function Voices.Cast(random)
+    for i, kind in ipairs(Addon.HunterKinds) do
+        local races = Voices.CLASSES[kind.key]
+        cast[i] = Voices.RACES[races[random(#races)]][random(2)]
+    end
+end
+
+---The sound of an event, if it has one.
+---@param event AddonGameEvent
+---@param which? number of the hunter who slew or was slain
+function Voices.Play(event, which)
+    if not Addon.db.profile.sounds then return end
+    if SOUNDS[event] then PlaySound(SOUNDS[event]) end
+    local voice = which and cast[which]
+    if not voice then return end
+    if event == "slay" then
+        PlaySound(voice.death)
+    elseif event == "death" then
+        local gloat = math.random(2) == 1 and voice.rude or voice.laugh
+        C_Timer.After(GLOAT_AFTER, function()
+            if Addon.controller.shown then PlaySound(gloat) end
+        end)
+    end
+end
+
+---Whether the murloc swims away from a hunter that is close.
+---@param game AddonGame
+---@param hunter AddonHunter
+---@return boolean
+local function RunsFrom(game, hunter)
+    if hunter.machine.name ~= "hunting" then return false end
+    local player = game.player
+    local x, y = Maze.Position(player.cell)
+    local hunterX, hunterY = Maze.Position(hunter.cell)
+    local across, down = x - hunterX, y - hunterY
+    if math.abs(across) + math.abs(down) > MOCK_RANGE then return false end
+    return across * Maze.DX[player.dir] + down * Maze.DY[player.dir] > 0
+end
+
+---The hunter the murloc runs from, since when, and until when nobody mocks it.
+local chaser ---@type number?
+local since, quietUntil = 0, 0
+
+---Looks, every frame, whether a hunter has something to say about a murloc that runs.
+---@param game AddonGame
+function Voices.Watch(game)
+    if not Addon.db.profile.sounds or game.paused or game:State() ~= "playing" then
+        chaser = nil
+        return
+    end
+    local now = GetTime()
+    if chaser and RunsFrom(game, game.hunters[chaser]) then
+        if now - since < MOCK_AFTER or now < quietUntil then return end
+        local voice = cast[chaser]
+        PlaySound(math.random(2) == 1 and voice.laugh or voice.chicken)
+        quietUntil = now + MOCK_AGAIN + math.random() * MOCK_SPREAD
+        return
+    end
+    chaser = nil
+    for number, hunter in ipairs(game.hunters) do
+        if RunsFrom(game, hunter) then
+            chaser, since = number, now
+            return
+        end
+    end
+end

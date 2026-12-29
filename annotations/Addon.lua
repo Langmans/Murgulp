@@ -17,6 +17,8 @@
 ---@field Bot AddonBot
 ---@field Guild AddonGuild
 ---@field View AddonView
+---@field Voices AddonVoices
+---@field Random fun(n: number): number
 ---@field Controller AddonController
 ---@field WindowView AddonWindowView
 ---@field controller AddonController the one of the window
@@ -35,6 +37,8 @@
 ---@class AddonProfile
 ---@field difficulty AddonDifficulty
 ---@field share boolean the best scores with the guild
+---@field look AddonLook
+---@field sounds boolean
 ---@field tell AddonTell whom to tell about a cleared level
 
 ---@alias AddonTell "nobody"|"guild"|"group"|"emote"
@@ -180,13 +184,14 @@
 ---@class AddonHunter: AddonActor
 ---@field game AddonGame
 ---@field kind AddonHunterKind
+---@field number number its place in Game.hunters
 ---@field machine AddonStateMachine
 ---@field wait number seconds to stay in the house
 ---@field slain boolean during this shield
 
 ---@class AddonGame
 ---@field Maze AddonMaze
----@field listener fun(game: AddonGame, event: AddonGameEvent, cell?: number)
+---@field listener fun(game: AddonGame, event: AddonGameEvent, which?: number)
 ---@field name string the player's
 ---@field salt number
 ---@field chance number what the next draw is made from
@@ -211,11 +216,11 @@
 ---@field slain number hunters, during this shield
 ---@field phase number
 ---@field phaseTime number
----@field New fun(listener: (fun(game: AddonGame, event: AddonGameEvent, cell?: number)), difficulty: AddonDifficulty, name: string, salt: number): AddonGame
+---@field New fun(listener: (fun(game: AddonGame, event: AddonGameEvent, which?: number)), difficulty: AddonDifficulty, name: string, salt: number): AddonGame
 ---@field Random fun(self: AddonGame, n: number): number
 ---@field IsDone fun(self: AddonGame): boolean
 ---@field Step fun(self: AddonGame)
----@field Tell fun(self: AddonGame, event: AddonGameEvent, cell?: number)
+---@field Tell fun(self: AddonGame, event: AddonGameEvent, which?: number)
 ---@field State fun(self: AddonGame): string
 ---@field StartLevel fun(self: AddonGame, level: number)
 ---@field PlaceAll fun(self: AddonGame)
@@ -238,7 +243,7 @@
 ---@class AddonReplay
 ---@field RULES number
 ---@field Save fun(game: AddonGame): string
----@field Load fun(name: string, text: string, listener?: fun(game: AddonGame, event: AddonGameEvent, cell?: number)): AddonGame?
+---@field Load fun(name: string, text: string, listener?: fun(game: AddonGame, event: AddonGameEvent, which?: number)): AddonGame?
 
 ---@class AddonBot
 ---@field Steer fun(game: AddonGame): number?
@@ -248,17 +253,39 @@
 ---@field SetShown fun(self: AddonView, shown: boolean, controller: AddonController)
 ---@field ShowLevel fun(self: AddonView, game: AddonGame, kind?: "demo"|"watch")
 ---@field TakePotion fun(self: AddonView, cell: number)
----@field OnEvent fun(self: AddonView, event: AddonGameEvent)
+---@field OnEvent fun(self: AddonView, event: AddonGameEvent, which?: number)
 ---@field Draw fun(self: AddonView, game: AddonGame, best: number)
 ---@field Message fun(game: AddonGame): string
 
+---@class AddonVoice
+---@field laugh number sound kits
+---@field chicken number
+---@field death number
+---@field rude? number
+
+---@class AddonVoices
+---@field RACES table<string, AddonVoice[]> a man and a woman of each
+---@field CLASSES table<string, string[]> the races a kind of hunter can be
+---@field Cast fun(random: fun(n: number): number)
+---@field Play fun(event: AddonGameEvent, which?: number)
+---@field Watch fun(game: AddonGame)
+
+---@alias AddonLook "icons"|"discs"
+
 ---@class AddonFigure
----@field body Texture
+---@field body Texture the disc, or the ring around the icon
+---@field icon Texture
+---@field shows string the icon it has now, a key of ICONS
+---@field mirrored boolean
 ---@field eye Texture
 
 ---@class AddonWindowView: AddonView
 ---@field COLORS table<string, number[]>
 ---@field CELL number the size of a cell
+---@field ICONS table<string, string>
+---@field RING_SIZE number in cells
+---@field ICON_SIZE number in cells
+---@field ApplyLook fun(self: AddonWindowView)
 ---@field Build fun(self: AddonWindowView, controller: AddonController)
 ---@field frame Frame
 ---@field board Frame
@@ -284,7 +311,7 @@
 ---@field game AddonGame nil until it opens, and after a change of difficulty while it is away
 ---@field New fun(view: AddonView, store: AddonStore, random: (fun(n: number): number), difficulty: AddonDifficulty): AddonController
 ---@field NewGame fun(self: AddonController)
----@field OnGameEvent fun(self: AddonController, game: AddonGame, event: AddonGameEvent, cell?: number)
+---@field OnGameEvent fun(self: AddonController, game: AddonGame, event: AddonGameEvent, which?: number)
 ---@field SetDifficulty fun(self: AddonController, difficulty: AddonDifficulty)
 ---@field Best fun(self: AddonController): number
 ---@field demo boolean it plays by itself

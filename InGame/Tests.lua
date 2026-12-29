@@ -45,6 +45,7 @@ function Tests:CallsExist()
         "GetGuildInfo",
         "C_ChatInfo.SendAddonMessage",
         "UnitName",
+        "PlaySound",
         "GetRealmName",
         "IsInGroup",
         "IsInRaid",
@@ -56,6 +57,26 @@ function Tests:CallsExist()
         if not frame[name] then missing[#missing + 1] = name end
     end
     if not frame:CreateTexture().SetMask then missing[#missing + 1] = "SetMask" end
+    AreEqual("", table.concat(missing, ", "))
+end
+
+-- A sound kit the client does not know plays nothing and says nothing of it: PlaySound returns nil.
+function Tests:SoundsExist()
+    -- With the sound off nothing would play.
+    if GetCVar("Sound_EnableAllSound") ~= "1" or GetCVar("Sound_EnableSFX") ~= "1" then return end
+    local missing = {}
+    for race, voices in pairs(Addon.Voices.RACES) do
+        for _, voice in ipairs(voices) do
+            for _, kit in pairs(voice) do
+                local plays, handle = PlaySound(kit)
+                if plays and handle then
+                    StopSound(handle)
+                else
+                    missing[#missing + 1] = race .. " " .. kit
+                end
+            end
+        end
+    end
     AreEqual("", table.concat(missing, ", "))
 end
 

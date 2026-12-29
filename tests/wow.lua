@@ -133,6 +133,17 @@ function NewClient(opts)
     -- Chat. client.guild, client.group ("party", "raid" or "instance") and client.chatLocked say what the
     -- player is in; client.said keeps what was sent. The real client drops or refuses the rest.
     client.said, client.wire = {}, {}
+    -- client.played: the sound kits played.
+    client.played = {}
+    function PlaySound(kit)
+        assert(type(kit) == "number", "PlaySound takes a sound kit's number")
+        client.played[#client.played + 1] = kit
+        return true, #client.played
+    end
+    function StopSound() end
+    function GetCVar()
+        return "1"
+    end
     LE_PARTY_CATEGORY_INSTANCE = 2
     function IsInGuild()
         return client.guild == true
@@ -402,6 +413,19 @@ function NewClient(opts)
     end
     function Region:SetVertexColor(r, g, b, a)
         self.color = { r, g, b, a or 1 }
+    end
+    function Region:SetTexture(texture)
+        self.texture = texture
+        return true
+    end
+    function Region:SetTexCoord(left, right, top, bottom)
+        self.texCoord = { left, right, top, bottom }
+    end
+    function Region:SetDesaturated(desaturated)
+        self.desaturated = desaturated
+    end
+    function Region:SetAlpha(alpha)
+        self.alpha = alpha
     end
     -- Protected in combat, for an addon's own frames too.
     function Region:SetPropagateKeyboardInput(propagate)

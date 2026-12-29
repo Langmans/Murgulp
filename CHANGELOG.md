@@ -2,7 +2,8 @@
 
 ## Unreleased
 
-- First version: one maze, four adventurers, Divine Shield, points, lives and levels, in simple shapes.
+- First version: one maze, four adventurers, Divine Shield, points, lives and levels.
+- The figures are icons of the game, or plain discs; the murloc and the adventurers have the game's own voices.
 - Difficulty: Easy, Normal (the speeds and times of the arcade classic) and Hard, each with its own best score.
 - `/gulp demo`: the game plays by itself.
 - An option to tell your guild, group or everyone near about a cleared level; off at first.

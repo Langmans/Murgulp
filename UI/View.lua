@@ -34,7 +34,8 @@ function View:TakePotion(cell) end
 
 ---Something happened: a moment for a sound or an effect.
 ---@param event AddonGameEvent
-function View:OnEvent(event) end
+---@param which? number the cell of a potion, or the number of the hunter who slew or was slain
+function View:OnEvent(event, which) end
 
 ---Draws what moves and changes, once per frame.
 ---@param game AddonGame

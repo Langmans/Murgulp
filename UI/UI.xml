@@ -2,5 +2,6 @@
     <!-- View.lua and Controller.lua do without the game client too (tools/play.lua). -->
     <Script file="View.lua"/>
     <Script file="Controller.lua"/>
+    <Script file="Voices.lua"/>
     <Script file="Window.lua"/>
 </Ui>

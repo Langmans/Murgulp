@@ -44,9 +44,9 @@ function Controller:NewGame()
     self.overTime = 0
     ---@param game AddonGame
     ---@param event AddonGameEvent
-    ---@param cell? number
-    local function Listen(game, event, cell)
-        self:OnGameEvent(game, event, cell)
+    ---@param which? number
+    local function Listen(game, event, which)
+        self:OnGameEvent(game, event, which)
     end
     local watched = self.watched
     if watched then
@@ -114,18 +114,18 @@ end
 
 ---@param game AddonGame
 ---@param event AddonGameEvent
----@param cell? number
-function Controller:OnGameEvent(game, event, cell)
+---@param which? number a cell or a hunter, as Game:Tell has it
+function Controller:OnGameEvent(game, event, which)
     if event == "level" then
         self.view:ShowLevel(game, self.watched and "watch" or self.demo and "demo" or nil)
-    elseif event == "potion" and cell then
-        self.view:TakePotion(cell)
+    elseif event == "potion" and which then
+        self.view:TakePotion(which)
     elseif event == "cleared" and self.OnCleared and not self.demo then
         self.OnCleared(game)
     elseif event == "over" then
         self:KeepBest()
     end
-    self.view:OnEvent(event)
+    self.view:OnEvent(event, which)
 end
 
 ---Keeps the score when it is the best one, and the game with it; without a game there is nothing to keep.
