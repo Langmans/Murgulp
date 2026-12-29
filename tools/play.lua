@@ -5,7 +5,7 @@
 --   lua tools/play.lua          w, a, s or d and Enter moves the game on a quarter of a second in that
 --                               direction, Enter alone goes straight on, p pauses, q stops
 --
--- easy, normal or hard after any of them is the difficulty.
+-- easy, normal, nospells or hard after any of them is the difficulty.
 --
 -- --live is for play.ps1: a line per frame, with the key pressed in it or none; with the word demo it
 -- plays by itself until a key to move.
@@ -21,7 +21,7 @@ local view = require("tools.text-view")(Addon, function(text)
     io.flush()
 end, true)
 
-local bestScores, difficulty, mode, seconds = { easy = 0, normal = 0, hard = 0 }, "normal", nil, nil
+local bestScores, difficulty, mode, seconds = { easy = 0, normal = 0, nospells = 0, hard = 0 }, "normal", nil, nil
 local demo = false
 for _, word in ipairs(arg) do
     if bestScores[word] then

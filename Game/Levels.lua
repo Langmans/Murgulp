@@ -71,14 +71,15 @@ local CHARGE = { 20, 30, 40, 40, 40, 50, 50, 50, 60, 60, 60, 80, 80, 80, 100, 10
 local DIFFICULTIES = {
     easy = { ahead = 0, hunting = 0.9, shield = 1.5, leastShield = 3, escapes = false },
     normal = { ahead = 0, hunting = 1, shield = 1, leastShield = 0, escapes = false },
+    nospells = { ahead = 4, hunting = 1, shield = 1, leastShield = 0, escapes = false },
     hard = { ahead = 4, hunting = 1, shield = 1, leastShield = 0, escapes = true },
 }
 
 local Levels = {} --[[@as AddonLevels]]
 Addon.Levels = Levels
 
--- In the order to choose from.
-Levels.ORDER = { "easy", "normal", "hard" }
+-- In the order to choose from, the hardest last.
+Levels.ORDER = { "easy", "normal", "nospells", "hard" }
 
 ---@param name string
 ---@return boolean

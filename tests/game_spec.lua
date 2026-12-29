@@ -345,6 +345,17 @@ describe("on Hard a hunter", function()
         return game, hunter, Addon
     end
 
+    it("has none on Hard without spells, which is Hard in all else", function()
+        local _, Addon = playing("nospells")
+        for level = 1, 25 do
+            local hard, own = Addon.Levels.Rules(level, "hard"), Addon.Levels.Rules(level, "nospells")
+            assert.is_true(hard.escapes)
+            assert.is_false(own.escapes)
+            own.escapes = true
+            assert.are.same(hard, own)
+        end
+    end)
+
     it("uses its spell now and then right after the shield, once a level; on Normal never", function()
         for difficulty, isHard in pairs({ normal = false, hard = true }) do
             local game = playing(difficulty)

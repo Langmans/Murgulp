@@ -15,6 +15,7 @@ L.DIFFICULTY_DESC = "Normal folgt den Regeln des Arcade-Klassikers. Auf Leicht s
 L.easy = "Leicht"
 L.normal = "Normal"
 L.hard = "Schwer"
+L.nospells = "Schwer, ohne Zauber"
 L.THEME = "Wer du bist"
 L.THEME_DESC = "Ein Murloc, oder eine Kuh in einer Kirche, gejagt von den Helden einer anderen Welt. Mit einem Schrein ist die Kuh König, und sie sind Hühner. Bringt ein eigenes Spielfeld mit."
 L.murloc = "Murloc"

@@ -15,6 +15,7 @@ L.DIFFICULTY_DESC = "Normal suit les règles du classique des salles d'arcade. E
 L.easy = "Facile"
 L.normal = "Normal"
 L.hard = "Difficile"
+L.nospells = "Difficile, sans sorts"
 L.THEME = "Qui vous êtes"
 L.THEME_DESC = "Un murloc, ou une vache dans une église, chassée par les héros d'un autre monde. Avec un sanctuaire, la vache est reine et ils sont des poulets. Apporte son propre plateau."
 L.murloc = "Murloc"

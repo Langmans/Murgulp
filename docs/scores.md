@@ -28,10 +28,12 @@ On the guild's addon channel, with [AceComm](https://www.wowace.com/projects/ace
 
 | Message | |
 |---|---|
-| `H:rules:easy:normal:hard` | hello: my best scores, please say yours |
-| `O:rules:easy:normal:hard` | my best scores, after a new one or to answer a hello |
+| `H:rules:easy:normal:hard:nospells` | hello: my best scores, please say yours |
+| `O:rules:easy:normal:hard:nospells` | my best scores, after a new one or to answer a hello |
 | `G:rules:name:difficulty` | let me have that game of yours |
 | `R:rules:score:game` | the game |
+
+A new difficulty goes last, as an older version counts the scores and skips those it does not know.
 
 A client asks only for a score higher than the one it has. It plays the game over 200 steps a frame, not in
 a fight, and keeps the score when it comes out the same. It does not ask again for one that did not.

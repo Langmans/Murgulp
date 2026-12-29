@@ -15,6 +15,7 @@ L.DIFFICULTY_DESC = "Normal goes by the rules of the arcade classic. Easy has sl
 L.easy = "Easy"
 L.normal = "Normal"
 L.hard = "Hard"
+L.nospells = "Hard, no spells"
 
 L.THEME = "Who you are"
 L.THEME_DESC = "A murloc, or a cow in a church, hunted by the heroes of another world. With a shrine the cow is "

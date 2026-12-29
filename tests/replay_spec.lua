@@ -26,7 +26,7 @@ end
 
 describe("a recorded game", function()
     it("comes out the same when played over, whatever the frame rate was", function()
-        for salt, difficulty in ipairs({ "easy", "normal", "hard" }) do
+        for salt, difficulty in ipairs({ "easy", "normal", "nospells", "hard" }) do
             local game, Addon = played(difficulty, "Ruben", salt, 240)
             assert.is_true(game.score > 300)
             local text = Addon.Replay.Save(game)

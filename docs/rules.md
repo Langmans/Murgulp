@@ -68,14 +68,20 @@ Source: [table A.1](https://pacman.holenet.info/#LvlSpecs), and [the first ghost
 
 ## Easy and Hard
 
-These two are our own.
+These are our own.
 
 - **Easy:** Normal, with adventurers that hunt at 90% of their speed, and a bubble that lasts half as
   long again and always at least 3 seconds.
 - **Hard:** Normal from level 5 on. The first level is still called level 1. And the adventurers have a spell
   against the bubble.
+- **Hard, no spells:** Hard without those spells.
 
 ### The spells
+
+How much they matter was measured: a bot that looks 2.5 seconds ahead played 420 games of Hard, and the same 420 without
+the spells. Without them it scored 10% more (95% certain: 2 to 18%), as it caught 13.0 adventurers a game rather than 11.2.
+How far it got hardly changed: it cleared the first level in 92% of the games rather than 90%, and the third in 36% rather
+than 31%, differences that may be chance. So they cost points more than lives, and each of the two has its own best score.
 
 On Hard one in three adventurers that begin to flee uses its spell, 0.3 to 0.8 seconds later. It works for three seconds, or
 until the bubble bursts, and comes back with the next level. While it works the murloc does not slay that adventurer, and it

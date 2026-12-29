@@ -15,6 +15,7 @@ L.DIFFICULTY_DESC = "보통은 고전 오락실 게임의 규칙을 따릅니다
 L.easy = "쉬움"
 L.normal = "보통"
 L.hard = "어려움"
+L.nospells = "어려움, 주문 없음"
 L.THEME = "나는 누구인가"
 L.THEME_DESC = "멀록, 또는 다른 세계의 영웅들에게 쫓기는 교회 안의 소. 성소를 얻으면 소는 왕이 되고 그들은 닭이 됩니다. 전용 판이 함께 바뀝니다."
 L.murloc = "멀록"

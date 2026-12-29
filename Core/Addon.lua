@@ -43,7 +43,7 @@ local DEFAULTS = {
         share = true,
     },
     ---@type AddonGlobal
-    global = { bestScores = { easy = 0, normal = 0, hard = 0 }, guilds = {} },
+    global = { bestScores = { easy = 0, normal = 0, nospells = 0, hard = 0 }, guilds = {} },
     -- Of the character, as a recorded game is worth nothing under another name.
     ---@type AddonChar
     char = { records = {} },

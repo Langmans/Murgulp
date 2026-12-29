@@ -57,8 +57,11 @@ describe("the options", function()
         local controller, db = client.Addon.controller, client.Addon.db
         local difficulty = options().args.general.args.difficulty
         assert.are.equal("normal", difficulty.get())
-        assert.are.same({ easy = "Easy", normal = "Normal", hard = "Hard" }, difficulty.values)
-        assert.are.same({ "easy", "normal", "hard" }, difficulty.sorting)
+        assert.are.same(
+            { easy = "Easy", normal = "Normal", nospells = "Hard, no spells", hard = "Hard" },
+            difficulty.values
+        )
+        assert.are.same({ "easy", "normal", "nospells", "hard" }, difficulty.sorting)
         difficulty.set(nil, "hard")
         assert.are.equal("hard", db.profile.difficulty)
         assert.are.equal("hard", controller.difficulty)

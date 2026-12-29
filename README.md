@@ -57,6 +57,7 @@ At 10000 points you get a life. The levels get faster, and the bubble gets short
 |---|---|
 | Easy | Normal with slower adventurers and a longer bubble |
 | Normal | the speeds and times of the arcade classic |
+| Hard, no spells | starts as fast as Normal's level 5 |
 | Hard | starts as fast as Normal's level 5, and the adventurers have a spell against the bubble |
 
 On Hard an adventurer that flees may save itself, once a level, for three seconds: the icon of its spell in an orange ring.

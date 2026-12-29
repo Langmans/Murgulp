@@ -13,6 +13,7 @@
 - In English, German, Spanish, French, Korean and Russian.
 - Difficulty: Easy, Normal (the speeds and times of the arcade classic) and Hard, each with its own best score.
 - On Hard an adventurer can save itself from the shield: Shield Wall, Vanish, Deterrence or Ice Block. Half of the time it brags about it.
+- Hard, no spells: a difficulty of its own for who would rather do without those.
 - Whoever slays you laughs, is rude about it, or cries for you without meaning it.
 - `/gulp demo`: the game plays by itself.
 - An option to tell your guild, group or everyone near about a cleared level; off at first.

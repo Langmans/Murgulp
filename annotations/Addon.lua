@@ -131,7 +131,7 @@
 ---@field Opposite fun(dir: number): number
 ---@field IsOpen fun(cell: number?): boolean
 
----@alias AddonDifficulty "easy"|"normal"|"hard"
+---@alias AddonDifficulty "easy"|"normal"|"nospells"|"hard"
 
 ---@class AddonStage
 ---@field from number the first level

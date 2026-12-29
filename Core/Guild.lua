@@ -4,13 +4,17 @@ local _, ns = ...
 -- their best scores are; who does not know one yet asks for its game, plays that over, unseen, and only
 -- takes the score when it comes out the same.
 --
---   H:rules:easy:normal:hard   hello: my best scores, and please say yours
---   O:rules:easy:normal:hard   my best scores
+--   H:rules:easy:normal:hard:nospells   hello: my best scores, and please say yours
+--   O:rules:easy:normal:hard:nospells   my best scores
 --   G:rules:name:difficulty    let me have that game of yours
 --   R:rules:score:game         the game, as Replay.Save writes it
 
 ---@type Addon
 local Addon = ns
+
+-- The scores in the order they are said in: a new one goes last, as older versions count them.
+---@type AddonDifficulty[]
+local SAID = { "easy", "normal", "hard", "nospells" }
 
 local Guild = {} --[[@as AddonGuild]]
 Addon.Guild = Guild
@@ -85,7 +89,7 @@ local function SayScores(kind)
         return
     end
     local text = kind .. ":" .. Addon.Replay.RULES
-    for _, difficulty in ipairs(Addon.Levels.ORDER) do
+    for _, difficulty in ipairs(SAID) do
         text = text .. ":" .. Score(Addon.db.char.records[difficulty])
     end
     Send(text)
@@ -157,7 +161,7 @@ local HEARD = {
         local i = 0
         for score in rest:gmatch("%d+") do
             i = i + 1
-            local difficulty = Addon.Levels.ORDER[i]
+            local difficulty = SAID[i]
             if difficulty and IsNews(name, difficulty, tonumber(score) or 0) then
                 Send(("G:%d:%s:%s"):format(Addon.Replay.RULES, name, difficulty))
             end

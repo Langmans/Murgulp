@@ -16,6 +16,7 @@ L.DIFFICULTY_DESC = "Normal sigue las reglas del clásico de las recreativas. En
 L.easy = "Fácil"
 L.normal = "Normal"
 L.hard = "Difícil"
+L.nospells = "Difícil, sin hechizos"
 L.THEME = "Quién eres"
 L.THEME_DESC = "Un múrloc, o una vaca en una iglesia, perseguida por los héroes de otro mundo. Con un santuario la vaca es rey, y ellos son gallinas. Trae su propio tablero."
 L.murloc = "Múrloc"
