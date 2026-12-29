@@ -26,7 +26,7 @@ end
 -- The saved data: the settings per profile, what is the same for every character in global.
 local DEFAULTS = {
     ---@type AddonProfile
-    profile = { difficulty = "normal" },
+    profile = { difficulty = "normal", tell = "nobody" },
     ---@type AddonGlobal
     global = { bestScores = { easy = 0, normal = 0, hard = 0 } },
 }
@@ -42,6 +42,7 @@ function Addon:OnInitialize()
     end
     local profile = self.db.profile --[[@as AddonProfile]]
     self.controller = Addon.Controller.New(Addon.WindowView, self.db.global, Random, profile.difficulty)
+    self.controller.OnCleared = Addon.TellCleared
     self:RegisterEvent("PLAYER_REGEN_DISABLED")
     self.db.RegisterCallback(self, "OnDatabaseShutdown")
     for _, event in ipairs({ "OnProfileChanged", "OnProfileCopied", "OnProfileReset" }) do

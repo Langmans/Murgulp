@@ -106,6 +106,8 @@ function Controller:OnGameEvent(game, event, cell)
         self.view:ShowLevel(game, self.demo)
     elseif event == "potion" and cell then
         self.view:TakePotion(cell)
+    elseif event == "cleared" and self.OnCleared and not self.demo then
+        self.OnCleared(game)
     elseif event == "over" then
         self:KeepBest()
     end

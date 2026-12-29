@@ -129,6 +129,38 @@ function NewClient(opts)
     function IsModifierKeyDown()
         return client.modifier == true
     end
+    -- Chat. client.guild, client.group ("party", "raid" or "instance") and client.chatLocked say what the
+    -- player is in; client.said keeps what was sent. The real client drops or refuses the rest.
+    client.said = {}
+    LE_PARTY_CATEGORY_INSTANCE = 2
+    function IsInGuild()
+        return client.guild == true
+    end
+    function IsInGroup(category)
+        if category == LE_PARTY_CATEGORY_INSTANCE then return client.group == "instance" end
+        return client.group ~= nil
+    end
+    function IsInRaid()
+        return client.group == "raid"
+    end
+    C_ChatInfo = {
+        InChatMessagingLockdown = function()
+            return client.chatLocked == true
+        end,
+        SendChatMessage = function(message, chatType)
+            assert(#message <= 255, "a chat message is at most 255 bytes")
+            assert(not client.chatLocked, "chat is locked")
+            local where = {
+                GUILD = client.guild,
+                PARTY = client.group == "party" or client.group == "raid",
+                RAID = client.group == "raid",
+                INSTANCE_CHAT = client.group == "instance",
+                EMOTE = true,
+            }
+            assert(where[chatType], "nobody to tell in " .. tostring(chatType))
+            client.said[#client.said + 1] = { chatType, message }
+        end,
+    }
     function InCombatLockdown()
         return client.inCombat
     end

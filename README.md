@@ -44,6 +44,9 @@ At 10000 points you get a life. The levels get faster, and the bubble gets short
 | Normal | the speeds and times of the arcade classic |
 | Hard | starts as fast as Normal's level 5 |
 
+There too: tell your guild, your group or everyone near about each level you clear, in one chat message.
+It is off until you choose whom.
+
 [The rules](docs/rules.md) has the numbers, and what differs from the classic.
 
 ## Technical

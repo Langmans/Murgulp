@@ -18,6 +18,8 @@
 ---@field Controller AddonController
 ---@field WindowView AddonWindowView
 ---@field controller AddonController the one of the window
+---@field TELL_ORDER AddonTell[]
+---@field TellCleared fun(game: AddonGame)
 ---@field DevOptions? fun(self: Addon): table only in a copy straight from the repository
 
 ---@class AddonDB: AceDBObject-3.0
@@ -26,6 +28,9 @@
 
 ---@class AddonProfile
 ---@field difficulty AddonDifficulty
+---@field tell AddonTell whom to tell about a cleared level
+
+---@alias AddonTell "nobody"|"guild"|"group"|"emote"
 
 ---@class AddonGlobal
 ---@field bestScores table<AddonDifficulty, number>
@@ -228,6 +233,7 @@
 ---@field demo boolean it plays by itself
 ---@field own? AddonGame the player's, put aside for the demo
 ---@field botTime number seconds since the bot looked
+---@field OnCleared? fun(game: AddonGame) told when the player cleared a level
 ---@field StartDemo fun(self: AddonController)
 ---@field EndDemo fun(self: AddonController)
 ---@field TakeOver fun(self: AddonController, dir: number)

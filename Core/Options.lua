@@ -53,28 +53,33 @@ local function ProfileOptions()
     return { type = "group", name = shared.name, desc = shared.desc, handler = shared.handler, order = 100, args = args }
 end
 
+---A list to choose one setting of the profile from.
+---@param key string of the setting
+---@param name string
+---@param desc string
+---@param order number
+---@param choices string[] in order; each is also the key of its text
 ---@return AceConfig.OptionsTable
-local function DifficultyOption()
-    local order = Addon.Levels.ORDER
+local function Choice(key, name, desc, order, choices)
     ---@type table<string, string>
-    local names = {}
-    for _, difficulty in ipairs(order) do
-        names[difficulty] = L[difficulty]
+    local values = {}
+    for _, choice in ipairs(choices) do
+        values[choice] = L[choice]
     end
     return {
         type = "select",
-        name = L.DIFFICULTY,
-        desc = L.DIFFICULTY_DESC,
-        order = 2,
-        values = names,
-        sorting = order,
+        name = name,
+        desc = desc,
+        order = order,
+        values = values,
+        sorting = choices,
         get = function()
-            return Addon.db.profile.difficulty
+            return Addon.db.profile[key] --[[@as string]]
         end,
         ---@param _ table
-        ---@param value AddonDifficulty
+        ---@param value string
         set = function(_, value)
-            Addon.db.profile.difficulty = value
+            Addon.db.profile[key] = value
             Addon:ApplyProfile()
         end,
     }
@@ -93,12 +98,13 @@ function Addon:GetOptionsTable()
                 order = 1,
                 args = {
                     desc = { type = "description", name = C_AddOns.GetAddOnMetadata(Addon.NAME, "Notes"), order = 1 },
-                    difficulty = DifficultyOption(),
+                    difficulty = Choice("difficulty", L.DIFFICULTY, L.DIFFICULTY_DESC, 2, Addon.Levels.ORDER),
+                    tell = Choice("tell", L.TELL, L.TELL_DESC, 3, Addon.TELL_ORDER),
                     demo = {
                         type = "execute",
                         name = L.DEMO_OPTION,
                         desc = L.DEMO_DESC,
-                        order = 3,
+                        order = 4,
                         func = function()
                             Addon:ToggleDemo()
                         end,

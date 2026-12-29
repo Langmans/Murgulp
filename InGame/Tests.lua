@@ -38,6 +38,12 @@ function Tests:CallsExist()
         "Screenshot",
         "CreateTexturePool",
         "InCombatLockdown",
+        "C_ChatInfo.SendChatMessage",
+        "C_ChatInfo.InChatMessagingLockdown",
+        "LE_PARTY_CATEGORY_INSTANCE",
+        "IsInGuild",
+        "IsInGroup",
+        "IsInRaid",
     })
     -- Methods of frames and textures the window needs.
     local frame = CreateFrame("Frame")
