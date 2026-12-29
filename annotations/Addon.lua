@@ -300,12 +300,25 @@
 ---@field mirrored boolean
 ---@field eye Texture
 
+---@class AddonHunterFigure: AddonFigure
+---@field class AddonBadge at its top right
+---@field race AddonBadge at its top left
+
+---@class AddonBadge who a hunter is, small
+---@field icon Texture
+---@field ring Texture
+---@field shows? string a key of ICONS
+
 ---@class AddonWindowView: AddonView
 ---@field COLORS table<string, number[]>
 ---@field CELL number the size of a cell
 ---@field ICONS table<string, string>
 ---@field RING_SIZE number in cells
 ---@field ICON_SIZE number in cells
+---@field BADGE_SIZE number in cells
+---@field BADGE_RING number in cells
+---@field BADGE_AWAY number in cells
+---@field Badges fun(hunter: AddonHunter, icon: string, face: string): string?, string?
 ---@field ApplyLook fun(self: AddonWindowView)
 ---@field Build fun(self: AddonWindowView, controller: AddonController)
 ---@field frame Frame
@@ -321,7 +334,7 @@
 ---@field potions table<number, Texture>
 ---@field shield Texture
 ---@field murloc AddonFigure
----@field hunters AddonFigure[]
+---@field hunters AddonHunterFigure[]
 
 ---@class AddonController
 ---@field view AddonView

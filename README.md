@@ -6,7 +6,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 A maze game with a murloc, in a window in World of Warcraft: slurp up all the gold while four
-adventurers hunt you. A health potion gives Divine Shield: for a few seconds they flee, and you can catch
+adventurers hunt you. Divine Shield lies there four times: for a few seconds they flee, and you can catch
 them.
 
 ![The maze: the murloc in its bubble, and adventurers fleeing from it](docs/game.svg)
@@ -17,11 +17,11 @@ them.
 
 | Key | |
 |---|---|
-| Arrows or W A S D | swim |
+| Arrows or W A S D | move |
 | P | pause, go on, or a new game |
 | Esc | close |
 
-`/gulp demo` lets the murloc play by itself. A key to swim ends the demo; your own game waits for you,
+`/gulp demo` lets the murloc play by itself. A key to move ends the demo; your own game waits for you,
 and your best score stays yours.
 
 Every other key keeps doing what it does. In a fight the game pauses and closes by itself.
@@ -33,14 +33,14 @@ Every other key keeps doing what it does. In a fight the game pauses and closes 
 | Hunter (green) | coming from the other side than the warrior |
 | Mage (blue) | keeping at range: close by, he backs off to his corner |
 
-In a ring of that colour is a face: every level each of them is someone else, a man or a woman of a race the class can have, with that race's
-voice: close behind a murloc that swims away they laugh or do the chicken, whoever slays you laughs or is
+In a ring of that colour is a face, with the class's icon small beside it; a sheep on the run has both small: every level each of them is someone else, a man or a woman of a race the class can have, with that race's
+voice: close behind a murloc that moves away they laugh or do the chicken, whoever slays you laughs or is
 rude about it, and slain they die as that race does.
 
 Or have creatures hunt you, in the same four ways: an ogre, a gnoll, a centaur, and a kobold who does not want you
 to take his candle (`/gulp options`).
 
-A coin is 10 points, a potion 50. Adventurers caught in one bubble are worth 200, 400, 800 and 1600.
+A coin is 10 points, Divine Shield 50. Adventurers caught in one bubble are worth 200, 400, 800 and 1600.
 At 10000 points you get a life. The levels get faster, and the bubble gets shorter.
 
 `/gulp options` has the difficulty, each with its own best score:
@@ -80,7 +80,7 @@ that draws text:
 
 ```
 .\tools\play.ps1 hard       live on the keys, in a Windows terminal; Q or Esc stops
-.\tools\play.ps1 -Demo      plays by itself, until you press a key to swim
+.\tools\play.ps1 -Demo      plays by itself, until you press a key to move
 lua tools/play.lua          w, a, s or d and Enter
 lua tools/drawing.lua <icons>   draws docs/game.svg, the picture above, with the icons (.tga) of a folder
 ```

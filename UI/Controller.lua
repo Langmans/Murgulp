@@ -79,7 +79,7 @@ function Controller:EndDemo()
     self.game = (own and own:State() ~= "over" and own or nil) --[[@as AddonGame]]
 end
 
----A key to swim during the demo: the player takes over, with the own game, paused, or a new one.
+---A key to move during the demo: the player takes over, with the own game, paused, or a new one.
 ---@param dir number
 function Controller:TakeOver(dir)
     self:EndDemo()

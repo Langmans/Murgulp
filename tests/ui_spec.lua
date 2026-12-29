@@ -221,7 +221,7 @@ describe("the demo", function()
         assert.is_true(controller.demo)
     end)
 
-    it("puts the player's own game aside, and a key to swim brings it back paused", function()
+    it("puts the player's own game aside, and a key to move brings it back paused", function()
         local controller, view, store = opened()
         local own = controller.game
         own.score = 90

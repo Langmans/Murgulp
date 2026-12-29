@@ -5,13 +5,13 @@ Normal has the speeds and times of the arcade classic, as Jamey Pittman measured
 
 ## Points
 
-A coin is 10, a health potion 50, and those caught in one bubble 200, 400, 800 and 1600.
+A coin is 10, Divine Shield 50, and those caught in one bubble 200, 400, 800 and 1600.
 
 Source: [The Basics](https://pacman.holenet.info/#CH2_The_Basics).
 
 ## Who goes where
 
-| Adventurer | Swims to | Source |
+| Adventurer | Goes for | Source |
 |---|---|---|
 | Warrior | where the murloc is | [the first ghost](https://pacman.holenet.info/#CH4_Blinky) |
 | Rogue | four cells ahead of it | [the second](https://pacman.holenet.info/#CH4_Pinky) |
@@ -62,7 +62,7 @@ Source: [Scatter, Chase, Repeat](https://pacman.holenet.info/#CH2_Scatter_Chase_
 
 With few coins left the warrior gets 5% of full speed faster and no longer rests; with half of those
 left, 5% more. On level 1 that is at 14 coins, on level 19 and up at 86: the classic's numbers, scaled
-to the 176 coins and potions here.
+to the 176 coins and shields here.
 
 Source: [table A.1](https://pacman.holenet.info/#LvlSpecs), and [the first ghost](https://pacman.holenet.info/#CH4_Blinky).
 

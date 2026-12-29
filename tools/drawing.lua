@@ -130,6 +130,13 @@ function view:Draw(game)
         local fleeing = state == "fleeing"
         local face = fleeing and state or Addon.Voices.faces[hunter.number]
         figure(hunter, (spirit or fleeing) and state or hunter.kind.key, face, spirit and 0.35 or 1)
+        local class, race = Window.Badges(hunter, face, Addon.Voices.faces[hunter.number])
+        for side, badge in pairs({ [1] = class, [-1] = race }) do
+            local x, y = game:Where(hunter)
+            x, y = x + side * Window.BADGE_AWAY, y - Window.BADGE_AWAY
+            disc(x, y, Window.BADGE_RING, hunter.kind.key, spirit and 0.35 or 1)
+            icon(badge, x, y, Window.BADGE_SIZE, spirit and 0.35 or 1)
+        end
     end
     add("</svg>")
 end

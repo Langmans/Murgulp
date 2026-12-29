@@ -197,7 +197,7 @@ describe("the figures", function()
         assert.are.equal("Interface\\Icons\\Achievement_Character_Human_Male", draw(client).hunters[4].icon.texture)
     end)
 
-    it("swim among coins, or among discs when the player wants plain ones", function()
+    it("move among coins, or among discs when the player wants plain ones", function()
         local client = opened()
         local look = client.Addon:GetOptionsTable().args.general.args.look
         local Maze, view = client.Addon.Maze, client.Addon.WindowView
@@ -253,7 +253,7 @@ describe("the figures", function()
         assert.are.equal("Interface\\Icons\\ClassIcon_Mage", draw(client).hunters[4].icon.texture)
     end)
 
-    it("are the classes' icons when the player likes those better; the murloc looks where it swims", function()
+    it("are the classes' icons when the player likes those better; the murloc looks where it moves", function()
         local client = opened()
         client.Addon.db.profile.look = "classes"
         local view = draw(client)
@@ -291,6 +291,50 @@ describe("the figures", function()
         draw(client)
         assert.is_false(icon.desaturated)
         assert.are.equal(1, icon.alpha)
+    end)
+
+    it("have their class's icon small beside a face, and as sheep their face as well", function()
+        local client = opened()
+        cast(client, "first")
+        local hunter = client.Addon.controller.game.hunters[4]
+        local mage = draw(client).hunters[4]
+        ---The small icons it has now, without the folder.
+        local function badges(state)
+            hunter.machine:Go(state)
+            draw(client)
+            local function name(badge)
+                assert.are.equal(badge.icon.shown, badge.ring.shown)
+                return badge.icon.shown and badge.icon.texture:match("[^\\]+$") or "-"
+            end
+            return name(mage.race) .. " " .. name(mage.class)
+        end
+        assert.are.equal("- ClassIcon_Mage", badges("hunting"))
+        assert.are.equal("Achievement_Character_Human_Male ClassIcon_Mage", badges("fleeing"))
+        assert.is_true(mage.class.icon:GetCenter() > mage.icon:GetCenter())
+        assert.is_true(mage.race.icon:GetCenter() < mage.icon:GetCenter())
+        assert.are.equal("- ClassIcon_Mage", badges("spirit"))
+        assert.is_true(mage.class.icon.alpha < 1)
+        -- The icon says the class already, but not of a sheep.
+        client.Addon.db.profile.look = "classes"
+        assert.are.equal("- -", badges("hunting"))
+        assert.are.equal("- ClassIcon_Mage", badges("fleeing"))
+        -- A creature has no class.
+        client.Addon.db.profile.foes = "creatures"
+        cast(client, "first")
+        assert.are.equal("INV_Misc_Head_Kobold_01 -", badges("fleeing"))
+        assert.are.equal("- -", badges("hunting"))
+        client.Addon.db.profile.look = "discs"
+        assert.are.equal("- -", badges("fleeing"))
+    end)
+
+    it("chase and flee around the icon of Divine Shield, which is what it gives", function()
+        local client = opened()
+        local Maze, view = client.Addon.Maze, client.Addon.WindowView
+        for cell, potion in pairs(view.potions) do
+            if Maze.Kind(cell) == "o" then
+                assert.are.equal("Interface\\Icons\\Spell_Holy_DivineIntervention", potion.texture)
+            end
+        end
     end)
 
     it("are plain discs with an eye when the player likes that better", function()
@@ -387,7 +431,7 @@ describe("the board", function()
 end)
 
 describe("a hunter close behind", function()
-    ---A window with the warrior so many cells to the right of the murloc, which swims to the left.
+    ---A window with the warrior so many cells to the right of the murloc, which moves to the left.
     local function chased(cells)
         local client = opened()
         local game = client.Addon.controller.game
@@ -413,7 +457,7 @@ describe("a hunter close behind", function()
         return client, game, watch
     end
 
-    it("mocks a murloc that swims away from it, and not again at once", function()
+    it("mocks a murloc that moves away from it, and not again at once", function()
         local human = { [6923] = true, [6919] = true }
         local client, _, watch = chased(3)
         watch(0.5)

@@ -41,7 +41,7 @@ local COLORS = {
 local ICONS = {
     murloc = "INV_Misc_Head_Murloc_01",
     fleeing = "Spell_Nature_Polymorph",
-    big = "INV_Potion_54",
+    big = "Spell_Holy_DivineIntervention", -- of Divine Shield
     warrior = "ClassIcon_Warrior",
     rogue = "ClassIcon_Rogue",
     hunter = "ClassIcon_Hunter",
@@ -77,12 +77,15 @@ local INSET = 0.08
 -- In cells: a figure with its ring, the icon in it, and a plain disc.
 local RING_SIZE, ICON_SIZE, DISC_SIZE = 1.3, 1.12, 0.9
 local COIN_SIZE = 0.45
+-- A small icon at a hunter's top right or left, its ring, and how far they are from the hunter's middle.
+local BADGE_SIZE, BADGE_RING, BADGE_AWAY = 0.6, 0.74, 0.5
 
 local WindowView = Addon.View.New({}) --[[@as AddonWindowView]]
 Addon.WindowView = WindowView
 WindowView.COLORS, WindowView.CELL = COLORS, CELL
 WindowView.ICONS, WindowView.RING_SIZE, WindowView.ICON_SIZE = ICONS, RING_SIZE, ICON_SIZE
 WindowView.COIN_SIZE = COIN_SIZE
+WindowView.BADGE_SIZE, WindowView.BADGE_RING, WindowView.BADGE_AWAY = BADGE_SIZE, BADGE_RING, BADGE_AWAY
 
 ---@param texture Texture
 ---@param color string a key of COLORS
@@ -169,6 +172,48 @@ local function Face(hunter)
     return face
 end
 
+---Who a hunter is, small beside an icon that does not say so: the class at the top right, and the face at the
+---top left of the sheep it is when it flees.
+---@param hunter AddonHunter
+---@param icon string the one it has now
+---@param face string what it looks like when it hunts
+---@return string? class a key of ICONS
+---@return string? race
+function WindowView.Badges(hunter, icon, face)
+    if not HasIcons() then return end
+    local class = hunter.kind.key
+    return Addon.Voices.hasClasses and icon ~= class and class or nil,
+        icon == "fleeing" and face ~= class and face or nil
+end
+
+---@param color string
+---@return AddonBadge
+local function Badge(color)
+    return {
+        ring = Disc("OVERLAY", 4, CELL * BADGE_RING, color),
+        icon = Disc("OVERLAY", 5, CELL * BADGE_SIZE, "warning"),
+    }
+end
+
+---@param badge AddonBadge
+---@param name? string a key of ICONS
+---@param x number in cells
+---@param y number
+---@param alpha? number
+local function DrawBadge(badge, name, x, y, alpha)
+    badge.ring:SetShown(name ~= nil)
+    badge.icon:SetShown(name ~= nil)
+    if not name then return end
+    if name ~= badge.shows then
+        badge.shows = name
+        SetIcon(badge.icon, name)
+    end
+    PutAt(badge.ring, x, y)
+    PutAt(badge.icon, x, y)
+    badge.ring:SetAlpha(alpha or 1)
+    badge.icon:SetAlpha(alpha or 1)
+end
+
 ---@param parent Frame
 ---@param template string
 ---@param point FramePoint
@@ -244,10 +289,12 @@ function WindowView:Build(controller)
     self.potions = {}
     self.shield = Disc("OVERLAY", 0, CELL * 1.7, "shield")
     self.murloc = Figure("murloc")
-    ---@type AddonFigure[]
+    ---@type AddonHunterFigure[]
     self.hunters = {}
     for i, kind in ipairs(Addon.HunterKinds) do
-        self.hunters[i] = Figure(kind.key)
+        local hunter = Figure(kind.key) --[[@as AddonHunterFigure]]
+        hunter.class, hunter.race = Badge(kind.key), Badge(kind.key)
+        self.hunters[i] = hunter
     end
 end
 
@@ -377,13 +424,18 @@ function WindowView:Draw(game, best)
     Paint(self.shield, "shield", 0.45)
     for i, hunter in ipairs(game.hunters) do
         local state = hunter.machine.name
+        local figure, face, color, alpha = self.hunters[i], Face(hunter), hunter.kind.key, nil
+        local icon = face
         if state == "fleeing" then
-            DrawFigure(self.hunters[i], game, hunter, blink and "warning" or "fleeing", "fleeing", 1)
+            icon, color = "fleeing", blink and "warning" or "fleeing"
         elseif state == "spirit" then
-            DrawFigure(self.hunters[i], game, hunter, "spirit", Face(hunter), 1, 0.35)
-        else
-            DrawFigure(self.hunters[i], game, hunter, hunter.kind.key, Face(hunter), 1)
+            color, alpha = "spirit", 0.35
         end
+        DrawFigure(figure, game, hunter, color, icon, 1, alpha)
+        local x, y = game:Where(hunter)
+        local class, race = WindowView.Badges(hunter, icon, face)
+        DrawBadge(figure.class, class, x + BADGE_AWAY, y - BADGE_AWAY, alpha)
+        DrawBadge(figure.race, race, x - BADGE_AWAY, y - BADGE_AWAY, alpha)
     end
     self.score:SetFormattedText(L.SCORE, game.score)
     self.best:SetFormattedText(L.BEST, best)

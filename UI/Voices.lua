@@ -154,7 +154,7 @@ function Voices.Play(event, which)
     end
 end
 
----Whether the murloc swims away from a hunter that is close.
+---Whether the murloc moves away from a hunter that is close.
 ---@param game AddonGame
 ---@param hunter AddonHunter
 ---@return boolean

@@ -8,7 +8,7 @@
 -- easy, normal or hard after any of them is the difficulty.
 --
 -- --live is for play.ps1: a line per frame, with the key pressed in it or none; with the word demo it
--- plays by itself until a key to swim.
+-- plays by itself until a key to move.
 
 package.path = "./?.lua;" .. package.path
 local Addon = require("tools.load")()
