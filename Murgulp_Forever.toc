@@ -1,6 +1,12 @@
 ## Interface: 16001
 ## Title: Murgulp
 ## Notes: A maze game with a murloc: slurp up gold and health potions, bubble with Divine Shield and chase the adventurers away.
+## Notes-deDE: Ein Labyrinthspiel mit einem Murloc: Schlürfe Gold und Heiltränke, und verjage die Abenteurer mit Gottesschild.
+## Notes-esES: Un juego de laberinto con un múrloc: sorbe oro y pociones de salud, y ahuyenta a los aventureros con Escudo divino.
+## Notes-esMX: Un juego de laberinto con un múrloc: sorbe oro y pociones de salud, y ahuyenta a los aventureros con Escudo divino.
+## Notes-frFR: Un jeu de labyrinthe avec un murloc : gobez or et potions de soins, et chassez les aventuriers avec Bouclier divin.
+## Notes-koKR: 멀록 미로 게임: 금화와 치유 물약을 삼키고, 천상의 보호막으로 모험가를 쫓아내세요.
+## Notes-ruRU: Игра-лабиринт с мурлоком: глотайте золото и зелья здоровья и гоняйте искателей приключений под Божественным щитом.
 ## Author: Langmans
 ## Version: @project-version@
 ## SavedVariables: MurgulpDB
@@ -12,6 +18,11 @@
 
 embeds.xml
 Locales\enUS.lua
+Locales\deDE.lua
+Locales\esES.lua
+Locales\frFR.lua
+Locales\koKR.lua
+Locales\ruRU.lua
 Core\Core.xml
 Game\Game.xml
 UI\UI.xml

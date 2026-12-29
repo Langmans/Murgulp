@@ -32,8 +32,18 @@ return function(Load)
             }
         end,
     }, { __index = _G })
-    for _, file in ipairs(FILES) do
+    local function Run(file)
         setfenv(assert((Load or loadfile)(file)), env)("Murgulp", Addon)
+    end
+    for _, file in ipairs(FILES) do
+        Run(file)
+    end
+
+    ---Puts the texts in another language, in the table everyone has already.
+    ---@param locale string as the game client calls it; the English is under it
+    function Addon.SetLocale(locale)
+        Run("Locales/enUS.lua")
+        if locale ~= "enUS" then Run("Locales/" .. locale .. ".lua") end
     end
     return Addon
 end

@@ -7,6 +7,7 @@
 - Or creatures instead of adventurers: an ogre, a gnoll, a centaur and a kobold.
 - Gold coins to swallow, that clink; red dots with plain discs.
 - The maze is of the stone of Blackfathom Deeps, the Sunken Temple, Stranglethorn or the Wailing Caverns, or plain.
+- In English, German, Spanish, French, Korean and Russian.
 - Difficulty: Easy, Normal (the speeds and times of the arcade classic) and Hard, each with its own best score.
 - `/gulp demo`: the game plays by itself.
 - An option to tell your guild, group or everyone near about a cleared level; off at first.
