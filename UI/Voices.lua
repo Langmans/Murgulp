@@ -15,7 +15,6 @@ Addon.Voices = Voices
 -- Seconds after Divine Shield is cast before the murloc's own cry, and after a hunter's before the murloc is
 -- pleased with itself. It has no laugh; the gurgle it makes to itself comes nearest.
 local CRY_AFTER, GURGLE_AFTER = 0.35, 0.7
-local CRY, GURGLE = 417, 414
 -- The clink of a coin, and the least seconds between two: they are eaten ten a second.
 local COIN, COIN_AGAIN = 120, 0.25
 -- Seconds after the murloc's last cry before who slew it has something to say.
@@ -24,10 +23,10 @@ local GLOAT_AFTER = 0.9
 -- nobody does for a while, by chance up to MOCK_SPREAD longer.
 local MOCK_RANGE, MOCK_AFTER, MOCK_AGAIN, MOCK_SPREAD = 4, 1, 8, 6
 
--- Sound kits: the murloc that has seen you, as a level begins, Divine Shield, the murloc's death, and what the
--- client plays for a level and a quest.
+-- Sound kits: the murloc that has seen you, as a level begins, Divine Shield, the murloc's death, what the client
+-- plays for a level and a quest, and the murloc's cry and gurgle.
 ---@type table<string, number>
-local SOUNDS = { level = 416, shield = 1489, death = 420, extraLife = 888, cleared = 878 }
+local SOUNDS = { level = 416, shield = 1489, death = 420, extraLife = 888, cleared = 878, cry = 417, gurgle = 414 }
 
 -- Sound kits per race, the man's then the woman's: /lol, /chicken, /rude and dying. The client's own tables have
 -- them (EmotesTextSound, CreatureSoundData). The gnome woman's /rude is a dwarf there, so she has none.
@@ -115,13 +114,23 @@ local function DrawRace(races, taken, random)
     return race
 end
 
+-- The theme this level's hunters are of.
+local castTheme ---@type AddonThemeName?
+
 ---Draws who the hunters are.
 ---@param random fun(n: number): number
 function Voices.Cast(random)
-    Voices.hasClasses = Addon.db.profile.foes ~= "creatures"
+    local profile = Addon.db.profile --[[@as AddonProfile]]
+    local theme, foes = Addon.Themes.Get(), profile.foes
+    castTheme = profile.theme
+    Voices.hasClasses = not theme and foes ~= "creatures"
     local taken = {}
     for i, kind in ipairs(Addon.HunterKinds) do
-        if Voices.hasClasses then
+        if theme then
+            local list = (foes == "creatures" and theme.creatures or theme.adventurers)[kind.key]
+            local one = list[random(#list)]
+            Voices.faces[i], cast[i] = one.picture, Voices.RACES[one.race][one.sex]
+        elseif Voices.hasClasses then
             local race, sex = DrawRace(Voices.CLASSES[kind.key], taken, random), random(2)
             cast[i], Voices.faces[i] = Voices.RACES[race][sex], race .. sex
         else
@@ -131,11 +140,33 @@ function Voices.Cast(random)
     end
 end
 
----@param kit number
+---Draws them again when the player has become someone else since.
+function Voices.Recast()
+    if castTheme ~= Addon.db.profile.theme then Voices.Cast(Addon.Random) end
+end
+
+---A sound of the player's own, or of the theme.
+---@param name string a key of SOUNDS
+local function PlayOwn(name)
+    local theme = Addon.Themes.Get()
+    local file = theme and theme.sounds[name]
+    if file then
+        PlaySoundFile(Addon.Themes.Path(("%s-%d.ogg"):format(file, math.random(Addon.Themes.TAKES))), "SFX")
+    else
+        PlaySound(SOUNDS[name])
+    end
+end
+
+---@param sound number|string a sound kit, or a key of SOUNDS
 ---@param seconds number
-local function PlayLater(kit, seconds)
+local function PlayLater(sound, seconds)
     C_Timer.After(seconds, function()
-        if Addon.controller.shown then PlaySound(kit) end
+        if not Addon.controller.shown then return end
+        if type(sound) == "number" then
+            PlaySound(sound)
+        else
+            PlayOwn(sound)
+        end
     end)
 end
 
@@ -155,17 +186,17 @@ end
 ---@param which? number the cell of a potion, or the number of the hunter who slew or was slain
 function Voices.Play(event, which)
     if not Addon.db.profile.sounds then return end
-    if SOUNDS[event] then PlaySound(SOUNDS[event]) end
+    if SOUNDS[event] then PlayOwn(event) end
     if event == "potion" then
         PlayCoin(which --[[@as number]])
         return
     end
-    if event == "shield" then PlayLater(CRY, CRY_AFTER) end
+    if event == "shield" then PlayLater("cry", CRY_AFTER) end
     local voice = which and cast[which]
     if not voice then return end
     if event == "slay" then
         PlaySound(voice.death)
-        PlayLater(GURGLE, GURGLE_AFTER)
+        PlayLater("gurgle", GURGLE_AFTER)
     elseif event == "death" then
         PlayLater(math.random(2) == 1 and voice.rude or voice.laugh, GLOAT_AFTER)
     end

@@ -131,6 +131,12 @@ end
 ---@param name string a key of ICONS
 ---@param mirrored? boolean
 local function SetIcon(texture, name, mirrored)
+    local own = Addon.Themes.Picture(name)
+    if own then
+        texture:SetTexture(own)
+        texture:SetTexCoord(mirrored and 1 or 0, mirrored and 0 or 1, 0, 1)
+        return
+    end
     if IS_ATLAS[name] then
         texture:SetAtlas(AtlasName(name) --[[@as string]])
         return
@@ -329,9 +335,15 @@ local function ShowSmall(potion)
     potion:SetTexture(hasIcons and COIN or WHITE)
 end
 
----The player chose another look, or another board.
+---The player chose another look or board, or is someone else.
 function WindowView:ApplyLook()
     if not self.frame then return end
+    Addon.Voices.Recast()
+    -- The same names can be other pictures now.
+    self.murloc.shows = nil
+    for _, hunter in ipairs(self.hunters) do
+        hunter.shows, hunter.class.shows, hunter.race.shows = nil, nil, nil
+    end
     Addon.Boards.Draw(self.board)
     for cell, potion in pairs(self.potions) do
         local Show = Maze.Kind(cell) == "o" and ShowBig or ShowSmall
@@ -404,7 +416,7 @@ local function DrawFigure(figure, game, actor, color, icon, size, alpha)
     figure.icon:SetDesaturated(alpha ~= nil)
     -- The murloc's icon looks right; up and down it stays as it was. The others have no left or right.
     local mirrored = figure.mirrored
-    if icon == "murloc" and Maze.DX[actor.dir] ~= 0 then mirrored = actor.dir == Maze.LEFT end
+    if figure == WindowView.murloc and Maze.DX[actor.dir] ~= 0 then mirrored = actor.dir == Maze.LEFT end
     if icon ~= figure.shows or mirrored ~= figure.mirrored then
         figure.shows, figure.mirrored = icon, mirrored
         SetIcon(figure.icon, icon, mirrored)
@@ -418,7 +430,9 @@ function WindowView:Draw(game, best)
     local blink = game.shield < WARNING and math.floor(game.shield * 6) % 2 == 0
     -- Slain, it shrinks away.
     local dying = game:State() == "dying" and math.max(1 - game.machine.time, 0.05) or 1
-    DrawFigure(self.murloc, game, game.player, "murloc", "murloc", dying)
+    -- The cow is a king as long as the shield works.
+    local player = game.shield > 0 and Addon.Themes.Get() and "king" or "murloc"
+    DrawFigure(self.murloc, game, game.player, "murloc", player, dying)
     self.shield:SetShown(game.shield > 0 and not blink)
     PutAt(self.shield, game:Where(game.player))
     Paint(self.shield, "shield", 0.45)

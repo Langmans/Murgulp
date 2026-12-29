@@ -40,6 +40,14 @@ rude about it, and slain they die as that race does.
 Or have creatures hunt you, in the same four ways: an ogre, a gnoll, a centaur, and a kobold who does not want you
 to take his candle (`/gulp options`).
 
+### Or a cow
+
+`/gulp options`, *Who you are*: a cow in a church, hunted by a barbarian, a paladin, an assassin, an amazon, a druid, a
+sorceress, a necromancer or a warlock; or with *Creatures* by a doom knight and three more of his kind. A shrine makes the
+cow a king, and them chickens. The field, the other board that comes with it, has a leg for a shrine. The rules are the same.
+
+![The cow as a king in the church, and the heroes as chickens](docs/cow.svg)
+
 A coin is 10 points, Divine Shield 50. Adventurers caught in one bubble are worth 200, 400, 800 and 1600.
 At 10000 points you get a life. The levels get faster, and the bubble gets shorter.
 
@@ -51,8 +59,8 @@ At 10000 points you get a life. The levels get faster, and the bubble gets short
 | Normal | the speeds and times of the arcade classic |
 | Hard | starts as fast as Normal's level 5 |
 
-There too: the face of everyone's race, the icon of their class, or plain coloured discs, the stone of the
-maze (Blackfathom Deeps, the Sunken Temple, Stranglethorn, the Wailing Caverns, or plain), and the sounds on or off. And: tell your guild, your group or everyone near about each level you clear, in one chat message.
+There too: who you are, the face of everyone's race, the icon of their class, or plain coloured discs, the stone of the
+maze (Blackfathom Deeps, the Sunken Temple, Stranglethorn, the Wailing Caverns, the painted church and field, or plain), and the sounds on or off. And: tell your guild, your group or everyone near about each level you clear, in one chat message.
 It is off until you choose whom.
 
 `/gulp scores` lists the best scores of guild members who have the addon too, per difficulty. Each has a
@@ -82,8 +90,17 @@ that draws text:
 .\tools\play.ps1 hard       live on the keys, in a Windows terminal; Q or Esc stops
 .\tools\play.ps1 -Demo      plays by itself, until you press a key to move
 lua tools/play.lua          w, a, s or d and Enter
-lua tools/drawing.lua <icons>   draws docs/game.svg, the picture above, with the icons (.tga) of a folder
+lua tools/drawing.lua <icons> <stone>   draws docs/game.svg, the first picture above, with the icons (.tga) of a folder
+lua tools/drawing.lua cow   draws docs/cow.svg
 ```
+
+## The cow's pictures and sounds
+
+The pictures in `Art/` were painted for Murgulp by [Z-Image Turbo](https://huggingface.co/Tongyi-MAI/Z-Image-Turbo), an open
+model under the Apache 2.0 license; [the words for each](https://github.com/Langmans/Murgulp-Desktop/blob/main/tools/painted.py)
+are in Murgulp Desktop, and `tools/cow.py` makes them into what the game reads. The cow you hear was recorded by
+[JarredGibb](https://freesound.org/people/JarredGibb/) and shared on Freesound under
+[CC0](https://creativecommons.org/publicdomain/zero/1.0/); her hunters have the voices of the game's own races.
 
 ## Development
 

@@ -27,6 +27,10 @@ local Boards = {
         stranglethorn = { wall = 188817, floor = 188819 },
         wailingcaverns = { wall = 129653, floor = 189003 },
     },
+    -- Painted ones, in Art/, as light as they are drawn, and how many times taller than wide they are.
+    PAINTED = { "church", "field" },
+    ---@type table<string, number[]>
+    TALL = { church = { 2, 2 }, field = { 1.259, 2 } },
 } --[[@as AddonBoards]]
 Addon.Boards = Boards
 
@@ -70,9 +74,10 @@ end
 ---@param y number
 ---@param width number
 ---@param height number
----@param stone? number a file of the game, in line with the same stone next to it; else one colour
+---@param stone? number|string a file, in line with the same stone next to it; else one colour
+---@param tall? number how many times taller than wide that is
 ---@return Texture
-local function Part(level, x, y, width, height, stone)
+local function Part(level, x, y, width, height, stone, tall)
     ---@type Texture
     local part = Boards.pool:Acquire()
     part:SetDrawLayer("BORDER", level)
@@ -81,7 +86,8 @@ local function Part(level, x, y, width, height, stone)
     if stone then
         local size = REPEAT * Addon.WindowView.CELL
         part:SetTexture(stone, "REPEAT", "REPEAT")
-        part:SetTexCoord(x / size, (x + width) / size, y / size, (y + height) / size)
+        local down = size * (tall or 1)
+        part:SetTexCoord(x / size, (x + width) / size, y / down, (y + height) / down)
     else
         part:SetTexture(WHITE)
         part:SetTexCoord(0, 1, 0, 1)
@@ -113,22 +119,25 @@ end
 ---@param parent Frame
 function Boards.Draw(parent)
     local COLORS, cell = Addon.WindowView.COLORS, Addon.WindowView.CELL
-    local stone = Boards.STONES[Addon.db.profile.board]
+    local board = Addon.db.profile.board
+    local stone, tall = Boards.STONES[board], Boards.TALL[board]
+    local wallLight, floorLight = WALL_LIGHT, FLOOR_LIGHT
+    if tall then
+        local Path = Addon.Themes.Path
+        stone, wallLight, floorLight = { wall = Path(board .. "-wall"), floor = Path(board .. "-floor") }, 1, 1
+    end
     Boards.pool = Boards.pool or CreateTexturePool(parent, "BORDER")
     Boards.pool:ReleaseAll()
     if stone then
-        Part(0, 0, 0, Maze.WIDTH * cell, Maze.HEIGHT * cell, stone.floor):SetVertexColor(
-            FLOOR_LIGHT,
-            FLOOR_LIGHT,
-            FLOOR_LIGHT,
-            1
-        )
+        local floor = Part(0, 0, 0, Maze.WIDTH * cell, Maze.HEIGHT * cell, stone.floor, tall and tall[2])
+        floor:SetVertexColor(floorLight, floorLight, floorLight, 1)
         DrawEdges(cell)
     end
     EachStrip(0, 0, function(x, y, length)
-        local wall = Part(2, (x - 1) * cell, (y - 1) * cell, length * cell, cell, stone and stone.wall)
+        local wall =
+            Part(2, (x - 1) * cell, (y - 1) * cell, length * cell, cell, stone and stone.wall, tall and tall[1])
         if stone then
-            wall:SetVertexColor(WALL_LIGHT, WALL_LIGHT, WALL_LIGHT, 1)
+            wall:SetVertexColor(wallLight, wallLight, wallLight, 1)
         else
             wall:SetVertexColor(COLORS.wall[1], COLORS.wall[2], COLORS.wall[3], 1)
         end

@@ -59,8 +59,9 @@ end
 ---@param desc string
 ---@param order number
 ---@param choices string[] in order; each is also the key of its text
+---@param After? fun(value: string) what else comes with it
 ---@return AceConfig.OptionsTable
-local function Choice(key, name, desc, order, choices)
+local function Choice(key, name, desc, order, choices, After)
     ---@type table<string, string>
     local values = {}
     for _, choice in ipairs(choices) do
@@ -80,6 +81,7 @@ local function Choice(key, name, desc, order, choices)
         ---@param value string
         set = function(_, value)
             Addon.db.profile[key] = value
+            if After then After(value) end
             Addon:ApplyProfile()
         end,
     }
@@ -89,6 +91,25 @@ end
 ---@type AddonLook[]
 local LOOKS = { "races", "classes", "discs" }
 local FOES = { "adventurers", "creatures" }
+
+---The boards to choose from, in their order: the view's files come after this one.
+---@return string[]
+local function BoardNames()
+    ---@type string[]
+    local names = {}
+    for _, list in ipairs({ Addon.Boards.ORDER, Addon.Boards.PAINTED }) do
+        for _, board in ipairs(list) do
+            names[#names + 1] = board
+        end
+    end
+    return names
+end
+
+---Whoever the player becomes brings a board along.
+---@param theme string
+local function BringBoard(theme)
+    Addon.db.profile.board = Addon.Themes.BOARDS[theme]
+end
 
 -- As many scores as the page shows per difficulty.
 local ROWS = 10
@@ -166,8 +187,9 @@ function Addon:GetOptionsTable()
                 args = {
                     desc = { type = "description", name = C_AddOns.GetAddOnMetadata(Addon.NAME, "Notes"), order = 1 },
                     difficulty = Choice("difficulty", L.DIFFICULTY, L.DIFFICULTY_DESC, 2, Addon.Levels.ORDER),
+                    theme = Choice("theme", L.THEME, L.THEME_DESC, 2.05, Addon.Themes.ORDER, BringBoard),
                     look = Choice("look", L.LOOK, L.LOOK_DESC, 2.1, LOOKS),
-                    board = Choice("board", L.BOARD, L.BOARD_DESC, 2.12, Addon.Boards.ORDER),
+                    board = Choice("board", L.BOARD, L.BOARD_DESC, 2.12, BoardNames()),
                     foes = Choice("foes", L.FOES, L.FOES_DESC, 2.15, FOES),
                     sounds = {
                         type = "toggle",

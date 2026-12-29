@@ -1,14 +1,17 @@
 -- Draws docs/game.svg for the README: a moment of a real game, played by Game/Bot.lua, in the window's
 -- own colours. Its icons come from a folder of them as .tga files, the stone of its board from a folder
 -- with <number>.png, both by ImageMagick. From the repository's root: lua tools/drawing.lua <icons> <stone>
+-- With "cow" in their place it draws docs/cow.svg, of the pictures in Art/.
 
 package.path = "./?.lua;" .. package.path
 local Addon = require("tools.load")()
-Addon.db = { profile = { foes = "adventurers" } }
+local isCow = arg[1] == "cow"
+Addon.NAME = "Murgulp"
+Addon.db = { profile = { foes = "adventurers", theme = arg[1], board = "church" } }
 local Maze, COLORS, CELL = Addon.Maze, Addon.WindowView.COLORS, Addon.WindowView.CELL
 
 local Window, folder = Addon.WindowView, assert(arg[1], "the folder of the icons?")
-local stoneFolder = assert(arg[2], "the folder of the stone?")
+local stoneFolder = isCow or assert(arg[2], "the folder of the stone?")
 local STONE, REPEAT = Addon.Boards.STONES.blackfathom, Addon.Boards.REPEAT
 
 -- A coin; the game's own is not among the icons.
@@ -55,9 +58,14 @@ local function symbols()
     table.sort(names)
     local texts = { '<defs><clipPath id="round"><circle r="1"/></clipPath>' }
     for _, name in ipairs(names) do
-        local command =
-            'magick "%s/%s.tga" -gravity center -crop 84%%x84%%+0+0 +repage -resize 56x56 -quality 85 inline:webp:-'
-        local pipe = assert(io.popen(command:format(folder, Window.ICONS[name])))
+        local command = 'magick "%s/%s.tga" %s -resize 56x56 -quality 85 inline:webp:-'
+        local own, crop = Addon.Themes.Picture(name), "-gravity center -crop 84%x84%+0+0 +repage"
+        local pipe = assert(
+            io.popen(
+                own and command:format("Art", own:match("[^\\]+$"), "")
+                    or command:format(folder, Window.ICONS[name], crop)
+            )
+        )
         local data = pipe:read("*a"):gsub("%s", "")
         pipe:close()
         assert(data:find("^data:image/webp;base64,"), "no icon " .. name)
@@ -65,15 +73,18 @@ local function symbols()
         texts[#texts + 1] = image:format(name, data)
     end
     for part, id in pairs({ wall = STONE.wall, floor = STONE.floor }) do
+        local size = REPEAT * CELL
+        local tall = isCow and size * Addon.Boards.TALL.church[part == "wall" and 1 or 2] or size
         local command = 'magick "%s/%d.png" -resize 128x128 -modulate %d -quality 80 inline:webp:-'
-        local pipe = assert(io.popen(command:format(stoneFolder, id, part == "wall" and 85 or 32)))
+        command = isCow and ('magick "Art/church-%s.tga" -resize 128x256! -quality 80 inline:webp:-'):format(part)
+            or command:format(stoneFolder, id, part == "wall" and 85 or 32)
+        local pipe = assert(io.popen(command))
         local data = pipe:read("*a"):gsub("%s", "")
         pipe:close()
         assert(data:find("^data:image/webp;base64,"), "no stone " .. part)
-        local size = REPEAT * CELL
         local pattern = '<pattern id="%s" width="%d" height="%d" patternUnits="userSpaceOnUse">'
             .. '<image width="%d" height="%d" href="%s"/></pattern>'
-        texts[#texts + 1] = pattern:format(part, size, size, size, size, data)
+        texts[#texts + 1] = pattern:format(part, size, tall, size, tall, data)
     end
     texts[#texts + 1] = "</defs>"
     return table.concat(texts, "\n")
@@ -117,13 +128,13 @@ function view:Draw(game)
     local function figure(actor, color, name, alpha)
         local x, y = game:Where(actor)
         disc(x, y, Window.RING_SIZE, color, alpha)
-        icon(name, x, y, Window.ICON_SIZE, alpha, name == "murloc" and actor.dir == Maze.LEFT)
+        icon(name, x, y, Window.ICON_SIZE, alpha, actor == game.player and actor.dir == Maze.LEFT)
     end
     if game.shield > 0 then
         local x, y = game:Where(game.player)
         disc(x, y, 1.7, "shield", 0.45)
     end
-    figure(game.player, "murloc", "murloc")
+    figure(game.player, "murloc", isCow and game.shield > 0 and "king" or "murloc")
     for _, hunter in ipairs(game.hunters) do
         local state = hunter.machine.name
         local spirit = state == "spirit"
@@ -182,7 +193,7 @@ local CAST = { 1, 1, 2, 2, 3, 1, 4, 2 }
 local drawn = 0
 Addon.Voices.Cast(function()
     drawn = drawn + 1
-    return CAST[drawn]
+    return isCow and 1 or CAST[drawn]
 end)
 
 local seed = 1
@@ -190,6 +201,6 @@ while not play(seed) do
     seed = seed + 1
     assert(seed < 500, "no such moment in 500 games")
 end
-local file = assert(io.open("docs/game.svg", "wb"))
+local file = assert(io.open(isCow and "docs/cow.svg" or "docs/game.svg", "wb"))
 file:write(table.remove(parts, 1), "\n", symbols(), "\n", table.concat(parts, "\n"), "\n")
 file:close()

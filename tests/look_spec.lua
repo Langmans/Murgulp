@@ -423,7 +423,7 @@ describe("the board", function()
         assert.are.equal("blackfathom", option.get())
         for _, name in ipairs(option.sorting) do
             assert.is_string(option.values[name])
-            assert.is_true(name == "plain" or Boards.STONES[name] ~= nil)
+            assert.is_true(name == "plain" or Boards.STONES[name] ~= nil or Boards.TALL[name] ~= nil)
         end
         option.set(nil, "sunkentemple")
         assert.is_nil(drawn(client)[Boards.STONES.blackfathom.wall])
@@ -511,5 +511,121 @@ describe("a hunter close behind", function()
         game.hunters[1].machine:Go("hunting")
         watch(3)
         assert.are.same({}, client.played)
+    end)
+end)
+
+describe("the cow", function()
+    local ART = "Interface\\AddOns\\" .. TOC_NAME .. "\\Art\\"
+
+    ---@return table client with the window open, as the cow
+    ---@return table general the options
+    local function cow()
+        local client = opened()
+        local general = client.Addon:GetOptionsTable().args.general.args
+        general.theme.set(nil, "cow")
+        client.Addon.controller.game.paused = true
+        client.played = {}
+        return client, general
+    end
+
+    local function draw(client)
+        client.Addon.WindowView:Draw(client.Addon.controller.game, 0)
+        return client.Addon.WindowView
+    end
+
+    it("is who the player becomes at once, in a church, and the murloc again in its cave", function()
+        local client, general = cow()
+        assert.are.equal("church", general.board.get())
+        assert.are.equal(ART .. "cow", draw(client).murloc.icon.texture)
+        local faces = {}
+        for i, hunter in ipairs(client.Addon.WindowView.hunters) do
+            faces[i] = client.Addon.Voices.faces[i]
+            assert.are.equal(ART .. faces[i], hunter.icon.texture)
+            assert.is_false(hunter.class.icon.shown)
+        end
+        assert.are.equal("assassin", faces[2])
+        general.theme.set(nil, "murloc")
+        assert.are.equal("blackfathom", general.board.get())
+        local view = draw(client)
+        assert.are.equal("Interface\\Icons\\INV_Misc_Head_Murloc_01", view.murloc.icon.texture)
+        assert.is_truthy(view.hunters[1].icon.texture:find("^Interface\\Icons\\") or view.hunters[1].icon.atlas)
+    end)
+
+    it("is a king while the shrine works, looks where it moves, and is hunted by chickens", function()
+        local client = cow()
+        local game = client.Addon.controller.game
+        game.shield, game.player.dir = 5, game.Maze.LEFT
+        game.hunters[2].machine:Go("fleeing")
+        local view = draw(client)
+        assert.are.equal(ART .. "king", view.murloc.icon.texture)
+        assert.are.same({ 1, 0, 0, 1 }, view.murloc.icon.texCoord)
+        assert.are.equal(ART .. "chicken", view.hunters[2].icon.texture)
+        assert.are.equal(ART .. "assassin", view.hunters[2].race.icon.texture)
+    end)
+
+    it("finds a shrine in the church, and a leg in the field", function()
+        local client, general = cow()
+        local Maze, view = client.Addon.Maze, client.Addon.WindowView
+        local function big()
+            for cell, potion in pairs(view.potions) do
+                if Maze.Kind(cell) == "o" then return potion.texture end
+            end
+        end
+        assert.are.equal(ART .. "shrine", big())
+        general.board.set(nil, "field")
+        assert.are.equal(ART .. "leg", big())
+    end)
+
+    it("moos where the murloc cries, and its hunters keep a voice", function()
+        local client = cow()
+        local view, played = client.Addon.WindowView, {}
+        for _, event in ipairs({ "level", "shield", "slay", "death" }) do
+            client.played = {}
+            view:OnEvent(event, 1)
+            client:advance(1)
+            played[event] = client.played
+        end
+        assert.is_truthy(played.level[1]:find("^moo%-level%-[12]%.ogg$"))
+        assert.are.equal(1489, played.shield[1])
+        assert.is_truthy(played.shield[2]:find("^moo%-cry"))
+        assert.are.equal("number", type(played.slay[1]))
+        assert.is_truthy(played.slay[2]:find("^moo%-gurgle"))
+        assert.is_truthy(played.death[1]:find("^moo%-death"))
+        assert.are.equal("number", type(played.death[2]))
+    end)
+
+    it("has a picture and a voice for everyone who can hunt it", function()
+        local client = cow()
+        local Addon, count = client.Addon, 0
+        local theme = Addon.Themes.Get()
+        for _, foes in ipairs({ "adventurers", "creatures" }) do
+            for _, kind in ipairs(Addon.HunterKinds) do
+                for _, one in ipairs(theme[foes][kind.key]) do
+                    assert.is_truthy(Addon.Voices.RACES[one.race][one.sex].rude, one.picture)
+                    assert.is_truthy(Addon.Themes.Picture(one.picture))
+                    assert(io.open("Art/" .. one.picture .. ".tga")):close()
+                    count = count + 1
+                end
+            end
+        end
+        assert.are.equal(12, count)
+    end)
+
+    it("has walls of its own size, as light as they were painted", function()
+        local client, general = cow()
+        for _, board in ipairs({ "church", "field" }) do
+            general.board.set(nil, board)
+            local found = 0
+            for part in pairs(client.Addon.Boards.pool.active) do
+                if part.texture == ART .. board .. "-floor" then
+                    found = found + 1
+                    assert.are.same({ 1, 1, 1, 1 }, part.color)
+                    -- Twice as tall as it is wide.
+                    local size = client.Addon.Boards.REPEAT * client.Addon.WindowView.CELL
+                    assert.is_near(part:GetHeight() / size / 2, part.texCoord[4], 1e-9)
+                end
+            end
+            assert.are.equal(1, found)
+        end
     end)
 end)

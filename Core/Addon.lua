@@ -34,6 +34,7 @@ local DEFAULTS = {
     ---@type AddonProfile
     profile = {
         difficulty = "normal",
+        theme = "murloc",
         look = "races",
         board = "blackfathom",
         foes = "adventurers",

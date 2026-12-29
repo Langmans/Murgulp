@@ -18,6 +18,7 @@
 ---@field Guild AddonGuild
 ---@field View AddonView
 ---@field Voices AddonVoices
+---@field Themes AddonThemes
 ---@field Random fun(n: number): number
 ---@field Controller AddonController
 ---@field WindowView AddonWindowView
@@ -38,6 +39,7 @@
 ---@class AddonProfile
 ---@field difficulty AddonDifficulty
 ---@field share boolean the best scores with the guild
+---@field theme AddonThemeName who the player is
 ---@field look AddonLook
 ---@field board string one of Boards.ORDER
 ---@field foes AddonFoes
@@ -276,27 +278,51 @@
 ---@field CLASSES table<string, string[]> the races a kind of hunter can be
 ---@field faces string[]
 ---@field Cast fun(random: fun(n: number): number)
+---@field Recast fun()
 ---@field Play fun(event: AddonGameEvent, which?: number)
 ---@field Watch fun(game: AddonGame)
 
 ---@alias AddonFoes "adventurers"|"creatures"
 ---@alias AddonLook "races"|"classes"|"discs"
 
+---@alias AddonThemeName "murloc"|"cow"
+
+---@class AddonThemeFigure
+---@field picture string in Art/
+---@field race string whose voice it has
+---@field sex number
+
+---@class AddonTheme
+---@field icons table<string, string> by the name of what the murloc has there: a picture in Art/
+---@field sounds table<string, string> the same for sounds
+---@field adventurers table<string, AddonThemeFigure[]> per kind of hunter who it can be
+---@field creatures table<string, AddonThemeFigure[]>
+
+---@class AddonThemes
+---@field ORDER AddonThemeName[]
+---@field BOARDS table<string, string>
+---@field TAKES number how many there are of each sound
+---@field Get fun(): AddonTheme?
+---@field Path fun(name: string): string
+---@field Picture fun(name: string): string?
+
 ---@class AddonStone
----@field wall number a file of the game
----@field floor number
+---@field wall number|string a file of the game, or a path
+---@field floor number|string
 
 ---@class AddonBoards
 ---@field REPEAT number
 ---@field ORDER string[]
 ---@field STONES table<string, AddonStone>
+---@field PAINTED string[]
+---@field TALL table<string, number[]> of the painted ones, the wall and the floor
 ---@field pool ObjectPool
 ---@field Draw fun(parent: Frame)
 
 ---@class AddonFigure
 ---@field body Texture the disc, or the ring around the icon
 ---@field icon Texture
----@field shows string the icon it has now, a key of ICONS
+---@field shows? string the icon it has now, a key of ICONS
 ---@field mirrored boolean
 ---@field eye Texture
 

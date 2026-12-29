@@ -46,6 +46,7 @@ function Tests:CallsExist()
         "C_ChatInfo.SendAddonMessage",
         "UnitName",
         "PlaySound",
+        "PlaySoundFile",
         "GetRealmName",
         "IsInGroup",
         "IsInRaid",

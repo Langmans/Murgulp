@@ -140,6 +140,14 @@ function NewClient(opts)
         client.played[#client.played + 1] = kit
         return true, #client.played
     end
+    -- An addon's own file has to be there, with its ending; into client.played goes its name.
+    function PlaySoundFile(path, channel)
+        local name = path:match("^Interface\\AddOns\\" .. addonName .. "\\Art\\([%w-]+%.ogg)$")
+        assert(name and channel == "SFX", "no sound of the addon: " .. path)
+        assert(io.open("Art/" .. name)):close()
+        client.played[#client.played + 1] = name
+        return true, #client.played
+    end
     function StopSound() end
     function GetCVar()
         return "1"
@@ -419,6 +427,9 @@ function NewClient(opts)
         self.color = { r, g, b, a or 1 }
     end
     function Region:SetTexture(texture, wrap)
+        local own = type(texture) == "string" and texture:match("^Interface\\AddOns\\(.*)$")
+        -- The real one shows a green square.
+        if own then assert(io.open(own:gsub("^" .. addonName .. "\\", ""):gsub("\\", "/") .. ".tga")):close() end
         self.texture, self.atlas, self.wrap = texture, nil, wrap
         return true
     end
