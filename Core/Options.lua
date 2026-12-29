@@ -87,7 +87,7 @@ end
 
 -- In the order to choose from.
 ---@type AddonLook[]
-local LOOKS = { "icons", "discs" }
+local LOOKS = { "races", "classes", "discs" }
 
 -- As many scores as the page shows per difficulty.
 local ROWS = 10

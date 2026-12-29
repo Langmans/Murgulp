@@ -33,7 +33,7 @@ Every other key keeps doing what it does. In a fight the game pauses and closes 
 | Hunter (green) | coming from the other side than the warrior |
 | Mage (blue) | keeping at range: close by, he backs off to his corner |
 
-Every level each of them is someone else, a man or a woman of a race the class can have, with that race's
+In a ring of that colour is a face: every level each of them is someone else, a man or a woman of a race the class can have, with that race's
 voice: close behind a murloc that swims away they laugh or do the chicken, whoever slays you laughs or is
 rude about it, and slain they die as that race does.
 
@@ -48,7 +48,7 @@ At 10000 points you get a life. The levels get faster, and the bubble gets short
 | Normal | the speeds and times of the arcade classic |
 | Hard | starts as fast as Normal's level 5 |
 
-There too: the game's icons or plain coloured discs, and the sounds on or off. And: tell your guild, your group or everyone near about each level you clear, in one chat message.
+There too: the face of everyone's race, the icon of their class, or plain coloured discs, and the sounds on or off. And: tell your guild, your group or everyone near about each level you clear, in one chat message.
 It is off until you choose whom.
 
 `/gulp scores` lists the best scores of guild members who have the addon too, per difficulty. Each has a

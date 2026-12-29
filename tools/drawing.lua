@@ -92,8 +92,9 @@ function view:Draw(game)
     for _, hunter in ipairs(game.hunters) do
         local state = hunter.machine.name
         local spirit = state == "spirit"
-        local name = state == "fleeing" and state or hunter.kind.key
-        figure(hunter, spirit and state or name, name, spirit and 0.35 or 1)
+        local fleeing = state == "fleeing"
+        local face = fleeing and state or Addon.Voices.faces[hunter.number]
+        figure(hunter, (spirit or fleeing) and state or hunter.kind.key, face, spirit and 0.35 or 1)
     end
     add("</svg>")
 end
@@ -110,7 +111,7 @@ local function pretty(game)
             if math.abs(x - murlocX) + math.abs(y - murlocY) < 4 then return false end
         end
     end
-    return game.shield > 2 and fleeing >= 2 and spirits == 1
+    return game.shield > 2 and fleeing >= 1 and fleeing + spirits < #game.hunters and spirits == 1
 end
 
 ---Plays a whole game, up to such a moment.
@@ -133,6 +134,14 @@ local function play(seed)
     end
     return false
 end
+
+-- A human warrior, an orc rogue, a dwarf hunter and a gnome mage.
+local CAST = { 1, 1, 2, 2, 3, 1, 4, 2 }
+local drawn = 0
+Addon.Voices.Cast(function()
+    drawn = drawn + 1
+    return CAST[drawn]
+end)
 
 local seed = 1
 while not play(seed) do

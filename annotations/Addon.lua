@@ -266,11 +266,12 @@
 ---@class AddonVoices
 ---@field RACES table<string, AddonVoice[]> a man and a woman of each
 ---@field CLASSES table<string, string[]> the races a kind of hunter can be
+---@field faces string[]
 ---@field Cast fun(random: fun(n: number): number)
 ---@field Play fun(event: AddonGameEvent, which?: number)
 ---@field Watch fun(game: AddonGame)
 
----@alias AddonLook "icons"|"discs"
+---@alias AddonLook "races"|"classes"|"discs"
 
 ---@class AddonFigure
 ---@field body Texture the disc, or the ring around the icon

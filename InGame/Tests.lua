@@ -60,6 +60,14 @@ function Tests:CallsExist()
     AreEqual("", table.concat(missing, ", "))
 end
 
+-- The Skyborne's faces, which only have an atlas; under neither name they show their class's icon.
+function Tests:SkyborneHaveFaces()
+    for _, sex in ipairs({ "male", "female" }) do
+        local atlas = "raceicon128-skyborne-" .. sex
+        Exists(C_Texture.GetAtlasInfo(atlas) or C_Texture.GetAtlasInfo(atlas .. "-c60"))
+    end
+end
+
 -- A sound kit the client does not know plays nothing and says nothing of it: PlaySound returns nil.
 function Tests:SoundsExist()
     -- With the sound off nothing would play.

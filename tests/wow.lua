@@ -415,9 +415,20 @@ function NewClient(opts)
         self.color = { r, g, b, a or 1 }
     end
     function Region:SetTexture(texture)
-        self.texture = texture
+        self.texture, self.atlas = texture, nil
         return true
     end
+    -- client.atlases: the atlases there are.
+    client.atlases = {}
+    function Region:SetAtlas(atlas)
+        assert(client.atlases[atlas], "SetAtlas shows nothing for " .. atlas)
+        self.texture, self.atlas = nil, atlas
+    end
+    C_Texture = {
+        GetAtlasInfo = function(atlas)
+            return client.atlases[atlas] and { width = 128, height = 128 } or nil
+        end,
+    }
     function Region:SetTexCoord(left, right, top, bottom)
         self.texCoord = { left, right, top, bottom }
     end

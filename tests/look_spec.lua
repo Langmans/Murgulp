@@ -118,8 +118,49 @@ describe("the figures", function()
         return client.Addon.WindowView
     end
 
-    it("are icons in a ring: a murloc that looks where it swims, and the classes", function()
+    ---Everyone the first race and sex the class can have, or a race by its place in the class's list.
+    local function cast(client, race, sex)
+        client.Addon.Voices.Cast(function(n)
+            return n == 2 and (sex or 1) or (race == "last" and n or 1)
+        end)
+    end
+
+    it("are faces in a ring of the class's colour, a man's or a woman's of the race drawn", function()
         local client = opened()
+        cast(client, "first", 2)
+        local mage = draw(client).hunters[4]
+        assert.are.equal("Interface\\Icons\\Achievement_Character_Human_Female", mage.icon.texture)
+        assert.is_true(mage.body.color[3] > 0.9)
+        cast(client, "first", 1)
+        assert.are.equal("Interface\\Icons\\Achievement_Character_Human_Male", draw(client).hunters[4].icon.texture)
+    end)
+
+    it("have a file or an atlas for every race", function()
+        local client = opened()
+        local Voices, ICONS = client.Addon.Voices, client.Addon.WindowView.ICONS
+        for race in pairs(Voices.RACES) do
+            for sex = 1, 2 do
+                assert.is_truthy(ICONS[race .. sex], race)
+            end
+        end
+    end)
+
+    it("take the Skyborne's face from the atlas, and the class's icon when the client has none", function()
+        local client = opened()
+        client.atlases = { ["raceicon128-skyborne-male"] = true }
+        cast(client, "last")
+        local icon = draw(client).hunters[4].icon
+        assert.are.equal("raceicon128-skyborne-male", icon.atlas)
+        client.atlases = {}
+        cast(client, "first")
+        draw(client)
+        cast(client, "last")
+        assert.are.equal("Interface\\Icons\\ClassIcon_Mage", draw(client).hunters[4].icon.texture)
+    end)
+
+    it("are the classes' icons when the player likes those better; the murloc looks where it swims", function()
+        local client = opened()
+        client.Addon.db.profile.look = "classes"
         local view = draw(client)
         assert.are.equal("Interface\\Icons\\INV_Misc_Head_Murloc_01", view.murloc.icon.texture)
         assert.are.equal("Interface\\Icons\\ClassIcon_Mage", view.hunters[4].icon.texture)
@@ -141,6 +182,7 @@ describe("the figures", function()
 
     it("turn into sheep when they flee, and grey and faint once slain", function()
         local client = opened()
+        client.Addon.db.profile.look = "classes"
         local hunter = client.Addon.controller.game.hunters[1]
         hunter.machine:Go("fleeing")
         local icon = draw(client).hunters[1].icon
@@ -159,7 +201,8 @@ describe("the figures", function()
     it("are plain discs with an eye when the player likes that better", function()
         local client = opened()
         local look = client.Addon:GetOptionsTable().args.general.args.look
-        assert.are.equal("icons", look.get())
+        assert.are.equal("races", look.get())
+        assert.are.same({ "races", "classes", "discs" }, look.sorting)
         look.set(nil, "discs")
         local view = draw(client)
         assert.is_false(view.murloc.icon.shown)

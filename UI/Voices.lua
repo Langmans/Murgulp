@@ -71,6 +71,10 @@ Voices.CLASSES = {
     mage = { "human", "orc", "undead", "gnome", "troll", "skyborne" },
 }
 
+-- The faces of this level, per hunter: a race and 1 for a man or 2 for a woman.
+---@type string[]
+Voices.faces = {}
+
 ---The voices of this level, per hunter.
 ---@type AddonVoice[]
 local cast = {}
@@ -80,7 +84,8 @@ local cast = {}
 function Voices.Cast(random)
     for i, kind in ipairs(Addon.HunterKinds) do
         local races = Voices.CLASSES[kind.key]
-        cast[i] = Voices.RACES[races[random(#races)]][random(2)]
+        local race, sex = races[random(#races)], random(2)
+        cast[i], Voices.faces[i] = Voices.RACES[race][sex], race .. sex
     end
 end
 

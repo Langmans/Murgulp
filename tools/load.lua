@@ -12,7 +12,8 @@ local FILES = {
     "Game/Bot.lua",
     "UI/View.lua",
     "UI/Controller.lua",
-    -- Only its colours are of use here.
+    "UI/Voices.lua",
+    -- Only its colours and icons are of use here.
     "UI/Window.lua",
 }
 

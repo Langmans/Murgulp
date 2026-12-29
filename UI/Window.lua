@@ -35,7 +35,7 @@ local COLORS = {
     mage = { 0.25, 0.78, 0.92 },
 }
 
--- The figures' icons; a hunter has its class's.
+-- The figures' icons: a hunter has the face of its race or the icon of its class.
 ---@type table<string, string>
 local ICONS = {
     murloc = "INV_Misc_Head_Murloc_01",
@@ -45,7 +45,28 @@ local ICONS = {
     rogue = "ClassIcon_Rogue",
     hunter = "ClassIcon_Hunter",
     mage = "ClassIcon_Mage",
+    human1 = "Achievement_Character_Human_Male",
+    human2 = "Achievement_Character_Human_Female",
+    orc1 = "Achievement_Character_Orc_Male",
+    orc2 = "Achievement_Character_Orc_Female",
+    dwarf1 = "Achievement_Character_Dwarf_Male",
+    dwarf2 = "Achievement_Character_Dwarf_Female",
+    nightElf1 = "Achievement_Character_Nightelf_Male",
+    nightElf2 = "Achievement_Character_Nightelf_Female",
+    undead1 = "Achievement_Character_Undead_Male",
+    undead2 = "Achievement_Character_Undead_Female",
+    tauren1 = "Achievement_Character_Tauren_Male",
+    tauren2 = "Achievement_Character_Tauren_Female",
+    gnome1 = "Achievement_Character_Gnome_Male",
+    gnome2 = "Achievement_Character_Gnome_Female",
+    troll1 = "Achievement_Character_Troll_Male",
+    troll2 = "Achievement_Character_Troll_Female",
+    -- Only as atlases, by the names of Blizzard's GetRaceAtlas; the art itself is listed with -c60.
+    skyborne1 = "raceicon128-skyborne-male",
+    skyborne2 = "raceicon128-skyborne-female",
 }
+---@type table<string, true>
+local IS_ATLAS = { skyborne1 = true, skyborne2 = true }
 -- An icon's own border stays out of sight.
 local INSET = 0.08
 -- In cells: a figure with its ring, the icon in it, and a plain disc.
@@ -86,11 +107,24 @@ local function Disc(layer, level, size, color)
     return disc
 end
 
+---The atlas of a face, as this client spells it.
+---@param name string a key of ICONS
+---@return string? atlas nil when the client has none
+local function AtlasName(name)
+    local atlas = ICONS[name]
+    if C_Texture.GetAtlasInfo(atlas) then return atlas end
+    if C_Texture.GetAtlasInfo(atlas .. "-c60") then return atlas .. "-c60" end
+end
+
 ---Puts an icon of the game in a round texture.
 ---@param texture Texture
 ---@param name string a key of ICONS
 ---@param mirrored? boolean
 local function SetIcon(texture, name, mirrored)
+    if IS_ATLAS[name] then
+        texture:SetAtlas(AtlasName(name) --[[@as string]])
+        return
+    end
     texture:SetTexture("Interface\\Icons\\" .. ICONS[name])
     local left, right = INSET, 1 - INSET
     if mirrored then
@@ -115,7 +149,16 @@ end
 
 ---@return boolean
 local function HasIcons()
-    return Addon.db.profile.look == "icons"
+    return Addon.db.profile.look ~= "discs"
+end
+
+---The icon of a hunter, in the look the player chose.
+---@param hunter AddonHunter
+---@return string name a key of ICONS
+local function Face(hunter)
+    local face = Addon.Voices.faces[hunter.number]
+    if Addon.db.profile.look ~= "races" or IS_ATLAS[face] and not AtlasName(face) then return hunter.kind.key end
+    return face
 end
 
 ---The walls: a block per row of wall cells side by side, and the door of the house.
@@ -346,9 +389,9 @@ function WindowView:Draw(game, best)
         if state == "fleeing" then
             DrawFigure(self.hunters[i], game, hunter, blink and "warning" or "fleeing", "fleeing", 1)
         elseif state == "spirit" then
-            DrawFigure(self.hunters[i], game, hunter, "spirit", hunter.kind.key, 1, 0.35)
+            DrawFigure(self.hunters[i], game, hunter, "spirit", Face(hunter), 1, 0.35)
         else
-            DrawFigure(self.hunters[i], game, hunter, hunter.kind.key, hunter.kind.key, 1)
+            DrawFigure(self.hunters[i], game, hunter, hunter.kind.key, Face(hunter), 1)
         end
     end
     self.score:SetFormattedText(L.SCORE, game.score)

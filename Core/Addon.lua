@@ -32,7 +32,7 @@ end
 -- The saved data: the settings per profile, what is the same for every character in global.
 local DEFAULTS = {
     ---@type AddonProfile
-    profile = { difficulty = "normal", look = "icons", sounds = true, tell = "nobody", share = true },
+    profile = { difficulty = "normal", look = "races", sounds = true, tell = "nobody", share = true },
     ---@type AddonGlobal
     global = { bestScores = { easy = 0, normal = 0, hard = 0 }, guilds = {} },
     -- Of the character, as a recorded game is worth nothing under another name.
