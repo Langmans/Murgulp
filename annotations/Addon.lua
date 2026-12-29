@@ -9,6 +9,7 @@
 ---@field db AddonDB
 ---@field StateMachine AddonStateMachine
 ---@field Maze AddonMaze
+---@field Levels AddonLevels
 ---@field HunterKinds AddonHunterKind[]
 ---@field HunterStates table<string, AddonHunterState>
 ---@field Game AddonGame
@@ -23,9 +24,10 @@
 ---@field global AddonGlobal
 
 ---@class AddonProfile
+---@field difficulty AddonDifficulty
 
 ---@class AddonGlobal
----@field best number the best score
+---@field bestScores table<AddonDifficulty, number>
 ---@field dev? AddonDevData
 
 ---@class AddonDevData
@@ -73,6 +75,36 @@
 ---@field Opposite fun(dir: number): number
 ---@field IsOpen fun(cell: number?): boolean
 
+---@alias AddonDifficulty "easy"|"normal"|"hard"
+
+---@class AddonStage
+---@field from number the first level
+---@field murloc number
+---@field drinking number
+---@field shielded number
+---@field shieldedDrinking number
+---@field hunting number
+---@field fleeing number
+---@field tunnel number
+---@field phases number[]
+
+---@class AddonDifficultyRules
+---@field ahead number
+---@field hunting number
+---@field shield number
+---@field leastShield number seconds
+
+---@class AddonRules
+---@field stage AddonStage
+---@field phases number[]
+---@field hunting number
+---@field shield number seconds
+---@field charge number potions left
+
+---@class AddonLevels
+---@field ORDER AddonDifficulty[]
+---@field Rules fun(level: number, difficulty: AddonDifficulty): AddonRules
+
 ---@alias AddonGameEvent "level"|"potion"|"shield"|"shieldEnd"|"slay"|"death"|"extraLife"|"cleared"|"over"
 
 ---@class AddonActor
@@ -109,6 +141,8 @@
 ---@field listener fun(game: AddonGame, event: AddonGameEvent, cell?: number)
 ---@field random fun(n: number): number
 ---@field machine AddonStateMachine
+---@field difficulty AddonDifficulty
+---@field rules AddonRules of this level
 ---@field level number
 ---@field score number
 ---@field lives number
@@ -122,13 +156,15 @@
 ---@field slain number hunters, during this shield
 ---@field phase number
 ---@field phaseTime number
----@field New fun(listener: (fun(game: AddonGame, event: AddonGameEvent, cell?: number)), random: (fun(n: number): number)): AddonGame
+---@field New fun(listener: (fun(game: AddonGame, event: AddonGameEvent, cell?: number)), random: (fun(n: number): number), difficulty: AddonDifficulty): AddonGame
 ---@field Tell fun(self: AddonGame, event: AddonGameEvent, cell?: number)
 ---@field State fun(self: AddonGame): string
 ---@field StartLevel fun(self: AddonGame, level: number)
 ---@field PlaceAll fun(self: AddonGame)
 ---@field IsScattering fun(self: AddonGame): boolean
 ---@field ShieldTime fun(self: AddonGame): number
+---@field Charge fun(self: AddonGame, hunter: AddonHunter): number
+---@field PlayerSpeed fun(self: AddonGame): number
 ---@field HunterSpeed fun(self: AddonGame, hunter: AddonHunter): number
 ---@field Where fun(self: AddonGame, actor: AddonActor): number, number
 ---@field Turn fun(self: AddonGame, dir: number)
@@ -160,6 +196,7 @@
 ---@field Build fun(self: AddonWindowView, controller: AddonController)
 ---@field frame Frame
 ---@field board Frame
+---@field title FontString
 ---@field score FontString
 ---@field best FontString
 ---@field lives FontString
@@ -176,11 +213,14 @@
 ---@field view AddonView
 ---@field store AddonGlobal
 ---@field random fun(n: number): number
+---@field difficulty AddonDifficulty of the next new game
 ---@field shown boolean
----@field game AddonGame
----@field New fun(view: AddonView, store: AddonGlobal, random: (fun(n: number): number)): AddonController
+---@field game AddonGame nil until it opens, and after a change of difficulty while it is away
+---@field New fun(view: AddonView, store: AddonGlobal, random: (fun(n: number): number), difficulty: AddonDifficulty): AddonController
 ---@field NewGame fun(self: AddonController)
 ---@field OnGameEvent fun(self: AddonController, game: AddonGame, event: AddonGameEvent, cell?: number)
+---@field SetDifficulty fun(self: AddonController, difficulty: AddonDifficulty)
+---@field Best fun(self: AddonController): number
 ---@field KeepBest fun(self: AddonController)
 ---@field Open fun(self: AddonController)
 ---@field Close fun(self: AddonController)

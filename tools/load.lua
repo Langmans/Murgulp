@@ -6,6 +6,7 @@ local FILES = {
     "Game/StateMachine.lua",
     "Game/Maze.lua",
     "Game/Hunters.lua",
+    "Game/Levels.lua",
     "Game/Game.lua",
     "UI/View.lua",
     "UI/Controller.lua",

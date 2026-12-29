@@ -23,10 +23,10 @@ end
 ---@return table controller, table view, table store
 local function opened()
     local Addon = NewClient():login().Addon
-    local view, store = recorder(Addon), { best = 70 }
+    local view, store = recorder(Addon), { bestScores = { easy = 0, normal = 70, hard = 0 } }
     local controller = Addon.Controller.New(view, store, function()
         return 1
-    end)
+    end, "normal")
     controller:Open()
     return controller, view, store
 end
@@ -42,7 +42,8 @@ end
 describe("a view", function()
     it("may leave out whatever it does not show", function()
         local Addon = NewClient():login().Addon
-        local controller = Addon.Controller.New(Addon.View.New({}), { best = 0 }, math.random)
+        local controller =
+            Addon.Controller.New(Addon.View.New({}), { bestScores = { normal = 0 } }, math.random, "normal")
         controller:Open()
         controller:Key("LEFT")
         run(controller, 3)
@@ -107,14 +108,35 @@ describe("the controller", function()
         local game = controller.game
         game.score = 30
         controller:Close()
-        assert.are.equal(70, store.best)
+        assert.are.equal(70, store.bestScores.normal)
         game.score = 500
         game.machine:Go("over")
-        assert.are.equal(500, store.best)
+        assert.are.equal(500, store.bestScores.normal)
         assert.is_false(controller:Key("W"))
         controller:Key("P")
         assert.are_not.equal(game, controller.game)
         assert.are.equal(0, controller.game.score)
+    end)
+
+    it("starts a new game, paused, when the difficulty changes, with a best score of its own", function()
+        local controller, _, store = opened()
+        local game = controller.game
+        game.score = 500
+        controller:SetDifficulty("normal")
+        assert.are.equal(game, controller.game)
+        controller:SetDifficulty("hard")
+        assert.are.equal(500, store.bestScores.normal)
+        assert.are.equal("hard", controller.game.difficulty)
+        assert.is_true(controller.game.paused)
+        controller.game.score = 20
+        controller:Close()
+        assert.are.same({ easy = 0, normal = 500, hard = 20 }, store.bestScores)
+        -- Put away: the new game comes when it opens.
+        controller:SetDifficulty("easy")
+        assert.is_nil(controller.game)
+        controller:Open()
+        assert.are.equal("easy", controller.game.difficulty)
+        assert.is_false(controller.game.paused)
     end)
 end)
 
@@ -161,15 +183,22 @@ describe("the window", function()
         local client, _, controller = window()
         controller.game.score = 5000
         client:fire("PLAYER_LOGOUT")
-        assert.are.equal(5000, client.Addon.db.global.best)
+        assert.are.equal(5000, client.Addon.db.global.bestScores.normal)
     end)
 
     it("has no best score to keep when nothing was played", function()
         local client = NewClient():login()
         client:fire("PLAYER_LOGOUT")
         -- AceDB leaves the defaults out of what is saved.
-        assert.is_nil(client.Addon.db.global.best)
+        assert.is_nil(client.Addon.db.global.bestScores)
         assert.are.same({}, client.errors)
+    end)
+
+    it("says the difficulty beside its name", function()
+        local client, view, controller = window()
+        assert.are.equal(client.Addon.NAME .. " - Normal", view.title:GetText())
+        controller:SetDifficulty("hard")
+        assert.are.equal(client.Addon.NAME .. " - Hard", view.title:GetText())
     end)
 
     it("goes away for a fight, and does not open during one", function()
@@ -247,7 +276,7 @@ describe("outside the game client", function()
             last = text
         end)
         math.randomseed(3)
-        local controller = Addon.Controller.New(view, { best = 0 }, math.random)
+        local controller = Addon.Controller.New(view, { bestScores = { normal = 0 } }, math.random, "normal")
         local bot = dofile("tools/bot.lua")(Addon)
         controller:Open()
         assert.is_truthy(last:find("Score 0  Best 0  Lives 3  Level 1\n###################\n#o...#", 1, true))

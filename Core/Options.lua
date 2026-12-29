@@ -53,6 +53,33 @@ local function ProfileOptions()
     return { type = "group", name = shared.name, desc = shared.desc, handler = shared.handler, order = 100, args = args }
 end
 
+---@return AceConfig.OptionsTable
+local function DifficultyOption()
+    local order = Addon.Levels.ORDER
+    ---@type table<string, string>
+    local names = {}
+    for _, difficulty in ipairs(order) do
+        names[difficulty] = L[difficulty]
+    end
+    return {
+        type = "select",
+        name = L.DIFFICULTY,
+        desc = L.DIFFICULTY_DESC,
+        order = 2,
+        values = names,
+        sorting = order,
+        get = function()
+            return Addon.db.profile.difficulty
+        end,
+        ---@param _ table
+        ---@param value AddonDifficulty
+        set = function(_, value)
+            Addon.db.profile.difficulty = value
+            Addon:ApplyProfile()
+        end,
+    }
+end
+
 ---@return table
 function Addon:GetOptionsTable()
     return {
@@ -66,6 +93,7 @@ function Addon:GetOptionsTable()
                 order = 1,
                 args = {
                     desc = { type = "description", name = C_AddOns.GetAddOnMetadata(Addon.NAME, "Notes"), order = 1 },
+                    difficulty = DifficultyOption(),
                     -- Only in a copy straight from the repository (Core\Dev.lua).
                     dev = Addon.DevOptions and Addon:DevOptions() or nil,
                 },

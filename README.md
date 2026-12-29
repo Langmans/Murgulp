@@ -31,7 +31,17 @@ Every other key keeps doing what it does. In a fight the game pauses and closes 
 | Mage (blue) | keeping at range: close by, he backs off to his corner |
 
 A potion is 10 points, a big one 50. Adventurers caught in one bubble are worth 200, 400, 800 and 1600.
-At 10000 points you get a life. Every level they are faster, and the bubble is shorter.
+At 10000 points you get a life. The levels get faster, and the bubble gets shorter.
+
+`/gulp options` has the difficulty, each with its own best score:
+
+| Difficulty | |
+|---|---|
+| Easy | Normal with slower adventurers and a longer bubble |
+| Normal | the speeds and times of the arcade classic |
+| Hard | starts as fast as Normal's level 5 |
+
+[The rules](docs/rules.md) has the numbers, and what differs from the classic.
 
 ## Technical
 
@@ -45,7 +55,7 @@ Three parts that know little of each other:
 So the game also runs without World of Warcraft, with a view that draws text:
 
 ```
-.\tools\play.ps1            live on the keys, in a Windows terminal; Q or Esc stops
+.\tools\play.ps1 hard       live on the keys, in a Windows terminal; Q or Esc stops
 lua tools/play.lua --demo   plays by itself in the terminal
 lua tools/play.lua          w, a, s or d and Enter
 lua tools/drawing.lua       draws docs/game.svg, the picture above

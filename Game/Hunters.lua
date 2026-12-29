@@ -143,9 +143,11 @@ Addon.HunterStates = {
     },
     hunting = {
         steer = function(hunter)
-            local kind = hunter.kind
-            if hunter.game:IsScattering() then return Toward(hunter, kind.cornerX, kind.cornerY) end
-            return Toward(hunter, kind.target(hunter.game, hunter))
+            local kind, game = hunter.kind, hunter.game
+            if game:IsScattering() and game:Charge(hunter) == 0 then
+                return Toward(hunter, kind.cornerX, kind.cornerY)
+            end
+            return Toward(hunter, kind.target(game, hunter))
         end,
     },
     -- From a murloc with Divine Shield.

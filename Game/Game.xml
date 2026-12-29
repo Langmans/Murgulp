@@ -3,5 +3,6 @@
     <Script file="StateMachine.lua"/>
     <Script file="Maze.lua"/>
     <Script file="Hunters.lua"/>
+    <Script file="Levels.lua"/>
     <Script file="Game.lua"/>
 </Ui>

@@ -158,7 +158,7 @@ function WindowView:Build(controller)
     self.board:SetSize(Maze.WIDTH * CELL, Maze.HEIGHT * CELL)
     DrawWalls()
 
-    Text(frame, "GameFontNormalLarge", "TOPLEFT", MARGIN, -8):SetText(Addon.NAME)
+    self.title = Text(frame, "GameFontNormalLarge", "TOPLEFT", MARGIN, -8)
     Text(frame, "GameFontDisableSmall", "BOTTOM", 0, 10):SetText(L.KEYS)
     self.score = Text(frame, "GameFontHighlight", "TOPLEFT", MARGIN, -32)
     self.best = Text(frame, "GameFontHighlight", "TOPLEFT", MARGIN + 110, -32)
@@ -192,6 +192,7 @@ end
 
 ---@param game AddonGame
 function WindowView:ShowLevel(game)
+    self.title:SetText(Addon.NAME .. " - " .. L[game.difficulty])
     self.drops:ReleaseAll()
     self.bigs:ReleaseAll()
     for cell, kind in pairs(game.potions) do

@@ -71,7 +71,7 @@ local bot = require("tools.bot")(Addon)
 ---@return boolean found
 local function play(seed)
     math.randomseed(seed)
-    local controller = Addon.Controller.New(view, { best = 0 }, math.random)
+    local controller = Addon.Controller.New(view, { bestScores = { normal = 0 } }, math.random, "normal")
     controller:Open()
     local game = controller.game
     while game:State() ~= "over" and game.level == 1 do

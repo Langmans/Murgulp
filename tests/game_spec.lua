@@ -2,15 +2,16 @@
 -- No frame is involved: the game is advanced by hand.
 
 ---A game past its "ready" wait, with what it emitted in game.log.
+---@param difficulty? string normal without one
 ---@return table game, table Addon
-local function playing()
+local function playing(difficulty)
     local Addon = NewClient():login().Addon
     local log = {}
     local game = Addon.Game.New(function(_, event)
         log[#log + 1] = event
     end, function()
         return 1
-    end)
+    end, difficulty or "normal")
     game.log = log
     game:Advance(0)
     while game:State() == "ready" do
@@ -292,7 +293,7 @@ describe("Divine Shield", function()
         local game = shielded()
         assert.are.equal(60, game.score)
         assert.are.equal("fleeing", game.hunters[1].machine.name)
-        assert.is_true(game.shield > 7)
+        assert.is_true(game.shield > 5)
         assert.are.equal(1, count(game.log, "shield"))
     end)
 
@@ -313,7 +314,7 @@ describe("Divine Shield", function()
     it("ends, and the hunt goes on", function()
         local game = shielded()
         put(game.hunters[1], game.Maze.Index(18, 20), "fleeing")
-        run(game, 8.2)
+        run(game, 6.2)
         assert.are.equal(0, game.shield)
         assert.are.equal("hunting", game.hunters[1].machine.name)
         assert.are.equal(1, count(game.log, "shieldEnd"))
@@ -355,14 +356,117 @@ describe("a cleared level", function()
         assert.are.equal(2, count(game.log, "level"))
         assert.is_true(game:HunterSpeed(game.hunters[1]) > slow)
     end)
+end)
 
-    it("makes the shield shorter, down to three seconds", function()
-        local game = playing()
-        assert.are.equal(8, game:ShieldTime())
-        game.level = 3
-        assert.are.equal(6.5, game:ShieldTime())
-        game.level = 50
+describe("the difficulty", function()
+    ---A game of a difficulty at a level, and the first hunter hunting out of the tunnel.
+    local function at(difficulty, level)
+        local game = playing(difficulty)
+        game:StartLevel(level)
+        put(game.hunters[1], game.Maze.Index(10, 8), "hunting")
+        return game, game.hunters[1]
+    end
+
+    ---@param expected number a share of full speed, 7.5 cells a second
+    local function speed(expected, actual)
+        assert.is_true(math.abs(expected * 7.5 - actual) < 0.0001, ("%s, not %s"):format(actual / 7.5, expected))
+    end
+
+    it("Normal has the speeds of the arcade classic", function()
+        -- level, murloc, murloc drinking, hunter, fleeing, tunnel
+        for _, row in ipairs({
+            { 1, 0.80, 0.71, 0.75, 0.50, 0.40 },
+            { 2, 0.90, 0.79, 0.85, 0.55, 0.45 },
+            { 4, 0.90, 0.79, 0.85, 0.55, 0.45 },
+            { 5, 1.00, 0.87, 0.95, 0.60, 0.50 },
+            { 20, 1.00, 0.87, 0.95, 0.60, 0.50 },
+            { 21, 0.90, 0.79, 0.95, 0.60, 0.50 },
+            { 99, 0.90, 0.79, 0.95, 0.60, 0.50 },
+        }) do
+            local game, hunter = at("normal", row[1])
+            game.potions[game.player.cell] = "."
+            speed(row[3], game:PlayerSpeed())
+            game.potions[game.player.cell] = nil
+            speed(row[2], game:PlayerSpeed())
+            speed(row[4], game:HunterSpeed(hunter))
+            put(hunter, game.Maze.Index(1, 10), "hunting")
+            speed(row[6], game:HunterSpeed(hunter))
+            put(hunter, game.Maze.Index(10, 8), "fleeing")
+            speed(row[5], game:HunterSpeed(hunter))
+        end
+    end)
+
+    it("Normal has a faster murloc under the shield, and the classic's shield times", function()
+        local game = at("normal", 1)
+        game.shield, game.potions[game.player.cell] = 1, "."
+        speed(0.79, game:PlayerSpeed())
+        game.potions[game.player.cell] = nil
+        speed(0.90, game:PlayerSpeed())
+        local times = { 6, 5, 4, 3, 2, 5, 2, 2, 1, 5, 2, 1, 1, 3, 1, 1, 0, 1, 0, 0, 0, 0 }
+        for level, time in ipairs(times) do
+            game:StartLevel(level)
+            assert.are.equal(time, game:ShieldTime(), "level " .. level)
+        end
+    end)
+
+    it("without shield time the hunters only turn round", function()
+        local game, hunter = at("normal", 17)
+        hunter.dir = game.Maze.LEFT
+        game:StartShield()
+        assert.are.equal("hunting", hunter.machine.name)
+        assert.are.equal(game.Maze.RIGHT, hunter.dir)
+        assert.are.equal(0, game.shield)
+        assert.are.equal(0, count(game.log, "shield"))
+    end)
+
+    it("the rests get shorter with the levels", function()
+        local function rests(level)
+            local game = at("normal", level)
+            local phases = game.rules.phases
+            return { phases[1], phases[5], phases[6], phases[7] }
+        end
+        assert.are.same({ 7, 5, 20, 5 }, rests(1))
+        assert.are.same({ 7, 5, 1033, 1 / 60 }, rests(2))
+        assert.are.same({ 5, 5, 1037, 1 / 60 }, rests(5))
+    end)
+
+    it("the warrior charges when few potions are left, also while the others rest", function()
+        local game, warrior = at("normal", 1)
+        local last = game.hunters[4]
+        put(last, game.Maze.Index(10, 8), "hunting")
+        assert.are.equal(0, game:Charge(warrior))
+        -- 20 and 10 of the classic's 244, of the 176 here.
+        game.left = 14
+        assert.are.equal(1, game:Charge(warrior))
+        speed(0.80, game:HunterSpeed(warrior))
+        game.left = 7
+        speed(0.85, game:HunterSpeed(warrior))
+        speed(0.75, game:HunterSpeed(last))
+        -- Its corner is to the right, the murloc below to the left.
+        assert.is_true(game:IsScattering())
+        put(warrior, game.Maze.Index(10, 14), "hunting")
+        warrior.dir, game.player.cell = game.Maze.UP, game.Maze.Index(2, 14)
+        local steer = NewClient():login().Addon.HunterStates.hunting.steer
+        assert.are.equal(game.Maze.LEFT, steer(warrior))
+        -- After a death it waits until the last one is out of the house.
+        put(last, game.Maze.HOME, "home")
+        assert.are.equal(0, game:Charge(warrior))
+        assert.are.equal(game.Maze.RIGHT, steer(warrior))
+    end)
+
+    it("Easy has slower hunters and a longer shield, which never goes away", function()
+        local game, hunter = at("easy", 1)
+        speed(0.75 * 0.9, game:HunterSpeed(hunter))
+        assert.are.equal(9, game:ShieldTime())
+        game:StartLevel(17)
         assert.are.equal(3, game:ShieldTime())
+    end)
+
+    it("Hard starts as fast as level 5", function()
+        local game, hunter = at("hard", 1)
+        speed(0.95, game:HunterSpeed(hunter))
+        assert.are.equal(2, game:ShieldTime())
+        assert.are.equal(1, game.level)
     end)
 end)
 
@@ -370,7 +474,7 @@ describe("a whole game", function()
     it("played at random never leaves the maze or gets stuck", function()
         local Addon = NewClient():login().Addon
         math.randomseed(7)
-        local game = Addon.Game.New(function() end, math.random)
+        local game = Addon.Game.New(function() end, math.random, "normal")
         for _ = 1, 20 * 60 * 4 do
             game:Turn(math.random(4))
             game:Advance(0.05)

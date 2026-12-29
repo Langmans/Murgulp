@@ -17,12 +17,11 @@ local LIVES, EXTRA_LIFE_AT = 3, 10000
 local POTION, BIG_POTION, SLAY = 10, 50, 200
 -- Closer than this, a hunter and the murloc have met.
 local TOUCH = 0.7
--- In turns the hunters rest in their corners and hunt; after the last one they hunt on.
-local PHASES = { 7, 20, 7, 20, 5, 20, 5 }
 
-local SPEED = { player = 6, hunting = 5.4, leaving = 3, fleeing = 3.4, spirit = 11 }
-local SPEED_PER_LEVEL, SPEED_LEVELS, TUNNEL = 0.04, 6, 0.6
-local SHIELD, SHIELD_PER_LEVEL, SHIELD_LEAST = 8, 0.75, 3
+-- The speeds of a level (Levels.lua) are shares of FULL_SPEED; these two are the same on every one.
+local FULL_SPEED, LEAVING_SPEED, SPIRIT_SPEED = 7.5, 3, 11
+-- What a charge adds to a hunter's share, and once more with half of its potions left.
+local CHARGE_SPEED = 0.05
 
 local Game = { Maze = Maze } --[[@as AddonGame]]
 Game.__index = Game
@@ -85,11 +84,13 @@ local STATES = {
 ---A new game, at its first level.
 ---@param listener fun(game: AddonGame, event: AddonGameEvent, cell?: number)
 ---@param random fun(n: number): number a whole number from 1 to n
+---@param difficulty AddonDifficulty
 ---@return AddonGame
-function Game.New(listener, random)
+function Game.New(listener, random, difficulty)
     local game = setmetatable({
         listener = listener,
         random = random,
+        difficulty = difficulty,
         score = 0,
         lives = LIVES,
         paused = false,
@@ -122,6 +123,7 @@ end
 ---@param level number
 function Game:StartLevel(level)
     self.level, self.left = level, 0
+    self.rules = Addon.Levels.Rules(level, self.difficulty)
     for cell = 1, Maze.WIDTH * Maze.HEIGHT do
         local kind = Maze.Kind(cell)
         self.potions[cell] = (kind == "." or kind == "o") and kind or nil
@@ -153,23 +155,45 @@ end
 ---Whether the hunters rest in their corners rather than hunt.
 ---@return boolean
 function Game:IsScattering()
-    return PHASES[self.phase] ~= nil and self.phase % 2 == 1
+    return self.rules.phases[self.phase] ~= nil and self.phase % 2 == 1
 end
 
 ---@return number seconds
 function Game:ShieldTime()
-    return math.max(SHIELD - SHIELD_PER_LEVEL * (self.level - 1), SHIELD_LEAST)
+    return self.rules.shield
+end
+
+---How hard a hunter charges: with few potions left the warrior does, and rests no more. After a death
+---it waits for the last one to leave the house.
+---@param hunter AddonHunter
+---@return number 0 for not, 1 or 2
+function Game:Charge(hunter)
+    local charge = self.rules.charge
+    if hunter ~= self.hunters[1] or self.left > charge then return 0 end
+    if self.hunters[#self.hunters].machine.name == "home" then return 0 end
+    return self.left > charge / 2 and 1 or 2
+end
+
+---Slower on its way through potions, faster under the shield.
+---@return number
+function Game:PlayerSpeed()
+    local stage, player = self.rules.stage, self.player
+    if self.potions[player.next or player.cell] then
+        return FULL_SPEED * (self.shield > 0 and stage.shieldedDrinking or stage.drinking)
+    end
+    return FULL_SPEED * (self.shield > 0 and stage.shielded or stage.murloc)
 end
 
 ---@param hunter AddonHunter
 ---@return number
 function Game:HunterSpeed(hunter)
     local state = hunter.machine.name
-    -- One that has just begun to flee or to wait still finishes its step.
-    local speed = SPEED[state] or SPEED.leaving
-    if state == "hunting" then speed = speed * (1 + SPEED_PER_LEVEL * math.min(self.level - 1, SPEED_LEVELS)) end
-    if state ~= "spirit" and Maze.Kind(hunter.cell) == " " then speed = speed * TUNNEL end
-    return speed
+    local stage = self.rules.stage
+    if state == "spirit" then return SPIRIT_SPEED end
+    if Maze.Kind(hunter.cell) == " " then return FULL_SPEED * stage.tunnel end
+    if state == "hunting" then return FULL_SPEED * (self.rules.hunting + CHARGE_SPEED * self:Charge(hunter)) end
+    if state == "fleeing" then return FULL_SPEED * stage.fleeing end
+    return LEAVING_SPEED
 end
 
 ---Where someone is, between two cells too. Half way out of the tunnel it comes in at the other side.
@@ -251,16 +275,17 @@ function Game:Drink()
     if self.left == 0 then self.machine:Go("cleared") end
 end
 
+---Divine Shield, and the hunters turn round and flee. On the levels without shield time they only turn.
 function Game:StartShield()
     self.shield, self.slain = self:ShieldTime(), 0
     for _, hunter in ipairs(self.hunters) do
         hunter.slain = hunter.machine.name == "spirit"
         if hunter.machine.name == "hunting" then
             TurnRound(hunter)
-            hunter.machine:Go("fleeing")
+            if self.shield > 0 then hunter.machine:Go("fleeing") end
         end
     end
-    self:Tell("shield")
+    if self.shield > 0 then self:Tell("shield") end
 end
 
 function Game:EndShield()
@@ -280,7 +305,7 @@ function Game:UpdateTimers(dt)
         return
     end
     self.phaseTime = self.phaseTime + dt
-    local length = PHASES[self.phase]
+    local length = self.rules.phases[self.phase]
     if not length or self.phaseTime < length then return end
     self.phase, self.phaseTime = self.phase + 1, 0
     for _, hunter in ipairs(self.hunters) do
@@ -311,7 +336,7 @@ end
 ---@param dt number
 function Game:Play(dt)
     self:UpdateTimers(dt)
-    Move(self.player, SPEED.player * dt, SteerPlayer)
+    Move(self.player, self:PlayerSpeed() * dt, SteerPlayer)
     self:Drink()
     for _, hunter in ipairs(self.hunters) do
         if self:State() ~= "playing" then return end

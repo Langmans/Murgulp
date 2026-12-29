@@ -5,6 +5,8 @@
 --   lua tools/play.lua          w, a, s or d and Enter moves the game on a quarter of a second in that
 --                               direction, Enter alone goes straight on, p pauses, q stops
 --
+-- easy, normal or hard after any of them is the difficulty.
+--
 -- --live is for play.ps1: a line per frame, with the key pressed in it or none.
 
 package.path = "./?.lua;" .. package.path
@@ -17,9 +19,17 @@ local view = require("tools.text-view")(Addon, function(text)
     io.write("\27[H", (text:gsub("\n", "\27[K\n")), "\27[J")
     io.flush()
 end, true)
-local controller = Addon.Controller.New(view, { best = 0 }, math.random)
 
-local mode, seconds = (arg[1] or ""):match("^%-%-(%a+)=?(%d*)$")
+local bestScores, difficulty, mode, seconds = { easy = 0, normal = 0, hard = 0 }, "normal", nil, nil
+for _, word in ipairs(arg) do
+    if bestScores[word] then
+        difficulty = word
+    else
+        mode, seconds = word:match("^%-%-(%a+)=?(%d*)$")
+    end
+end
+local controller = Addon.Controller.New(view, { bestScores = bestScores }, math.random, difficulty)
+
 io.write("\27[2J\27[?25l")
 controller:Open()
 

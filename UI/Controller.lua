@@ -25,17 +25,37 @@ Controller.__index = Controller
 Addon.Controller = Controller
 
 ---@param view AddonView
----@param store AddonGlobal where the best score is kept
+---@param store AddonGlobal where the best scores are kept
 ---@param random fun(n: number): number
+---@param difficulty AddonDifficulty
 ---@return AddonController
-function Controller.New(view, store, random)
-    return setmetatable({ view = view, store = store, random = random, shown = false }, Controller) --[[@as AddonController]]
+function Controller.New(view, store, random, difficulty)
+    local controller = { view = view, store = store, random = random, difficulty = difficulty, shown = false }
+    return setmetatable(controller, Controller) --[[@as AddonController]]
 end
 
 function Controller:NewGame()
     self.game = Addon.Game.New(function(game, event, cell)
         self:OnGameEvent(game, event, cell)
-    end, self.random)
+    end, self.random, self.difficulty)
+end
+
+---Another difficulty takes a new game: at once and paused when the game is shown, else when it opens.
+---@param difficulty AddonDifficulty
+function Controller:SetDifficulty(difficulty)
+    if difficulty == self.difficulty then return end
+    self:KeepBest()
+    self.difficulty = difficulty
+    self.game = nil --[[@as AddonGame]]
+    if not self.shown then return end
+    self:NewGame()
+    self.game.paused = true
+end
+
+---The best score at the game's difficulty, the one going on counted too.
+---@return number
+function Controller:Best()
+    return math.max(self.store.bestScores[self.game.difficulty], self.game.score)
 end
 
 ---@param game AddonGame
@@ -55,7 +75,7 @@ end
 ---Keeps the score when it is the best one; without a game there is nothing to keep.
 function Controller:KeepBest()
     if not self.game then return end
-    self.store.best = math.max(self.store.best, self.game.score)
+    self.store.bestScores[self.game.difficulty] = self:Best()
 end
 
 ---Shows the game: the one that was put away, paused, else a new one.
@@ -104,5 +124,5 @@ end
 ---@param elapsed number
 function Controller:Tick(elapsed)
     self.game:Advance(elapsed)
-    self.view:Draw(self.game, math.max(self.store.best, self.game.score))
+    self.view:Draw(self.game, self:Best())
 end
