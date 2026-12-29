@@ -1,0 +1,429 @@
+-- The game in a desktop window (tools\desktop), on a stand-in for LÖVE.
+
+---A stand-in for the parts of LÖVE the game uses; `files` is what is saved.
+local function FakeLove(files)
+    local love =
+        { texts = {}, circles = 0, images = {}, played = {}, canvases = 0, quits = 0, files = files or {}, time = 0 }
+    love.graphics = setmetatable({
+        getDimensions = function()
+            return 900, 700
+        end,
+        newFont = function(size)
+            return size
+        end,
+        circle = function()
+            love.circles = love.circles + 1
+        end,
+        newImage = function(data)
+            return {
+                data = data.data or data,
+                setFilter = function() end,
+                setWrap = function() end,
+                getWidth = function()
+                    return data.width or 64
+                end,
+                getDimensions = function()
+                    return data.width or 64, data.height or 64
+                end,
+            }
+        end,
+        newCanvas = function()
+            love.canvases = love.canvases + 1
+            return { data = "canvas" }
+        end,
+        draw = function(image)
+            love.images[#love.images + 1] = image.data
+        end,
+        printf = function(text)
+            love.texts[#love.texts + 1] = text
+        end,
+    }, {
+        __index = function()
+            return function() end
+        end,
+    })
+    love.window = {
+        setTitle = function(title)
+            love.title = title
+        end,
+    }
+    love.timer = {
+        getTime = function()
+            return love.time
+        end,
+    }
+    love.image = {
+        newImageData = function(width, height)
+            -- One number for a side, a text for the bytes of a picture.
+            if type(width) == "string" then
+                if width == "rubbish" then error("not a picture") end
+                return { data = width }
+            end
+            local data = { width = width, height = height, pixels = {} }
+            function data:setPixel(x, y, r, g, b, a)
+                self.pixels[y * width + x] = { r, g, b, a }
+            end
+            return data
+        end,
+    }
+    love.audio = {
+        newSource = function(data)
+            return {
+                stop = function() end,
+                play = function()
+                    love.played[#love.played + 1] = data
+                end,
+            }
+        end,
+    }
+    love.event = {
+        quit = function()
+            love.quits = love.quits + 1
+        end,
+    }
+    love.filesystem = {
+        read = function(name)
+            return love.files[name]
+        end,
+        write = function(name, text)
+            love.files[name] = text
+            return true
+        end,
+        newFileData = function(data)
+            return data
+        end,
+        getDirectoryItems = function(folder)
+            local names, seen = {}, {}
+            for path in pairs(love.files) do
+                local name = path:match("^" .. folder .. "/([^/]+)/")
+                if name and not seen[name] then
+                    seen[name] = true
+                    names[#names + 1] = name
+                end
+            end
+            table.sort(names)
+            return names
+        end,
+    }
+    function love.says(text)
+        for _, said in ipairs(love.texts) do
+            if tostring(said):find(text, 1, true) then return true end
+        end
+        return false
+    end
+    return love
+end
+
+---@param files table<string, string>? what is saved
+---@param art table<string, string>? the fetched files
+---@return table love with the game started in it
+local function start(files, art, ...)
+    local love = FakeLove(files)
+    local disk = {
+        open = function(path)
+            local data = (art or {})[path:match("^%.art/(%d+)$")]
+            return data
+                and {
+                    read = function()
+                        return data
+                    end,
+                    close = function() end,
+                }
+        end,
+    }
+    local env = setmetatable({ love = love, io = disk }, { __index = _G })
+    setfenv(assert(loadfile("tools/desktop/main.lua")), env)()
+    love.load({ ... })
+    return love
+end
+
+local function run(love, seconds)
+    for _ = 1, seconds * 20 do
+        love.time = love.time + 0.05
+        love.update(0.05)
+    end
+    love.texts, love.circles, love.images = {}, 0, {}
+    love.draw()
+end
+
+local function int(n)
+    return string.char(n % 256, math.floor(n / 256) % 256, math.floor(n / 65536) % 256, math.floor(n / 16777216) % 256)
+end
+
+---A picture as the game keeps it, 4 by 4, with its pixels right after the header.
+local function blp(encoding, alphaSize, format, pixels)
+    local header = "BLP2" .. int(1) .. string.char(encoding, alphaSize, format, 0) .. int(4) .. int(4)
+    header = header .. int(148) .. int(0):rep(15) .. int(#pixels) .. int(0):rep(15)
+    return header .. pixels
+end
+
+-- Red and blue in 5, 6 and 5 bits; the first row red, blue and the two between, the others red.
+local DXT = "\0\248\31\0" .. string.char(228, 0, 0, 0)
+local PLAIN = blp(3, 8, 8, ("\10\20\30\255"):rep(16))
+
+describe("the game's pictures", function()
+    local Read = require("tools.desktop.blp")
+
+    it("are read when they are compressed, with their transparency", function()
+        local picture = Read(blp(2, 0, 0, DXT))
+        assert.are.same({ 4, 4 }, { picture.width, picture.height })
+        assert.are.same({ 1, 0, 0, 1 }, { picture.at(0, 0) })
+        assert.are.same({ 0, 0, 1, 1 }, { picture.at(1, 0) })
+        local r, _, b = picture.at(2, 0)
+        assert.is_true(math.abs(r - 2 / 3) < 0.01 and math.abs(b - 1 / 3) < 0.01)
+        -- Four bits each of transparency before the colours.
+        local seen = Read(blp(2, 8, 1, string.char(240) .. ("\0"):rep(7) .. DXT))
+        assert.are.equal(0, (select(4, seen.at(0, 0))))
+        assert.are.equal(1, (select(4, seen.at(1, 0))))
+        -- Or two of them, 255 and 0, and three bits each for a mix: the second, the first, 6/7 of it.
+        local mixed = Read(blp(2, 8, 7, "\255\0" .. string.char(129) .. ("\0"):rep(5) .. DXT))
+        assert.are.equal(0, (select(4, mixed.at(0, 0))))
+        assert.are.equal(1, (select(4, mixed.at(1, 0))))
+        assert.is_true(math.abs(select(4, mixed.at(2, 0)) - 6 / 7) < 0.01)
+        -- With the lower one first, the last two are nothing and all.
+        local ends = Read(blp(2, 8, 7, "\0\255" .. string.char(62) .. ("\0"):rep(5) .. DXT))
+        assert.are.equal(0, (select(4, ends.at(0, 0))))
+        assert.are.equal(1, (select(4, ends.at(1, 0))))
+    end)
+
+    it("are read when they are not", function()
+        local r, g, b, a = Read(PLAIN).at(3, 3)
+        assert.are.same({ 30, 20, 10, 255 }, { r * 255, g * 255, b * 255, a * 255 })
+    end)
+
+    it("are nothing when they are something else", function()
+        assert.is_nil(Read("<html>"))
+        assert.is_nil(Read(blp(2, 8, 9, DXT)))
+        assert.is_nil(Read(PLAIN:sub(1, 160)))
+    end)
+end)
+
+describe("the desktop game", function()
+    it("draws the maze with everyone in it, and says how it stands", function()
+        local love = start()
+        run(love, 0.5)
+        assert.is_true(love.circles > 150)
+        for _, text in ipairs({ "Score 0", "Lives 3", "Level 1", "Mrglglgl!" }) do
+            assert.is_true(love.says(text), text)
+        end
+        assert.is_truthy(love.title:find("Normal", 1, true))
+    end)
+
+    it("swims on the arrows and on WASD, and pauses", function()
+        local love = start()
+        love.keypressed("left")
+        run(love, 3)
+        assert.is_false(love.says("Score 0"))
+        love.keypressed("p")
+        run(love, 0.1)
+        assert.is_true(love.says("Paused"))
+        love.keypressed("p")
+        love.keypressed("d")
+        run(love, 0.1)
+        assert.is_false(love.says("Paused"))
+    end)
+
+    it("pauses when another window gets the keys, and stays paused", function()
+        local love = start()
+        love.focus(false)
+        run(love, 0.1)
+        assert.is_true(love.says("Paused"))
+        love.focus(true)
+        run(love, 0.1)
+        assert.is_true(love.says("Paused"))
+    end)
+
+    it("takes the difficulty from its keys and from the command line, and begins at once", function()
+        local love = start(nil, nil, "hard")
+        assert.is_truthy(love.title:find("Hard", 1, true))
+        love.keypressed("1")
+        assert.is_truthy(love.title:find("Easy", 1, true))
+        run(love, 0.1)
+        assert.is_false(love.says("Paused"))
+    end)
+
+    it("plays by itself with Tab, until Tab again", function()
+        local love = start()
+        love.keypressed("tab")
+        assert.is_truthy(love.title:find("demo", 1, true))
+        run(love, 5)
+        assert.is_false(love.says("Score 0"))
+        love.focus(false)
+        run(love, 0.1)
+        assert.is_false(love.says("Paused"))
+        love.keypressed("tab")
+        run(love, 0.1)
+        assert.is_true(love.says("Score 0"))
+        assert.is_truthy(start(nil, nil, "demo").title:find("demo", 1, true))
+    end)
+
+    it("keeps the best scores and their games", function()
+        local love = start()
+        love.keypressed("left")
+        run(love, 4)
+        love.keypressed("escape")
+        assert.are.equal(1, love.quits)
+        love.quit()
+        local again = start(love.files)
+        run(again, 0.1)
+        assert.is_true(again.says("Score 0"))
+        assert.is_false(again.says("Best 0"))
+        local text = love.files["scores.txt"]
+        again.quit()
+        assert.are.equal(text, love.files["scores.txt"])
+    end)
+
+    it("starts at nothing when the saved scores are damaged", function()
+        local love = start({ ["scores.txt"] = "rubbish\nnormal x 1 1 1 a\nnightmare 5 5 1 1 a" })
+        run(love, 0.1)
+        assert.is_true(love.says("Best 0"))
+    end)
+end)
+
+describe("the desktop game with the game's own files", function()
+    ---Every file of files.txt: the icons a picture, the sounds their number.
+    local function art()
+        local all = {}
+        for line in io.lines("tools/desktop/files.txt") do
+            local kind, rest = line:match("^(%l+) %S+ (.+)$")
+            for id in (rest or ""):gmatch("%d+") do
+                all[id] = kind ~= "sound" and PLAIN or id
+                if kind == "icon" then break end
+            end
+        end
+        return all
+    end
+
+    it("knows a file for every sound and every icon the window has", function()
+        local Addon = require("tools.load")()
+        local text = "\n" .. assert(io.open("tools/desktop/files.txt")):read("*a")
+        for name in pairs(Addon.WindowView.ICONS) do
+            assert.is_truthy(text:find("\nicon " .. name .. " %d"), name)
+        end
+        for race, voices in pairs(Addon.Voices.RACES) do
+            for _, voice in ipairs(voices) do
+                for _, kit in pairs(voice) do
+                    assert.is_truthy(text:find("\nsound " .. kit .. " %d"), race .. kit)
+                end
+            end
+        end
+    end)
+
+    it("has a board of stone, B for the next, drawn once each", function()
+        local love = start(nil, art())
+        run(love, 0.1)
+        run(love, 0.1)
+        assert.are.equal("canvas", love.images[1])
+        assert.are.equal(1, love.canvases)
+        for _ = 1, 3 do
+            love.keypressed("b")
+            run(love, 0.1)
+        end
+        assert.are.equal(4, love.canvases)
+        -- The fifth is the plain one.
+        love.keypressed("b")
+        run(love, 0.1)
+        assert.are.equal(9, #love.images)
+        love.keypressed("b")
+        run(love, 0.1)
+        assert.are.equal(5, love.canvases)
+    end)
+
+    it("shows faces, the classes' icons or discs, as L has it", function()
+        local love = start(nil, art())
+        for _ = 1, 4 do
+            love.keypressed("b")
+        end
+        run(love, 0.1)
+        -- The murloc, four hunters and four big potions.
+        assert.are.equal(9, #love.images)
+        love.keypressed("l")
+        run(love, 0.1)
+        assert.are.equal(9, #love.images)
+        love.keypressed("l")
+        run(love, 0.1)
+        assert.are.equal(0, #love.images)
+        love.keypressed("l")
+        run(love, 0.1)
+        assert.are.equal(9, #love.images)
+    end)
+
+    it("plays the sounds, the late ones too, unless M silenced them", function()
+        local love = start(nil, art())
+        -- Standing still it is slain before long.
+        run(love, 30)
+        assert.is_true(#love.played >= 2)
+        assert.are.equal("555995", love.played[1])
+        local silent = start(nil, art())
+        silent.keypressed("m")
+        run(silent, 30)
+        assert.are.equal(0, #silent.played)
+    end)
+
+    it("does without a file that is missing or damaged", function()
+        local some = art()
+        some["134169"], some["626008"], some["555995"] = "<html>", nil, nil
+        local love = start(nil, some)
+        love.keypressed("l")
+        run(love, 0.1)
+        run(love, 0.1)
+        -- The board, three hunters and four big potions.
+        assert.are.equal(8, #love.images)
+        run(love, 30)
+    end)
+end)
+
+describe("the desktop game with a pack of someone's own", function()
+    local function packs()
+        return {
+            ["packs/reef/murloc.png"] = "fish",
+            ["packs/reef/warrior.png"] = "crab",
+            ["packs/reef/wall.png"] = "coral",
+            ["packs/reef/floor.png"] = "sand",
+            ["packs/reef/shield.ogg"] = "bubble",
+            ["packs/reef/death.wav"] = "bye",
+            ["packs/torn/murloc.png"] = "rubbish",
+        }
+    end
+
+    local function has(list, sought)
+        for _, item in ipairs(list) do
+            if item == sought then return true end
+        end
+        return false
+    end
+
+    it("takes its pictures and sounds, and discs for what it lacks", function()
+        local love = start(packs())
+        assert.is_truthy(love.title:find("reef", 1, true))
+        run(love, 0.1)
+        run(love, 0.1)
+        assert.is_true(has(love.images, "canvas"))
+        assert.is_true(has(love.images, "fish"))
+        assert.is_true(has(love.images, "crab"))
+        assert.are.equal(3, #love.images)
+        run(love, 30)
+        assert.is_true(has(love.played, "bye"))
+    end)
+
+    it("goes to the next with T, and past a picture that is damaged", function()
+        local love = start(packs(), { ["134169"] = PLAIN })
+        assert.is_falsy(love.title:find("reef", 1, true))
+        love.keypressed("t")
+        assert.is_truthy(love.title:find("reef", 1, true))
+        love.keypressed("t")
+        assert.is_truthy(love.title:find("torn", 1, true))
+        run(love, 0.1)
+        assert.are.equal(0, #love.images)
+        love.keypressed("t")
+        assert.is_falsy(love.title:find("torn", 1, true))
+    end)
+
+    it("does nothing with T when there is no choice", function()
+        local love = start()
+        local title = love.title
+        love.keypressed("t")
+        run(love, 0.1)
+        assert.are.equal(title, love.title)
+    end)
+end)

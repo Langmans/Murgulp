@@ -66,7 +66,8 @@ Three parts that know little of each other:
 - **View** (`UI/View.lua`): what a view has to be able to do. `UI/Window.lua` is the one in the game.
 - **Controller** (`UI/Controller.lua`): keys and time to the model, what happens to the view.
 
-So the game also runs without World of Warcraft, with a view that draws text:
+So the game also runs without World of Warcraft: in [a window of its own](docs/desktop.md), and with a view
+that draws text:
 
 ```
 .\tools\play.ps1 hard       live on the keys, in a Windows terminal; Q or Esc stops
