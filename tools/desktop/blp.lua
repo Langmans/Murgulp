@@ -1,5 +1,5 @@
 -- Reads the first and largest picture of a .blp file, the game's own kind: plain colours, or compressed
--- in blocks of 4 by 4 (DXT1, DXT3 and DXT5).
+-- in blocks of 4 by 4 (DXT1, DXT3 and DXT5). https://wowdev.wiki/BLP
 
 local PLAIN, COMPRESSED = 3, 2
 local DXT1, DXT3, DXT5 = 0, 1, 7

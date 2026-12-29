@@ -1,7 +1,24 @@
 # The rules
 
-Normal has the speeds and times of the arcade classic, as Jamey Pittman
-measured them in his dossier on it. They are in `Game/Levels.lua`.
+Normal has the speeds and times of the arcade classic, as Jamey Pittman measured them in
+[his dossier on it](https://pacman.holenet.info/). They are in `Game/Levels.lua`. Under each part is where in the dossier it comes from.
+
+## Points
+
+A coin is 10, a health potion 50, and those caught in one bubble 200, 400, 800 and 1600.
+
+Source: [The Basics](https://pacman.holenet.info/#CH2_The_Basics).
+
+## Who goes where
+
+| Adventurer | Swims to | Source |
+|---|---|---|
+| Warrior | where the murloc is | [the first ghost](https://pacman.holenet.info/#CH4_Blinky) |
+| Rogue | four cells ahead of it | [the second](https://pacman.holenet.info/#CH4_Pinky) |
+| Hunter | two cells ahead of it, and as far again on the other side of that than the warrior is | [the third](https://pacman.holenet.info/#CH4_Inky) |
+| Mage | the murloc, but close by his own corner | [the fourth](https://pacman.holenet.info/#CH4_Clyde) |
+
+Fleeing they go anywhere, by chance ([Frightening Behavior](https://pacman.holenet.info/#CH2_Frightening_Behavior)).
 
 ## Speeds
 
@@ -14,8 +31,10 @@ In shares of full speed, which is 7.5 cells a second here.
 | 5 - 20 | 100% | 87% | 100% | 95% | 60% | 50% |
 | 21 and up | 90% | 79% | 90% | 95% | 60% | 50% |
 
-Drinking potions makes the murloc slower than the adventurers, so they catch up. Where the potions are
+Swallowing coins makes the murloc slower than the adventurers, so they catch up. Where the coins are
 gone, it gets away.
+
+Source: [table A.1, Level Specifications](https://pacman.holenet.info/#LvlSpecs), and [Speed](https://pacman.holenet.info/#CH2_Speed).
 
 ## The bubble
 
@@ -24,6 +43,8 @@ gone, it gets away.
 | Seconds | 6 | 5 | 4 | 3 | 2 | 5 | 2 | 1 | 5 | 2 | 1 | 3 | 1 | - | 1 | - |
 
 Without a bubble the adventurers only turn round.
+
+Source: [table A.1](https://pacman.holenet.info/#LvlSpecs), its times for frightened ghosts.
 
 ## Rest and hunt
 
@@ -35,13 +56,19 @@ The adventurers rest in their corners and hunt in turns, and turn round at every
 | 2 - 4 | 7 s | 20 s | 7 s | 20 s | 5 s | 1033 s | a blink | on |
 | 5 and up | 5 s | 20 s | 5 s | 20 s | 5 s | 1037 s | a blink | on |
 
+Source: [Scatter, Chase, Repeat](https://pacman.holenet.info/#CH2_Scatter_Chase_Repeat).
+
 ## The warrior's charge
 
-With few potions left the warrior gets 5% of full speed faster and no longer rests; with half of those
-left, 5% more. On level 1 that is at 14 potions, on level 19 and up at 86: the classic's numbers, scaled
-to the 176 potions here.
+With few coins left the warrior gets 5% of full speed faster and no longer rests; with half of those
+left, 5% more. On level 1 that is at 14 coins, on level 19 and up at 86: the classic's numbers, scaled
+to the 176 coins and potions here.
+
+Source: [table A.1](https://pacman.holenet.info/#LvlSpecs), and [the first ghost](https://pacman.holenet.info/#CH4_Blinky).
 
 ## Easy and Hard
+
+These two are our own.
 
 - **Easy:** Normal, with adventurers that hunt at 90% of their speed, and a bubble that lasts half as
   long again and always at least 3 seconds.
@@ -49,8 +76,11 @@ to the 176 potions here.
 
 ## What differs from the classic
 
-- The maze is smaller, and so are the speeds in cells.
-- The adventurers leave the house after 1, 4 and 7 seconds; in the classic it depends on what was eaten.
+- The maze is smaller, and so are the speeds in cells: 7.5 a second at full speed, not the 75.76 pixels, or
+  about 9.5 cells, of [table A.1](https://pacman.holenet.info/#LvlSpecs).
+- The adventurers leave the house after 1, 4 and 7 seconds; in the classic it depends on what was eaten
+  ([Home Sweet Home](https://pacman.holenet.info/#CH2_Home_Sweet_Home)).
+- The mage backs off within 6 cells, not 8 ([the fourth ghost](https://pacman.holenet.info/#CH4_Clyde)).
 - There is no bonus fruit.
 - In the classic a few crossings are closed to ghosts going up, and an ambush goes wrong when the player
-  faces up. Not here.
+  faces up ([Areas To Exploit](https://pacman.holenet.info/#CH2_Areas_To_Exploit), [the second ghost](https://pacman.holenet.info/#CH4_Pinky)). Not here.

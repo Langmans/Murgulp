@@ -6,7 +6,8 @@ score is not believed: whoever gets one plays the game over.
 ## A game as text
 
 The game goes in steps of 1/60 second, whatever the frame rate. Its only chance, where fleeing
-adventurers go, comes from numbers made in the game itself. So the same start and the same turns play the
+adventurers go, comes from numbers made in the game itself, by a
+[Lehmer generator](https://en.wikipedia.org/wiki/Lehmer_random_number_generator). So the same start and the same turns play the
 same game again, in every client. That is all a recorded game is (`Game/Replay.lua`):
 
 ```
@@ -17,12 +18,13 @@ A turn is the time since the turn before it and a direction, in two letters most
 some 500 letters.
 
 The chance begins at a number made of the salt and **the player's name**. The name of who sends a score
-comes from the game server. A copied game therefore plays differently under the name of who copied it, and
+comes from the game server
+([CHAT_MSG_ADDON](https://warcraft.wiki.gg/wiki/CHAT_MSG_ADDON)). A copied game therefore plays differently under the name of who copied it, and
 does not count.
 
 ## Over the wire
 
-On the guild's addon channel, with AceComm (`Core/Guild.lua`):
+On the guild's addon channel, with [AceComm](https://www.wowace.com/projects/ace3/pages/api/ace-comm-3-0) (`Core/Guild.lua`):
 
 | Message | |
 |---|---|

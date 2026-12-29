@@ -47,3 +47,12 @@ pictures and sounds of your own.
 | `tools/desktop/fetch`, `casc.lua` | take the files of `files.txt` out of the installed game |
 | `tools/desktop/art.lua`, `blp.lua` | the icons, stones and sounds of the game |
 | `tools/desktop/packs.lua` | the packs |
+
+How those files are put together:
+
+- the storage of an installed game: [CASC](https://wowdev.wiki/CASC) on wowdev.wiki;
+- its pictures: [BLP](https://wowdev.wiki/BLP) on wowdev.wiki, and Microsoft's
+  [Block Compression](https://learn.microsoft.com/en-us/windows/win32/direct3d10/d3d10-graphics-programming-guide-resources-block-compression)
+  for the blocks of 4 by 4;
+- which number is which file: the [community listfile](https://github.com/wowdev/wow-listfile);
+- which sound belongs to which sound kit: the client's own tables, on [wago.tools](https://wago.tools/db2/SoundKitEntry).
