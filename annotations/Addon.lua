@@ -275,6 +275,7 @@
 ---@field chicken number
 ---@field death number
 ---@field rude? number
+---@field cry? number
 ---@field no? number
 
 ---@class AddonCreature: AddonVoice

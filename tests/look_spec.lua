@@ -133,7 +133,7 @@ describe("the sounds", function()
         local client = opened()
         for _, voices in pairs(client.Addon.Voices.RACES) do
             for _, voice in ipairs(voices) do
-                voice.laugh, voice.rude = "a voice", "a voice"
+                voice.laugh, voice.rude, voice.cry = "a voice", "a voice", "a voice"
             end
         end
         client.Addon.controller.game.paused = true
@@ -160,7 +160,7 @@ describe("the sounds", function()
             assert.are.equal(2, #client.played)
             said[known[client.played[2]].what] = true
         end
-        assert.are.same({ laugh = true, rude = true }, said)
+        assert.are.same({ laugh = true, rude = true, cry = true }, said)
         client.played = {}
         client.Addon.WindowView:OnEvent("death", 1)
         client.Addon.controller:Close()
