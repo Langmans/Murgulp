@@ -1,44 +1,58 @@
 -- The game in a terminal, without World of Warcraft. From the repository's root:
 --
---   lua tools/play.lua          w, a, s or d and Enter moves the game on a quarter of a second in that
---                               direction, Enter alone goes straight on, q stops
+--   .\tools\play.ps1            live on the keys, in a Windows terminal
 --   lua tools/play.lua --demo   plays by itself, up to two minutes; --demo=10 for ten seconds
+--   lua tools/play.lua          w, a, s or d and Enter moves the game on a quarter of a second in that
+--                               direction, Enter alone goes straight on, p pauses, q stops
 --
--- Plain Lua cannot see a key without Enter, so by hand it goes in steps.
+-- --live is for play.ps1: a line per frame, with the key pressed in it or none.
 
 package.path = "./?.lua;" .. package.path
 local Addon = require("tools.load")()
-local STEP = 0.25
+local STEP, FRAME = 0.25, 1 / 30
 
 math.randomseed(os.time())
+-- Over the last frame, each line wiped to its end: clearing the screen first would flicker.
 local view = require("tools.text-view")(Addon, function(text)
-    io.write("\27[H\27[2J", text)
+    io.write("\27[H", (text:gsub("\n", "\27[K\n")), "\27[J")
     io.flush()
 end, true)
 local controller = Addon.Controller.New(view, { best = 0 }, math.random)
 
-local demo = (arg[1] or ""):match("^%-%-demo=?(%d*)$")
-if demo then
-    local bot, frame = require("tools.bot")(Addon), 0.05
-    controller:Open()
-    for _ = 1, (tonumber(demo) or 120) / frame do
+local mode, seconds = (arg[1] or ""):match("^%-%-(%a+)=?(%d*)$")
+io.write("\27[2J\27[?25l")
+controller:Open()
+
+---Moves the game on by the lines typed, until q or the end of them.
+---@param step number seconds per line
+---@param prompt string
+local function Play(step, prompt)
+    while true do
+        io.write(prompt)
+        io.flush()
+        local line = io.read("*l")
+        if not line or line == "q" then return end
+        local key = line:match("%a")
+        if key then controller:Key(key:upper()) end
+        controller:Tick(step)
+    end
+end
+
+if mode == "demo" then
+    local bot = require("tools.bot")(Addon)
+    for _ = 1, (tonumber(seconds) or 120) / FRAME do
         local dir = bot(controller.game)
         if dir then controller.game:Turn(dir) end
-        controller:Tick(frame)
+        controller:Tick(FRAME)
         if controller.game:State() == "over" then break end
         -- Lua has no sleep.
-        local till = os.clock() + frame
+        local till = os.clock() + FRAME
         repeat
         until os.clock() >= till
     end
-    return
+elseif mode == "live" then
+    Play(FRAME, "")
+else
+    Play(STEP, "w/a/s/d + Enter, p pause, q quit: ")
 end
-
-controller:Open()
-while true do
-    io.write("w/a/s/d + Enter, p pause, q quit: ")
-    local line = io.read("*l")
-    if not line or line == "q" then break end
-    if line ~= "" then controller:Key(line:sub(1, 1):upper()) end
-    controller:Tick(STEP)
-end
+io.write("\27[?25h\n")

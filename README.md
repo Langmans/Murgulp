@@ -45,6 +45,7 @@ Three parts that know little of each other:
 So the game also runs without World of Warcraft, with a view that draws text:
 
 ```
+.\tools\play.ps1            live on the keys, in a Windows terminal; Q or Esc stops
 lua tools/play.lua --demo   plays by itself in the terminal
 lua tools/play.lua          w, a, s or d and Enter
 lua tools/drawing.lua       draws docs/game.svg, the picture above

@@ -63,7 +63,13 @@ return function(Addon, write, color)
             local row = {}
             for x = 1, Maze.WIDTH do
                 local char = chars[Maze.Index(x, y)]
-                row[x] = color and COLORS[char] and ("\27[%sm%s\27[0m"):format(COLORS[char], char) or char
+                if color then
+                    -- Two characters wide, which is about square in a terminal.
+                    local cell = char == "#" and "##" or char .. " "
+                    row[x] = COLORS[char] and ("\27[%sm%s\27[0m"):format(COLORS[char], cell) or cell
+                else
+                    row[x] = char
+                end
             end
             lines[#lines + 1] = table.concat(row)
         end
