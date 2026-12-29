@@ -11,6 +11,10 @@ local Maze = Addon.Maze
 -- Within this many cells of the murloc the mage backs off.
 local MAGE_RANGE = 6
 
+-- On Hard one in so many fleeing hunters uses its spell against the shield, some tenths of a second after it
+-- began to flee, for so many seconds.
+local ESCAPE_ONE_IN, ESCAPE_LEAST, ESCAPE_SPREAD, ESCAPE_TIME = 3, 2, 6, 3
+
 ---The cell so many steps ahead of the murloc, walls or not.
 ---@param game AddonGame
 ---@param steps number
@@ -25,7 +29,8 @@ end
 ---@type AddonHunterKind[]
 Addon.HunterKinds = {
     {
-        key = "warrior", -- charges straight at the murloc
+        key = "warrior", -- charges straight at the murloc; Shield Wall
+        escape = "hunts",
         cornerX = 18,
         cornerY = 2,
         wait = 0,
@@ -36,7 +41,8 @@ Addon.HunterKinds = {
         end,
     },
     {
-        key = "rogue", -- ambushes from ahead
+        key = "rogue", -- ambushes from ahead; Vanish
+        escape = "hunts",
         cornerX = 2,
         cornerY = 2,
         wait = 1,
@@ -47,7 +53,8 @@ Addon.HunterKinds = {
         end,
     },
     {
-        key = "hunter", -- comes from the other side than the warrior
+        key = "hunter", -- comes from the other side than the warrior; Deterrence
+        escape = "flees",
         cornerX = 18,
         cornerY = 20,
         wait = 4,
@@ -60,7 +67,8 @@ Addon.HunterKinds = {
         end,
     },
     {
-        key = "mage", -- keeps at range
+        key = "mage", -- keeps at range; Ice Block
+        escape = "stands",
         cornerX = 2,
         cornerY = 20,
         wait = 7,
@@ -123,6 +131,15 @@ local function Anywhere(hunter)
     return pick
 end
 
+---Where a hunter goes when it hunts, or rests from that.
+---@param hunter AddonHunter
+---@return number dir
+local function Hunt(hunter)
+    local kind, game = hunter.kind, hunter.game
+    if game:IsScattering() and game:Charge(hunter) == 0 then return Toward(hunter, kind.cornerX, kind.cornerY) end
+    return Toward(hunter, kind.target(game, hunter))
+end
+
 ---The states of a hunter. steer says where it goes at a cell; without one it stands still.
 ---@type table<string, AddonHunterState>
 Addon.HunterStates = {
@@ -142,17 +159,34 @@ Addon.HunterStates = {
         end,
     },
     hunting = {
-        steer = function(hunter)
-            local kind, game = hunter.kind, hunter.game
-            if game:IsScattering() and game:Charge(hunter) == 0 then
-                return Toward(hunter, kind.cornerX, kind.cornerY)
-            end
-            return Toward(hunter, kind.target(game, hunter))
-        end,
+        steer = Hunt,
     },
     -- From a murloc with Divine Shield.
     fleeing = {
+        enter = function(hunter)
+            local game = hunter.game
+            hunter.escapeAt = nil
+            if game.rules.escapes and not hunter.escaped and game:Random(ESCAPE_ONE_IN) == 1 then
+                hunter.escapeAt = (ESCAPE_LEAST + game:Random(ESCAPE_SPREAD)) / 10
+            end
+        end,
+        update = function(hunter, _, time)
+            if hunter.escapeAt and time >= hunter.escapeAt then hunter.machine:Go("escape") end
+        end,
         steer = Anywhere,
+    },
+    -- Its own spell: for a while the shield does nothing to it, nor it to the murloc.
+    escape = {
+        enter = function(hunter)
+            hunter.escaped = true
+            hunter.game:Tell("escape", hunter.number)
+        end,
+        update = function(hunter, _, time)
+            if time >= ESCAPE_TIME then hunter.machine:Go("fleeing") end
+        end,
+        steer = function(hunter)
+            return (hunter.kind.escape == "hunts" and Hunt or Anywhere)(hunter)
+        end,
     },
     -- Slain: the spirit runs home, and comes out again at once.
     spirit = {

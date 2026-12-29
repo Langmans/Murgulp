@@ -90,7 +90,9 @@ describe("a recorded game", function()
         local Addon = NewClient():login().Addon
         local golden = dofile("tests/golden.lua")
         assert.are.equal(golden.rules, Addon.Replay.RULES)
-        local over = playOver(Addon, golden.name, golden.text)
-        assert.are.same({ golden.score, golden.level }, { over.score, over.level })
+        for _, old in ipairs(golden) do
+            local over = playOver(Addon, golden.name, old.text)
+            assert.are.same({ old.score, old.level }, { over.score, over.level })
+        end
     end)
 end)

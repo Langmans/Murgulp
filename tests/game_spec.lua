@@ -326,6 +326,132 @@ describe("Divine Shield", function()
     end)
 end)
 
+describe("on Hard a hunter", function()
+    -- By their number, as in HunterKinds.
+    local WARRIOR, ROGUE, HUNTER, MAGE = 1, 2, 3, 4
+
+    ---A game under a long shield, with one hunter that has just used its spell; the others are locked up.
+    ---@param number number of the hunter
+    ---@param x number where it is
+    ---@param y number
+    ---@return table game, table hunter, table Addon
+    local function escaped(number, x, y)
+        local game, Addon = playing("hard")
+        lockUp(game)
+        game.shield = 60
+        local hunter = game.hunters[number]
+        put(hunter, game.Maze.Index(x, y), "fleeing")
+        hunter.machine:Go("escape")
+        return game, hunter, Addon
+    end
+
+    it("uses its spell now and then right after the shield, once a level; on Normal never", function()
+        for difficulty, isHard in pairs({ normal = false, hard = true }) do
+            local game = playing(difficulty)
+            local used, shields = 0, 30
+            for _ = 1, shields do
+                lockUp(game)
+                game.player.cell, game.player.next, game.player.wanted = game.Maze.START, nil, nil
+                local hunter = game.hunters[WARRIOR]
+                hunter.escaped = false
+                put(hunter, game.Maze.Index(2, 2), "hunting")
+                game:StartShield()
+                game.shield = 10
+                local before = count(game.log, "escape")
+                run(game, 1)
+                local now = count(game.log, "escape") - before
+                used = used + now
+                assert.are.equal(now == 1, hunter.machine.name == "escape")
+                -- It wears off, and the same shield does not bring it back.
+                run(game, 5)
+                assert.are.equal("fleeing", hunter.machine.name)
+                hunter.escaped = true
+                game:StartShield()
+                game.shield = 10
+                run(game, 1)
+                assert.are.equal(before + now, count(game.log, "escape"))
+            end
+            assert.are.equal(isHard, used > 0)
+            assert.is_true(used < shields)
+        end
+    end)
+
+    it("has its spell back on the next level", function()
+        local game = playing("hard")
+        game.hunters[ROGUE].escaped = true
+        game:PlaceAll()
+        assert.is_true(game.hunters[ROGUE].escaped)
+        game:StartLevel(2)
+        assert.is_false(game.hunters[ROGUE].escaped)
+    end)
+
+    it("cannot be slain then, and does not slay", function()
+        for number = WARRIOR, MAGE do
+            local game, hunter = escaped(number, 2, 2)
+            game.player.cell, game.player.next = hunter.cell, nil
+            run(game, 0.5)
+            assert.are.equal("escape", hunter.machine.name)
+            assert.are.equal("playing", game:State())
+            assert.are.equal(0, count(game.log, "slay"))
+        end
+    end)
+
+    it("hunts again as the shield ends", function()
+        local game, hunter = escaped(WARRIOR, 2, 2)
+        game.shield = 0.1
+        run(game, 0.3)
+        assert.are.equal("hunting", hunter.machine.name)
+    end)
+
+    it("goes on hunting as a warrior or a rogue, flees on as a hunter, and stands still as a mage", function()
+        local game, hunter = escaped(WARRIOR, 2, 2)
+        assert.are.equal(game:HunterSpeed(hunter), 7.5 * game.rules.hunting)
+        game, hunter = escaped(ROGUE, 2, 2)
+        assert.are.equal(game:HunterSpeed(hunter), 7.5 * game.rules.hunting)
+        game, hunter = escaped(HUNTER, 2, 2)
+        assert.are.equal(game:HunterSpeed(hunter), 7.5 * game.rules.stage.fleeing)
+        game, hunter = escaped(MAGE, 2, 2)
+        run(game, 1)
+        assert.are.equal(game.Maze.Index(2, 2), hunter.cell)
+        assert.is_nil(hunter.next)
+    end)
+
+    it("is a wall as a mage in ice: the murloc stops before it, or turns round", function()
+        local game, mage, Addon = escaped(MAGE, 2, 2)
+        local Maze = Addon.Maze
+        game.player.cell, game.player.next = Maze.Index(5, 2), nil
+        game:Turn(Maze.LEFT)
+        run(game, 1.5)
+        assert.are.equal(Maze.Index(3, 2), game.player.cell)
+        assert.is_nil(game.player.next)
+        assert.is_true(game:IsIce(mage.cell))
+        -- Half way to the cell where the ice comes.
+        game, mage = escaped(MAGE, 2, 2)
+        game.player.cell, game.player.next, game.player.progress = Maze.Index(3, 2), mage.cell, 0.2
+        game.player.dir, game.player.wanted = Maze.LEFT, Maze.LEFT
+        run(game, 0.05)
+        assert.are.equal(Maze.RIGHT, game.player.dir)
+        run(game, 1)
+        assert.are.equal(Maze.Index(3, 2), game.player.cell)
+        -- The ice melts.
+        run(game, 3)
+        assert.is_false(game:IsIce(Maze.Index(2, 2)))
+    end)
+
+    it("is no way for the bot as a mage in ice", function()
+        local game, mage, Addon = escaped(MAGE, 2, 2)
+        local Maze = Addon.Maze
+        for cell in pairs(game.potions) do
+            game.potions[cell] = nil
+        end
+        game.potions[Maze.Index(2, 3)] = "."
+        game.player.cell, game.player.next = Maze.Index(3, 2), nil
+        assert.are_not.equal(Maze.LEFT, Addon.Bot.Steer(game))
+        mage.machine:Go("fleeing")
+        assert.are.equal(Maze.LEFT, Addon.Bot.Steer(game))
+    end)
+end)
+
 describe("the score", function()
     it("gives one life at 10000", function()
         local game = playing()
@@ -472,7 +598,7 @@ describe("a whole game", function()
     it("played at random never leaves the maze or gets stuck", function()
         local Addon = NewClient():login().Addon
         math.randomseed(7)
-        local game = Addon.Game.New(function() end, "normal", "Ruben", 7)
+        local game = Addon.Game.New(function() end, "hard", "Ruben", 7)
         for _ = 1, 20 * 60 * 4 do
             game:Turn(math.random(4))
             game:Advance(0.05)

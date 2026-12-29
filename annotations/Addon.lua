@@ -149,6 +149,7 @@
 ---@field hunting number
 ---@field shield number
 ---@field leastShield number seconds
+---@field escapes boolean
 
 ---@class AddonRules
 ---@field stage AddonStage
@@ -156,13 +157,14 @@
 ---@field hunting number
 ---@field shield number seconds
 ---@field charge number potions left
+---@field escapes boolean whether the hunters have a spell against the shield
 
 ---@class AddonLevels
 ---@field ORDER AddonDifficulty[]
 ---@field IsDifficulty fun(name: string): boolean
 ---@field Rules fun(level: number, difficulty: AddonDifficulty): AddonRules
 
----@alias AddonGameEvent "level"|"potion"|"shield"|"shieldEnd"|"slay"|"death"|"extraLife"|"cleared"|"over"
+---@alias AddonGameEvent "level"|"potion"|"shield"|"shieldEnd"|"escape"|"slay"|"death"|"extraLife"|"cleared"|"over"
 
 ---@class AddonActor
 ---@field cell number where it is, or comes from
@@ -172,12 +174,14 @@
 
 ---@class AddonPlayer: AddonActor
 ---@field wanted? number the direction asked for
+---@field game AddonGame
 
 ---@class AddonHunterKind
 ---@field key string
 ---@field cornerX number where it rests
 ---@field cornerY number
 ---@field wait number seconds in the house at the start
+---@field escape "hunts"|"flees"|"stands" what it does while its spell against the shield works
 ---@field target fun(game: AddonGame, hunter: AddonHunter): number, number
 
 ---@class AddonHunterState
@@ -193,6 +197,8 @@
 ---@field machine AddonStateMachine
 ---@field wait number seconds to stay in the house
 ---@field slain boolean during this shield
+---@field escaped boolean whether it used its spell on this level
+---@field escapeAt? number seconds after it began to flee
 
 ---@class AddonGame
 ---@field Maze AddonMaze
@@ -240,6 +246,8 @@
 ---@field Drink fun(self: AddonGame)
 ---@field StartShield fun(self: AddonGame)
 ---@field EndShield fun(self: AddonGame)
+---@field IsIce fun(self: AddonGame, cell?: number): boolean
+---@field Bump fun(self: AddonGame)
 ---@field UpdateTimers fun(self: AddonGame, dt: number)
 ---@field Meet fun(self: AddonGame, hunter: AddonHunter)
 ---@field Play fun(self: AddonGame, dt: number)
@@ -267,6 +275,7 @@
 ---@field chicken number
 ---@field death number
 ---@field rude? number
+---@field no? number
 
 ---@class AddonCreature: AddonVoice
 ---@field name string its face, a key of ICONS

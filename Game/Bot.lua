@@ -52,7 +52,13 @@ function Bot.Steer(game)
         if game.potions[cell] and first[cell] ~= 0 then return first[cell] end
         for dir = 1, 4 do
             local next = Maze.Next(cell, dir)
-            if next and Maze.IsOpen(next) and not first[next] and not IsDangerous(game, next) then
+            if
+                next
+                and Maze.IsOpen(next)
+                and not first[next]
+                and not game:IsIce(next)
+                and not IsDangerous(game, next)
+            then
                 first[next] = first[cell] == 0 and dir or first[cell]
                 last = last + 1
                 queue[last] = next

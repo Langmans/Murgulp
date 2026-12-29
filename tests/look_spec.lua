@@ -629,3 +629,53 @@ describe("the cow", function()
         end
     end)
 end)
+
+describe("a hunter that uses its spell", function()
+    local SPELLS = {
+        { icon = "Ability_Warrior_ShieldWall", kit = 3660 },
+        { icon = "Ability_Vanish", kit = 3324 },
+        { icon = "Ability_Whirlwind", kit = 1484 },
+        { icon = "Spell_Frost_Frost", kit = 2559 },
+    }
+
+    it("is the icon of the spell in a ring of its own, with its face beside it; a rogue is hard to see", function()
+        local client = opened()
+        local Addon = client.Addon
+        local view, game = Addon.WindowView, Addon.controller.game
+        game.paused, game.shield = true, 60
+        for i, spell in ipairs(SPELLS) do
+            Addon.Voices.faces[i] = "orc1"
+            game.hunters[i].machine:Go("escape")
+            view:Draw(game, 0)
+            local figure = view.hunters[i]
+            assert.are.equal("Interface\\Icons\\" .. spell.icon, figure.icon.texture)
+            assert.is_true(figure.race.icon.shown)
+            assert.are.equal(view.COLORS.escape[1], figure.body.color[1])
+            assert.are.equal(i == 2, (figure.body.color[4] or 1) < 1)
+        end
+    end)
+
+    it("is heard: the spell, and no in the voice of its race; a creature laughs", function()
+        for _, foes in ipairs({ "adventurers", "creatures" }) do
+            local client = opened()
+            local Addon = client.Addon
+            Addon.db.profile.foes = foes
+            Addon.WindowView:OnEvent("level")
+            for i, spell in ipairs(SPELLS) do
+                client.played = {}
+                Addon.WindowView:OnEvent("escape", i)
+                client:advance(1)
+                assert.are.equal(spell.kit, client.played[1])
+                assert.are.equal("number", type(client.played[2]))
+            end
+        end
+    end)
+
+    it("has a no for every race and sex", function()
+        for race, voices in pairs(opened().Addon.Voices.RACES) do
+            for sex = 1, 2 do
+                assert.are.equal("number", type(voices[sex].no), race .. sex)
+            end
+        end
+    end)
+end)

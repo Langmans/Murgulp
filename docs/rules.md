@@ -72,7 +72,21 @@ These two are our own.
 
 - **Easy:** Normal, with adventurers that hunt at 90% of their speed, and a bubble that lasts half as
   long again and always at least 3 seconds.
-- **Hard:** Normal from level 5 on. The first level is still called level 1.
+- **Hard:** Normal from level 5 on. The first level is still called level 1. And the adventurers have a spell
+  against the bubble.
+
+### The spells
+
+On Hard one in three adventurers that begin to flee uses its spell, 0.3 to 0.8 seconds later. It works for three seconds, or
+until the bubble bursts, and comes back with the next level. While it works the murloc does not slay that adventurer, and it
+does not slay the murloc. When the bubble has not burst by then, the adventurer flees again.
+
+| Adventurer | Spell | Meanwhile |
+|---|---|---|
+| Warrior | Shield Wall | hunts, at its speed for that |
+| Rogue | Vanish | the same, and is hard to see |
+| Hunter | Deterrence | flees on |
+| Mage | Ice Block | stands still, and is a wall to the murloc |
 
 ## What differs from the classic
 

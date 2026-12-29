@@ -57,7 +57,11 @@ At 10000 points you get a life. The levels get faster, and the bubble gets short
 |---|---|
 | Easy | Normal with slower adventurers and a longer bubble |
 | Normal | the speeds and times of the arcade classic |
-| Hard | starts as fast as Normal's level 5 |
+| Hard | starts as fast as Normal's level 5, and the adventurers have a spell against the bubble |
+
+On Hard an adventurer that flees may save itself, once a level, for three seconds: the icon of its spell in an orange ring.
+The warrior hunts on behind Shield Wall, the rogue vanishes and hunts on too, the hunter cannot be touched in Deterrence, and
+the mage stands in his Ice Block, where you cannot pass. As long as it lasts neither of you can slay the other.
 
 There too: who you are, the face of everyone's race, the icon of their class, or plain coloured discs, the stone of the
 maze (Blackfathom Deeps, the Sunken Temple, Stranglethorn, the Wailing Caverns, the painted church and field, or plain), and the sounds on or off. And: tell your guild, your group or everyone near about each level you clear, in one chat message.

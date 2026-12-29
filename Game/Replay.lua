@@ -11,7 +11,7 @@ Addon.Replay = Replay
 
 -- Goes up with every change that makes a recorded game play differently: rules, speeds, the maze.
 -- Scores are only compared within one number. tests/replay_spec.lua notices such a change.
-Replay.RULES = 1
+Replay.RULES = 2
 
 -- Longer than this (two hours) no recorded game may be.
 local MAX_STEPS = 2 * 60 * 60 * 60

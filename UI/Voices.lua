@@ -28,44 +28,50 @@ local MOCK_RANGE, MOCK_AFTER, MOCK_AGAIN, MOCK_SPREAD = 4, 1, 8, 6
 ---@type table<string, number>
 local SOUNDS = { level = 416, shield = 1489, death = 420, extraLife = 888, cleared = 878, cry = 417, gurgle = 414 }
 
--- Sound kits per race, the man's then the woman's: /lol, /chicken, /rude and dying. The client's own tables have
+-- Per kind of hunter its spell against the shield, as that sounds in the game (SpellVisualKitEffect).
+---@type table<string, number>
+local SPELLS = { warrior = 3660, rogue = 3324, hunter = 1484, mage = 2559 }
+-- Seconds after its spell before a hunter says no.
+local NO_AFTER = 0.5
+
+-- Sound kits per race, the man's then the woman's: /lol, /chicken, /rude, /no and dying. The client's own tables have
 -- them (EmotesTextSound, CreatureSoundData). The gnome woman's /rude is a dwarf there, so she has none.
 Voices.RACES = {
     human = {
-        { laugh = 6923, chicken = 6919, rude = 2679, death = 2944 },
-        { laugh = 6918, chicken = 6914, rude = 2691, death = 2940 },
+        { laugh = 6923, chicken = 6919, rude = 2679, no = 6165, death = 2944 },
+        { laugh = 6918, chicken = 6914, rude = 2691, no = 6137, death = 2940 },
     },
     orc = {
-        { laugh = 6943, chicken = 6939, rude = 2703, death = 1322 },
-        { laugh = 6938, chicken = 6934, rude = 2715, death = 213 },
+        { laugh = 6943, chicken = 6939, rude = 2703, no = 6363, death = 1322 },
+        { laugh = 6938, chicken = 6934, rude = 2715, no = 6354, death = 213 },
     },
     dwarf = {
-        { laugh = 6903, chicken = 6899, rude = 2727, death = 2932 },
-        { laugh = 6894, chicken = 6896, rude = 2739, death = 2928 },
+        { laugh = 6903, chicken = 6899, rude = 2727, no = 6110, death = 2932 },
+        { laugh = 6894, chicken = 6896, rude = 2739, no = 6100, death = 2928 },
     },
     nightElf = {
-        { laugh = 6933, chicken = 6929, rude = 2751, death = 2959 },
-        { laugh = 6928, chicken = 6924, rude = 2763, death = 2936 },
+        { laugh = 6933, chicken = 6929, rude = 2751, no = 6183, death = 2959 },
+        { laugh = 6928, chicken = 6924, rude = 2763, no = 6174, death = 2936 },
     },
     undead = {
-        { laugh = 6974, chicken = 6970, rude = 2775, death = 1318 },
-        { laugh = 6969, chicken = 6965, rude = 2787, death = 1364 },
+        { laugh = 6974, chicken = 6970, rude = 2775, no = 6417, death = 1318 },
+        { laugh = 6969, chicken = 6965, rude = 2787, no = 6408, death = 1364 },
     },
     tauren = {
-        { laugh = 6953, chicken = 6949, rude = 2800, death = 1356 },
-        { laugh = 6948, chicken = 6944, rude = 2812, death = 229 },
+        { laugh = 6953, chicken = 6949, rude = 2800, no = 6381, death = 1356 },
+        { laugh = 6948, chicken = 6944, rude = 2812, no = 6372, death = 229 },
     },
     gnome = {
-        { laugh = 6913, chicken = 6909, rude = 2837, death = 3278 },
-        { laugh = 6908, chicken = 6904, death = 3272 },
+        { laugh = 6913, chicken = 6909, rude = 2837, no = 6128, death = 3278 },
+        { laugh = 6908, chicken = 6904, no = 6119, death = 3272 },
     },
     troll = {
-        { laugh = 6963, chicken = 6959, rude = 2861, death = 3310 },
-        { laugh = 6958, chicken = 6954, rude = 2873, death = 3304 },
+        { laugh = 6963, chicken = 6959, rude = 2861, no = 6399, death = 3310 },
+        { laugh = 6958, chicken = 6954, rude = 2873, no = 6390, death = 3304 },
     },
     skyborne = {
-        { laugh = 357323, chicken = 357271, rude = 357329, death = 354617 },
-        { laugh = 356874, chicken = 356822, rude = 356880, death = 354610 },
+        { laugh = 357323, chicken = 357271, rude = 357329, no = 357324, death = 354617 },
+        { laugh = 356874, chicken = 356822, rude = 356880, no = 356875, death = 354610 },
     },
 }
 
@@ -183,7 +189,7 @@ end
 
 ---The sound of an event, if it has one.
 ---@param event AddonGameEvent
----@param which? number the cell of a potion, or the number of the hunter who slew or was slain
+---@param which? number the cell of a potion, or the number of the hunter it is about
 function Voices.Play(event, which)
     if not Addon.db.profile.sounds then return end
     if SOUNDS[event] then PlayOwn(event) end
@@ -197,6 +203,9 @@ function Voices.Play(event, which)
     if event == "slay" then
         PlaySound(voice.death)
         PlayLater("gurgle", GURGLE_AFTER)
+    elseif event == "escape" then
+        PlaySound(SPELLS[Addon.HunterKinds[which].key])
+        PlayLater(voice.no or voice.laugh, NO_AFTER)
     elseif event == "death" then
         PlayLater(math.random(2) == 1 and voice.rude or voice.laugh, GLOAT_AFTER)
     end

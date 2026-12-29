@@ -30,6 +30,7 @@ local COLORS = {
     fleeing = { 0.25, 0.35, 1.00 },
     warning = { 1.00, 1.00, 1.00 },
     spirit = { 0.70, 0.80, 0.90 },
+    escape = { 1.00, 0.50, 0.10 },
     warrior = { 0.78, 0.61, 0.43 },
     rogue = { 1.00, 0.96, 0.41 },
     hunter = { 0.67, 0.83, 0.45 },
@@ -62,6 +63,11 @@ local ICONS = {
     gnome2 = "Achievement_Character_Gnome_Female",
     troll1 = "Achievement_Character_Troll_Male",
     troll2 = "Achievement_Character_Troll_Female",
+    -- The spells against the shield.
+    warriorEscape = "Ability_Warrior_ShieldWall",
+    rogueEscape = "Ability_Vanish",
+    hunterEscape = "Ability_Whirlwind", -- of Deterrence
+    mageEscape = "Spell_Frost_Frost", -- of Ice Block
     ogre = "Achievement_Reputation_Ogre",
     gnoll = "INV_Misc_Head_Gnoll_01",
     centaur = "INV_Misc_Head_Centaur_01",
@@ -72,6 +78,8 @@ local ICONS = {
 }
 ---@type table<string, true>
 local IS_ATLAS = { skyborne1 = true, skyborne2 = true }
+-- How much there is to see of a rogue in Vanish.
+local VANISHED = 0.2
 -- An icon's own border stays out of sight.
 local INSET = 0.08
 -- In cells: a figure with its ring, the icon in it, and a plain disc.
@@ -179,7 +187,7 @@ local function Face(hunter)
 end
 
 ---Who a hunter is, small beside an icon that does not say so: the class at the top right, and the face at the
----top left of the sheep it is when it flees.
+---top left of the sheep it is when it flees, or of its spell.
 ---@param hunter AddonHunter
 ---@param icon string the one it has now
 ---@param face string what it looks like when it hunts
@@ -188,8 +196,7 @@ end
 function WindowView.Badges(hunter, icon, face)
     if not HasIcons() then return end
     local class = hunter.kind.key
-    return Addon.Voices.hasClasses and icon ~= class and class or nil,
-        icon == "fleeing" and face ~= class and face or nil
+    return Addon.Voices.hasClasses and icon ~= class and class or nil, icon ~= face and face ~= class and face or nil
 end
 
 ---@param color string
@@ -444,6 +451,9 @@ function WindowView:Draw(game, best)
             icon, color = "fleeing", blink and "warning" or "fleeing"
         elseif state == "spirit" then
             color, alpha = "spirit", 0.35
+        elseif state == "escape" then
+            icon, color = hunter.kind.key .. "Escape", "escape"
+            alpha = hunter.kind.key == "rogue" and VANISHED or nil
         end
         DrawFigure(figure, game, hunter, color, icon, 1, alpha)
         local x, y = game:Where(hunter)

@@ -122,6 +122,7 @@ function Game.New(listener, difficulty, name, salt)
         player = {},
         hunters = {},
     }, Game) --[[@as AddonGame]]
+    game.player.game = game
     game.machine = Addon.StateMachine.New(game, STATES)
     for i, kind in ipairs(Addon.HunterKinds) do
         local hunter = { game = game, kind = kind, number = i } --[[@as AddonHunter]]
@@ -158,6 +159,9 @@ function Game:StartLevel(level)
         local kind = Maze.Kind(cell)
         self.potions[cell] = (kind == "." or kind == "o") and kind or nil
         if self.potions[cell] then self.left = self.left + 1 end
+    end
+    for _, hunter in ipairs(self.hunters) do
+        hunter.escaped = false
     end
     self:Tell("level")
     self.machine:Go("ready")
@@ -220,9 +224,13 @@ function Game:HunterSpeed(hunter)
     local state = hunter.machine.name
     local stage = self.rules.stage
     if state == "spirit" then return SPIRIT_SPEED end
+    local escape = state == "escape" and hunter.kind.escape
+    if escape == "stands" then return 0 end
     if Maze.Kind(hunter.cell) == " " then return FULL_SPEED * stage.tunnel end
-    if state == "hunting" then return FULL_SPEED * (self.rules.hunting + CHARGE_SPEED * self:Charge(hunter)) end
-    if state == "fleeing" then return FULL_SPEED * stage.fleeing end
+    if state == "hunting" or escape == "hunts" then
+        return FULL_SPEED * (self.rules.hunting + CHARGE_SPEED * self:Charge(hunter))
+    end
+    if state == "fleeing" or escape == "flees" then return FULL_SPEED * stage.fleeing end
     return LEAVING_SPEED
 end
 
@@ -266,14 +274,35 @@ function Game:AddScore(points)
     self.score = self.score + points
 end
 
+---Whether a mage in its Ice Block is in the way: the cell it is in, and the one it was going to.
+---@param cell? number
+---@return boolean
+function Game:IsIce(cell)
+    for _, hunter in ipairs(self.hunters) do
+        if hunter.machine.name == "escape" and hunter.kind.escape == "stands" then
+            if cell == hunter.cell or cell == hunter.next then return true end
+        end
+    end
+    return false
+end
+
 ---The way the murloc takes at a cell: the one asked for, else straight on.
 ---@param player AddonPlayer
 ---@return number? dir nil at a wall
 local function SteerPlayer(player)
-    local wanted = player.wanted
+    local wanted, game = player.wanted, player.game
     if not wanted then return end
-    if Maze.IsOpen(Maze.Next(player.cell, wanted)) then return wanted end
-    if Maze.IsOpen(Maze.Next(player.cell, player.dir)) then return player.dir end
+    local next = Maze.Next(player.cell, wanted)
+    if Maze.IsOpen(next) and not game:IsIce(next) then return wanted end
+    next = Maze.Next(player.cell, player.dir)
+    if Maze.IsOpen(next) and not game:IsIce(next) then return player.dir end
+end
+
+---Turns the murloc round between two cells when ice came where it goes. Where it comes from may be ice too, as
+---the mage was behind it: then it goes on.
+function Game:Bump()
+    local player = self.player
+    if player.next and self:IsIce(player.next) and not self:IsIce(player.cell) then TurnRound(player) end
 end
 
 ---Moves someone on, asking the way at every cell.
@@ -324,7 +353,8 @@ end
 function Game:EndShield()
     self.shield = 0
     for _, hunter in ipairs(self.hunters) do
-        if hunter.machine.name == "fleeing" then hunter.machine:Go("hunting") end
+        local state = hunter.machine.name
+        if state == "fleeing" or state == "escape" then hunter.machine:Go("hunting") end
     end
     self:Tell("shieldEnd")
 end
@@ -369,6 +399,7 @@ end
 ---@param dt number
 function Game:Play(dt)
     self:UpdateTimers(dt)
+    self:Bump()
     Move(self.player, self:PlayerSpeed() * dt, SteerPlayer)
     self:Drink()
     for _, hunter in ipairs(self.hunters) do
