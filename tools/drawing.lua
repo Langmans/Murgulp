@@ -4,9 +4,13 @@
 
 package.path = "./?.lua;" .. package.path
 local Addon = require("tools.load")()
+Addon.db = { profile = { foes = "adventurers" } }
 local Maze, COLORS, CELL = Addon.Maze, Addon.WindowView.COLORS, Addon.WindowView.CELL
 
 local Window, folder = Addon.WindowView, assert(arg[1], "the folder of the icons?")
+
+-- A coin; the game's own is not among the icons.
+local COIN = '<circle cx="%.1f" cy="%.1f" r="4" fill="#f4c542" stroke="#8a5a14" stroke-width="1.5"/>'
 
 local parts = {}
 local function add(text, ...)
@@ -76,7 +80,7 @@ function view:Draw(game)
         local rect = '<rect x="%d" y="%d" width="%d" height="%d" fill="%s" shape-rendering="crispEdges"/>'
         if kind == "#" then add(rect, (x - 1) * CELL, (y - 1) * CELL, CELL, CELL, hex("wall")) end
         if kind == "-" then add(rect, (x - 1) * CELL, (y - 0.5) * CELL - 2, CELL, 4, hex("door")) end
-        if game.potions[cell] == "." then disc(x, y, 0.2, "potion") end
+        if game.potions[cell] == "." then add(COIN, (x - 0.5) * CELL, (y - 0.5) * CELL) end
         if game.potions[cell] == "o" then icon("big", x, y, 0.95) end
     end
     local function figure(actor, color, name, alpha)

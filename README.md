@@ -5,8 +5,8 @@
 ![WoW Forever](https://img.shields.io/badge/WoW-Forever%20(16001)-c79c6e)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-A maze game with a murloc, in a window in World of Warcraft: slurp up all the health potions while four
-adventurers hunt you. A big potion gives Divine Shield: for a few seconds they flee, and you can catch
+A maze game with a murloc, in a window in World of Warcraft: slurp up all the gold while four
+adventurers hunt you. A health potion gives Divine Shield: for a few seconds they flee, and you can catch
 them.
 
 ![The maze: the murloc in its bubble, and adventurers fleeing from it](docs/game.svg)
@@ -40,7 +40,7 @@ rude about it, and slain they die as that race does.
 Or have creatures hunt you, in the same four ways: an ogre, a gnoll, a centaur, and a kobold who does not want you
 to take his candle (`/gulp options`).
 
-A potion is 10 points, a big one 50. Adventurers caught in one bubble are worth 200, 400, 800 and 1600.
+A coin is 10 points, a potion 50. Adventurers caught in one bubble are worth 200, 400, 800 and 1600.
 At 10000 points you get a life. The levels get faster, and the bubble gets shorter.
 
 `/gulp options` has the difficulty, each with its own best score:

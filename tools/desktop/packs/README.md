@@ -11,9 +11,11 @@ Every file may be left out: a disc, or silence, takes its place.
 | `murloc.png` | you; looking right |
 | `warrior.png` `rogue.png` `hunter.png` `mage.png` | the adventurers |
 | `fleeing.png` | an adventurer that flees |
+| `coin.png` | a coin, small |
 | `big.png` | the big potion |
 | `wall.png` `floor.png` | the maze, repeated every five cells; the floor is shown darker |
 | `music` | music, over and over |
+| `potion` | a coin or potion swallowed; keep it short |
 | `step` | a step of yours, every few cells |
 | `shield` `shieldEnd` | sounds: the big potion, and when it wears off |
 | `slay` `death` | an adventurer is caught, and you are |

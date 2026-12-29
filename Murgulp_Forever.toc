@@ -1,6 +1,6 @@
 ## Interface: 16001
 ## Title: Murgulp
-## Notes: A maze game with a murloc: slurp up the health potions, bubble with Divine Shield and chase the adventurers away.
+## Notes: A maze game with a murloc: slurp up gold and health potions, bubble with Divine Shield and chase the adventurers away.
 ## Author: Langmans
 ## Version: @project-version@
 ## SavedVariables: MurgulpDB

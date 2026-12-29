@@ -16,6 +16,8 @@ Addon.Voices = Voices
 -- pleased with itself. It has no laugh; the gurgle it makes to itself comes nearest.
 local CRY_AFTER, GURGLE_AFTER = 0.35, 0.7
 local CRY, GURGLE = 417, 414
+-- The clink of a coin, and the least seconds between two: they are eaten ten a second.
+local COIN, COIN_AGAIN = 120, 0.25
 -- Seconds after the murloc's last cry before who slew it has something to say.
 local GLOAT_AFTER = 0.9
 -- A hunter this near, in cells, mocks a murloc that has swum away from it for so many seconds; then
@@ -120,12 +122,27 @@ local function PlayLater(kit, seconds)
     end)
 end
 
+local nextCoin = 0
+
+---A small potion is a coin, unless the player wants plain discs.
+---@param cell number
+local function PlayCoin(cell)
+    local now = GetTime()
+    if now < nextCoin or Maze.Kind(cell) == "o" or Addon.db.profile.look == "discs" then return end
+    nextCoin = now + COIN_AGAIN
+    PlaySound(COIN)
+end
+
 ---The sound of an event, if it has one.
 ---@param event AddonGameEvent
----@param which? number of the hunter who slew or was slain
+---@param which? number the cell of a potion, or the number of the hunter who slew or was slain
 function Voices.Play(event, which)
     if not Addon.db.profile.sounds then return end
     if SOUNDS[event] then PlaySound(SOUNDS[event]) end
+    if event == "potion" then
+        PlayCoin(which --[[@as number]])
+        return
+    end
     if event == "shield" then PlayLater(CRY, CRY_AFTER) end
     local voice = which and cast[which]
     if not voice then return end

@@ -47,6 +47,34 @@ describe("the sounds", function()
         assert.are.same({ 1489, 417 }, client.played)
     end)
 
+    it("clink for a coin, not for each when they come fast, and not for discs", function()
+        local client = opened()
+        client.Addon.controller.game.paused = true
+        local Maze, view = client.Addon.Maze, client.Addon.WindowView
+        local small, big
+        for cell in pairs(client.Addon.controller.game.potions) do
+            if Maze.Kind(cell) == "o" then
+                big = cell
+            else
+                small = cell
+            end
+        end
+        client:advance(1)
+        client.played = {}
+        view:OnEvent("potion", small)
+        view:OnEvent("potion", small)
+        assert.are.same({ 120 }, client.played)
+        client:advance(1)
+        view:OnEvent("potion", big)
+        assert.are.same({ 120 }, client.played)
+        view:OnEvent("potion", small)
+        assert.are.same({ 120, 120 }, client.played)
+        client:advance(1)
+        client.Addon.db.profile.look = "discs"
+        view:OnEvent("potion", small)
+        assert.are.same({ 120, 120 }, client.played)
+    end)
+
     it("let the murloc gurgle with pleasure over who it caught", function()
         local client = opened()
         client.Addon.controller.game.paused = true
@@ -167,6 +195,24 @@ describe("the figures", function()
         assert.is_true(mage.body.color[3] > 0.9)
         cast(client, "first", 1)
         assert.are.equal("Interface\\Icons\\Achievement_Character_Human_Male", draw(client).hunters[4].icon.texture)
+    end)
+
+    it("swim among coins, or among discs when the player wants plain ones", function()
+        local client = opened()
+        local look = client.Addon:GetOptionsTable().args.general.args.look
+        local Maze, view = client.Addon.Maze, client.Addon.WindowView
+        local function small()
+            for cell, potion in pairs(view.potions) do
+                if Maze.Kind(cell) == "." then return potion end
+            end
+        end
+        local size = small():GetWidth()
+        assert.are.equal("Interface\\MoneyFrame\\UI-GoldIcon", small().texture)
+        look.set(nil, "discs")
+        assert.are.equal("Interface\\Buttons\\WHITE8X8", small().texture)
+        assert.is_true(small():GetWidth() < size)
+        look.set(nil, "races")
+        assert.are.equal("Interface\\MoneyFrame\\UI-GoldIcon", small().texture)
     end)
 
     it("are creatures when the player wants those, who have no class's icon", function()

@@ -49,7 +49,10 @@ local controller
 
 -- What UI/Voices.lua asks of the game client.
 local timers = {}
-_G.PlaySound = art.Play
+local VOLUMES = { [120] = 0.35 } -- the coins, under the voices
+_G.PlaySound = function(kit)
+    art.Play(kit, VOLUMES[kit])
+end
 _G.GetTime = love.timer.getTime
 _G.C_Timer = {
     After = function(seconds, run)

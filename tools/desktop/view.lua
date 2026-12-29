@@ -199,6 +199,7 @@ return function(Addon, love)
             g.setColor(1, 1, 1)
             g.draw(canvas, 0, 0, 0, 1 / scale)
         end
+        local coin = Icon("coin")
         for cell = 1, Maze.WIDTH * Maze.HEIGHT do
             local kind = Maze.Kind(cell)
             local x, y = Maze.Position(cell)
@@ -209,7 +210,13 @@ return function(Addon, love)
                 Color("door")
                 g.rectangle("fill", (x - 1) * CELL, (y - 0.5) * CELL - 2, CELL, 4)
             end
-            if game.potions[cell] == "." then Disc(x, y, 0.2, "potion") end
+            if game.potions[cell] == "." then
+                if coin then
+                    DrawIcon(coin, x, y, Window.COIN_SIZE)
+                else
+                    Disc(x, y, 0.2, "potion")
+                end
+            end
             if game.potions[cell] == "o" then
                 local image = Icon("big")
                 if image then

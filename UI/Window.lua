@@ -12,6 +12,7 @@ local Maze = Addon.Maze
 
 local CELL, MARGIN, TOP, BOTTOM = 22, 14, 54, 30
 local WHITE = "Interface\\Buttons\\WHITE8X8"
+local COIN = "Interface\\MoneyFrame\\UI-GoldIcon"
 local DISC = "Interface\\CharacterFrame\\TempPortraitAlphaMask"
 -- The shield and the fleeing hunters blink when this many seconds are left.
 local WARNING = 2
@@ -75,11 +76,13 @@ local IS_ATLAS = { skyborne1 = true, skyborne2 = true }
 local INSET = 0.08
 -- In cells: a figure with its ring, the icon in it, and a plain disc.
 local RING_SIZE, ICON_SIZE, DISC_SIZE = 1.3, 1.12, 0.9
+local COIN_SIZE = 0.45
 
 local WindowView = Addon.View.New({}) --[[@as AddonWindowView]]
 Addon.WindowView = WindowView
 WindowView.COLORS, WindowView.CELL = COLORS, CELL
 WindowView.ICONS, WindowView.RING_SIZE, WindowView.ICON_SIZE = ICONS, RING_SIZE, ICON_SIZE
+WindowView.COIN_SIZE = COIN_SIZE
 
 ---@param texture Texture
 ---@param color string a key of COLORS
@@ -296,11 +299,22 @@ local function ShowBig(potion)
     end
 end
 
+---A small one: a gold coin, or a plain disc.
+---@param potion Texture
+local function ShowSmall(potion)
+    local hasIcons = HasIcons()
+    local size = CELL * (hasIcons and COIN_SIZE or 0.2)
+    potion:SetSize(size, size)
+    Paint(potion, hasIcons and "warning" or "potion")
+    potion:SetTexture(hasIcons and COIN or WHITE)
+end
+
 ---The player chose another look.
 function WindowView:ApplyLook()
     if not self.frame then return end
     for cell, potion in pairs(self.potions) do
-        if Maze.Kind(cell) == "o" then ShowBig(potion) end
+        local Show = Maze.Kind(cell) == "o" and ShowBig or ShowSmall
+        Show(potion)
     end
 end
 
@@ -318,13 +332,11 @@ function WindowView:ShowLevel(game, kind)
         ---@type Texture, boolean
         local potion, isNew = pool:Acquire()
         if isNew then
-            local size = CELL * 0.2
             potion:SetTexture(WHITE)
             potion:SetMask(DISC)
-            potion:SetSize(size, size)
-            Paint(potion, "potion")
         end
-        if big then ShowBig(potion) end
+        local Show = big and ShowBig or ShowSmall
+        Show(potion)
         PutAt(potion, Maze.Position(cell))
         potion:Show()
         self.potions[cell] = potion
