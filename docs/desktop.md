@@ -19,6 +19,7 @@ in this repository. Then, on Windows, from the repository's folder:
 | Tab | the demo, and back |
 | L | faces, the icons of the classes, or discs |
 | B | the board: Blackfathom Deeps, the Sunken Temple, Stranglethorn, the Wailing Caverns, or plain |
+| F | who hunts you: adventurers or creatures |
 | T | the next [pack](../tools/desktop/packs/README.md) |
 | M | sounds off and on |
 | N | music off and on |
@@ -30,7 +31,7 @@ Guild scores need the game's own chat, so they are only in the addon.
 ## Icons, stones and sounds
 
 They are Blizzard's, so they are not in this repository and may not be handed on. With WoW: Forever on your
-computer, the first start takes the 144 files it needs out of your own installation, which takes a second or
+computer, the first start takes the 173 files it needs out of your own installation, which takes a second or
 two, and keeps them in `.art`. Nothing is downloaded and nothing in the game's folder is changed. When the game
 is not found by itself: `.\tools\desktop.ps1 -WoW "D:\Games\World of Warcraft"`.
 

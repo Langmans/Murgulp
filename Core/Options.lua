@@ -88,6 +88,7 @@ end
 -- In the order to choose from.
 ---@type AddonLook[]
 local LOOKS = { "races", "classes", "discs" }
+local FOES = { "adventurers", "creatures" }
 
 -- As many scores as the page shows per difficulty.
 local ROWS = 10
@@ -166,6 +167,7 @@ function Addon:GetOptionsTable()
                     desc = { type = "description", name = C_AddOns.GetAddOnMetadata(Addon.NAME, "Notes"), order = 1 },
                     difficulty = Choice("difficulty", L.DIFFICULTY, L.DIFFICULTY_DESC, 2, Addon.Levels.ORDER),
                     look = Choice("look", L.LOOK, L.LOOK_DESC, 2.1, LOOKS),
+                    foes = Choice("foes", L.FOES, L.FOES_DESC, 2.15, FOES),
                     sounds = {
                         type = "toggle",
                         name = L.SOUNDS,

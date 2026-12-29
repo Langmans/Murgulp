@@ -38,6 +38,7 @@
 ---@field difficulty AddonDifficulty
 ---@field share boolean the best scores with the guild
 ---@field look AddonLook
+---@field foes AddonFoes
 ---@field sounds boolean
 ---@field tell AddonTell whom to tell about a cleared level
 
@@ -263,7 +264,12 @@
 ---@field death number
 ---@field rude? number
 
+---@class AddonCreature: AddonVoice
+---@field name string its face, a key of ICONS
+
 ---@class AddonVoices
+---@field CREATURES table<string, AddonCreature> per kind of hunter
+---@field hasClasses boolean
 ---@field RACES table<string, AddonVoice[]> a man and a woman of each
 ---@field CLASSES table<string, string[]> the races a kind of hunter can be
 ---@field faces string[]
@@ -271,6 +277,7 @@
 ---@field Play fun(event: AddonGameEvent, which?: number)
 ---@field Watch fun(game: AddonGame)
 
+---@alias AddonFoes "adventurers"|"creatures"
 ---@alias AddonLook "races"|"classes"|"discs"
 
 ---@class AddonFigure

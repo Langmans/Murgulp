@@ -9,7 +9,7 @@ local REPEAT, FLOOR = 5, 0.32
 -- A step is heard every so many cells. Both are under the voices.
 local STEP_CELLS, STEP_VOLUME, MUSIC_VOLUME = 3, 0.35, 0.3
 local KEYS =
-    "Arrows or WASD: swim   P: pause   1 2 3: difficulty   Tab: demo   L: look   B: board   T: pack   M: sound   N: music   Esc: quit"
+    "Arrows, WASD swim  P pause  1 2 3 difficulty  Tab demo  L look  B board  F foes  T pack  M sound  N music  Esc quit"
 
 ---@param Addon table the addon's namespace
 ---@param love table
@@ -71,7 +71,8 @@ return function(Addon, love)
 
     ---A hunter's face, or else the icon of its class.
     local function Face(hunter, grey)
-        local face = Addon.db.profile.look == "races" and Addon.Voices.faces[hunter.number] or nil
+        local wantsFace = Addon.db.profile.look == "races" or not Addon.Voices.hasClasses
+        local face = wantsFace and Addon.Voices.faces[hunter.number] or nil
         return Icon(face, grey) or Icon(hunter.kind.key, grey)
     end
 

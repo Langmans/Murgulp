@@ -12,15 +12,19 @@ local Maze = Addon.Maze
 local Voices = {} --[[@as AddonVoices]]
 Addon.Voices = Voices
 
+-- Seconds after Divine Shield is cast before the murloc's own cry, and after a hunter's before the murloc is
+-- pleased with itself. It has no laugh; the gurgle it makes to itself comes nearest.
+local CRY_AFTER, GURGLE_AFTER = 0.35, 0.7
+local CRY, GURGLE = 417, 414
 -- Seconds after the murloc's last cry before who slew it has something to say.
 local GLOAT_AFTER = 0.9
 -- A hunter this near, in cells, mocks a murloc that has swum away from it for so many seconds; then
 -- nobody does for a while, by chance up to MOCK_SPREAD longer.
 local MOCK_RANGE, MOCK_AFTER, MOCK_AGAIN, MOCK_SPREAD = 4, 1, 8, 6
 
--- Sound kits: the murloc's cries, and what the client plays for a level and a quest.
+-- Sound kits: Divine Shield, the murloc's death, and what the client plays for a level and a quest.
 ---@type table<string, number>
-local SOUNDS = { shield = 417, death = 420, extraLife = 888, cleared = 878 }
+local SOUNDS = { shield = 1489, death = 420, extraLife = 888, cleared = 878 }
 
 -- Sound kits per race, the man's then the woman's: /lol, /chicken, /rude and dying. The client's own tables have
 -- them (EmotesTextSound, CreatureSoundData). The gnome woman's /rude is a dwarf there, so she has none.
@@ -71,7 +75,20 @@ Voices.CLASSES = {
     mage = { "human", "orc", "undead", "gnome", "troll", "skyborne" },
 }
 
--- The faces of this level, per hunter: a race and 1 for a man or 2 for a woman.
+-- Who hunts when the player wants creatures instead, per kind of hunter: its face, and the kits of its cries. The
+-- kobold's is "You no take candle!".
+---@type table<string, AddonCreature>
+Voices.CREATURES = {
+    warrior = { name = "ogre", laugh = 396, chicken = 397, death = 400 },
+    rogue = { name = "gnoll", laugh = 1015, chicken = 306, death = 308 },
+    hunter = { name = "centaur", laugh = 1044, chicken = 1040, death = 1043 },
+    mage = { name = "kobold", laugh = 694, chicken = 694, death = 314 },
+}
+
+-- Whether the hunters of this level are of a class, so the class's icon fits them.
+Voices.hasClasses = true
+
+-- The faces of this level, per hunter: a creature, or a race and 1 for a man or 2 for a woman.
 ---@type string[]
 Voices.faces = {}
 
@@ -82,11 +99,25 @@ local cast = {}
 ---Draws who the hunters are.
 ---@param random fun(n: number): number
 function Voices.Cast(random)
+    Voices.hasClasses = Addon.db.profile.foes ~= "creatures"
     for i, kind in ipairs(Addon.HunterKinds) do
-        local races = Voices.CLASSES[kind.key]
-        local race, sex = races[random(#races)], random(2)
-        cast[i], Voices.faces[i] = Voices.RACES[race][sex], race .. sex
+        if Voices.hasClasses then
+            local races = Voices.CLASSES[kind.key]
+            local race, sex = races[random(#races)], random(2)
+            cast[i], Voices.faces[i] = Voices.RACES[race][sex], race .. sex
+        else
+            local creature = Voices.CREATURES[kind.key]
+            cast[i], Voices.faces[i] = creature, creature.name
+        end
     end
+end
+
+---@param kit number
+---@param seconds number
+local function PlayLater(kit, seconds)
+    C_Timer.After(seconds, function()
+        if Addon.controller.shown then PlaySound(kit) end
+    end)
 end
 
 ---The sound of an event, if it has one.
@@ -95,15 +126,14 @@ end
 function Voices.Play(event, which)
     if not Addon.db.profile.sounds then return end
     if SOUNDS[event] then PlaySound(SOUNDS[event]) end
+    if event == "shield" then PlayLater(CRY, CRY_AFTER) end
     local voice = which and cast[which]
     if not voice then return end
     if event == "slay" then
         PlaySound(voice.death)
+        PlayLater(GURGLE, GURGLE_AFTER)
     elseif event == "death" then
-        local gloat = math.random(2) == 1 and voice.rude or voice.laugh
-        C_Timer.After(GLOAT_AFTER, function()
-            if Addon.controller.shown then PlaySound(gloat) end
-        end)
+        PlayLater(math.random(2) == 1 and voice.rude or voice.laugh, GLOAT_AFTER)
     end
 end
 

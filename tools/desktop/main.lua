@@ -4,7 +4,7 @@
 package.path = "./?.lua;" .. package.path
 local Addon = require("tools.load")()
 Addon.NAME = "Murgulp"
-Addon.db = { profile = { look = "races", board = "blackfathom", sounds = true, music = true } }
+Addon.db = { profile = { look = "races", board = "blackfathom", foes = "adventurers", sounds = true, music = true } }
 
 local SCORES, SETTINGS = "scores.txt", "settings.txt"
 local DIFFICULTY_KEYS = { ["1"] = "easy", ["2"] = "normal", ["3"] = "hard" }
@@ -15,6 +15,7 @@ local NEXT_BOARD = {
     wailingcaverns = "plain",
     plain = "blackfathom",
 }
+local NEXT_FOES = { adventurers = "creatures", creatures = "adventurers" }
 local NEXT_LOOK = { races = "classes", classes = "discs", discs = "races" }
 -- The names the game client gives keys, which the controller goes by.
 local KEYS = { up = "UP", left = "LEFT", down = "DOWN", right = "RIGHT", escape = "ESCAPE" }
@@ -88,8 +89,8 @@ end
 
 -- What each setting can be, and in which order they are saved.
 local ON_OFF = { ["true"] = true, ["false"] = true }
-local CHOICES = { look = NEXT_LOOK, board = NEXT_BOARD, sounds = ON_OFF, music = ON_OFF }
-local SETTING_ORDER = { "look", "board", "sounds", "music" }
+local CHOICES = { look = NEXT_LOOK, board = NEXT_BOARD, foes = NEXT_FOES, sounds = ON_OFF, music = ON_OFF }
+local SETTING_ORDER = { "look", "board", "foes", "sounds", "music" }
 
 local function SaveSettings()
     local lines = {}
@@ -159,6 +160,9 @@ function love.keypressed(key)
                 break
             end
         end
+    elseif key == "f" then
+        profile.foes = NEXT_FOES[profile.foes]
+        Addon.Voices.Cast(math.random)
     elseif key == "m" then
         profile.sounds = not profile.sounds
     elseif key == "n" then

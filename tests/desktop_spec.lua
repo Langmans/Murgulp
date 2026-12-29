@@ -313,6 +313,11 @@ describe("the desktop game with the game's own files", function()
         for name in pairs(Addon.WindowView.ICONS) do
             assert.is_truthy(text:find("\nicon " .. name .. " %d"), name)
         end
+        for creature, voice in pairs(Addon.Voices.CREATURES) do
+            for what, kit in pairs(voice) do
+                if what ~= "name" then assert.is_truthy(text:find("\nsound " .. kit .. " %d"), creature .. what) end
+            end
+        end
         for race, voices in pairs(Addon.Voices.RACES) do
             for _, voice in ipairs(voices) do
                 for _, kit in pairs(voice) do
@@ -419,11 +424,14 @@ describe("the desktop game with the game's own files", function()
 
     it("remembers the look, the board and the sounds", function()
         local love = start(nil, art())
-        for _, key in ipairs({ "l", "b", "m", "n" }) do
+        for _, key in ipairs({ "l", "b", "f", "m", "n" }) do
             love.keypressed(key)
         end
         love.quit()
-        assert.are.equal("look classes\nboard sunkentemple\nsounds false\nmusic false", love.files["settings.txt"])
+        assert.are.equal(
+            "look classes\nboard sunkentemple\nfoes creatures\nsounds false\nmusic false",
+            love.files["settings.txt"]
+        )
         local again = start(love.files, art())
         run(again, 30)
         assert.are.equal(0, #again.played)
@@ -433,7 +441,19 @@ describe("the desktop game with the game's own files", function()
         -- What it does not know stays as it was.
         local odd = start({ ["settings.txt"] = "look upside\nboard moon\nsounds perhaps\nrubbish" }, art())
         odd.quit()
-        assert.are.equal("look races\nboard blackfathom\nsounds true\nmusic true", odd.files["settings.txt"])
+        assert.are.equal(
+            "look races\nboard blackfathom\nfoes adventurers\nsounds true\nmusic true",
+            odd.files["settings.txt"]
+        )
+    end)
+
+    it("has creatures for adventurers after F, at once", function()
+        local love = start(nil, art())
+        love.keypressed("l")
+        love.keypressed("f")
+        run(love, 0.1)
+        run(love, 0.1)
+        assert.are.equal(10, #love.images)
     end)
 
     it("does without a file that is missing or damaged", function()

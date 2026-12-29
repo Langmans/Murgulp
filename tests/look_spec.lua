@@ -35,12 +35,46 @@ describe("the sounds", function()
         assert.are_not.equal("tauren", table.concat(Voices.CLASSES.mage, " "):match("tauren"))
     end)
 
-    it("are the murloc's for the shield and its end", function()
+    it("are Divine Shield being cast and the murloc's cry, and nothing for its end", function()
         local client = opened()
+        client.Addon.controller.game.paused = true
         client.Addon.WindowView:OnEvent("shield")
-        assert.are.same({ 417 }, client.played)
+        assert.are.same({ 1489 }, client.played)
+        client:advance(1)
+        assert.are.same({ 1489, 417 }, client.played)
         client.Addon.WindowView:OnEvent("shieldEnd")
-        assert.are.same({ 417 }, client.played)
+        client:advance(1)
+        assert.are.same({ 1489, 417 }, client.played)
+    end)
+
+    it("let the murloc gurgle with pleasure over who it caught", function()
+        local client = opened()
+        client.Addon.controller.game.paused = true
+        client.Addon.WindowView:OnEvent("slay", 1)
+        assert.are.equal(1, #client.played)
+        client:advance(1.5)
+        assert.are.equal(2, #client.played)
+        assert.are.equal(414, client.played[2])
+    end)
+
+    it("are a kobold's, a gnoll's, a centaur's and an ogre's when the player wants creatures", function()
+        local client = opened()
+        client.Addon.controller.game.paused = true
+        local foes = client.Addon:GetOptionsTable().args.general.args.foes
+        assert.are.equal("adventurers", foes.get())
+        foes.set(nil, "creatures")
+        client.Addon.WindowView:OnEvent("level")
+        for number, kit in ipairs({ 400, 308, 1043, 314 }) do
+            client.played = {}
+            client.Addon.WindowView:OnEvent("slay", number)
+            assert.are.equal(kit, client.played[1])
+        end
+        client:advance(2)
+        client.played = {}
+        client.Addon.WindowView:OnEvent("death", 4)
+        client:advance(1)
+        -- "You no take candle!"
+        assert.are.same({ 420, 694 }, client.played)
     end)
 
     it("let a slain hunter die with the voice of its race", function()
@@ -133,6 +167,21 @@ describe("the figures", function()
         assert.is_true(mage.body.color[3] > 0.9)
         cast(client, "first", 1)
         assert.are.equal("Interface\\Icons\\Achievement_Character_Human_Male", draw(client).hunters[4].icon.texture)
+    end)
+
+    it("are creatures when the player wants those, who have no class's icon", function()
+        local client = opened()
+        client.Addon.db.profile.foes = "creatures"
+        cast(client, "first")
+        for _, look in ipairs({ "races", "classes" }) do
+            client.Addon.db.profile.look = look
+            local hunters = draw(client).hunters
+            assert.are.equal("Interface\\Icons\\Achievement_Reputation_Ogre", hunters[1].icon.texture)
+            assert.are.equal("Interface\\Icons\\INV_Misc_Head_Kobold_01", hunters[4].icon.texture)
+        end
+        client.Addon.db.profile.foes = "adventurers"
+        cast(client, "first")
+        assert.are.equal("Interface\\Icons\\ClassIcon_Mage", draw(client).hunters[4].icon.texture)
     end)
 
     it("have a file or an atlas for every race", function()

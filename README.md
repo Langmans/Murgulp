@@ -37,6 +37,9 @@ In a ring of that colour is a face: every level each of them is someone else, a 
 voice: close behind a murloc that swims away they laugh or do the chicken, whoever slays you laughs or is
 rude about it, and slain they die as that race does.
 
+Or have creatures hunt you, in the same four ways: an ogre, a gnoll, a centaur, and a kobold who does not want you
+to take his candle (`/gulp options`).
+
 A potion is 10 points, a big one 50. Adventurers caught in one bubble are worth 200, 400, 800 and 1600.
 At 10000 points you get a life. The levels get faster, and the bubble gets shorter.
 

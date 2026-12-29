@@ -61,6 +61,10 @@ local ICONS = {
     gnome2 = "Achievement_Character_Gnome_Female",
     troll1 = "Achievement_Character_Troll_Male",
     troll2 = "Achievement_Character_Troll_Female",
+    ogre = "Achievement_Reputation_Ogre",
+    gnoll = "INV_Misc_Head_Gnoll_01",
+    centaur = "INV_Misc_Head_Centaur_01",
+    kobold = "INV_Misc_Head_Kobold_01",
     -- Only as atlases, by the names of Blizzard's GetRaceAtlas; the art itself is listed with -c60.
     skyborne1 = "raceicon128-skyborne-male",
     skyborne2 = "raceicon128-skyborne-female",
@@ -157,7 +161,8 @@ end
 ---@return string name a key of ICONS
 local function Face(hunter)
     local face = Addon.Voices.faces[hunter.number]
-    if Addon.db.profile.look ~= "races" or IS_ATLAS[face] and not AtlasName(face) then return hunter.kind.key end
+    local wantsClass = Addon.db.profile.look ~= "races" or IS_ATLAS[face] and not AtlasName(face)
+    if Addon.Voices.hasClasses and wantsClass then return hunter.kind.key end
     return face
 end
 
