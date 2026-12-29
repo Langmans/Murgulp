@@ -47,6 +47,10 @@ At 10000 points you get a life. The levels get faster, and the bubble gets short
 There too: tell your guild, your group or everyone near about each level you clear, in one chat message.
 It is off until you choose whom.
 
+`/gulp scores` lists the best scores of guild members who have the addon too, per difficulty. Each has a
+button to watch that game. A score only counts after your own addon has played its game over and got the
+same score: [how that works](docs/scores.md). The switch on that page leaves you out of it.
+
 [The rules](docs/rules.md) has the numbers, and what differs from the classic.
 
 ## Technical

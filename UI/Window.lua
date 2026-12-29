@@ -191,9 +191,11 @@ function WindowView:SetShown(shown, controller)
 end
 
 ---@param game AddonGame
----@param demo boolean
-function WindowView:ShowLevel(game, demo)
-    self.title:SetText(Addon.NAME .. " - " .. (demo and L.DEMO or L[game.difficulty]))
+---@param kind? "demo"|"watch"
+function WindowView:ShowLevel(game, kind)
+    local text = kind == "demo" and L.DEMO or L[game.difficulty]
+    if kind == "watch" then text = L.WATCHING:format(game.name, text) end
+    self.title:SetText(Addon.NAME .. " - " .. text)
     self.drops:ReleaseAll()
     self.bigs:ReleaseAll()
     for cell, kind in pairs(game.potions) do

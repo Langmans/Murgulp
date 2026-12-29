@@ -70,6 +70,7 @@ end
 ---@field dev boolean? a copy straight from the repository: `--@debug@` blocks run
 ---@field era boolean? Classic Era instead of WoW: Forever; by default Forever when the addon has
 ---a Forever .toc
+---@field player string? the character's name, Aldo by default
 ---@field locale string? the client's language, enUS by default
 ---@field addons table<string, string>? the other addons that are on, name -> title
 
@@ -131,11 +132,21 @@ function NewClient(opts)
     end
     -- Chat. client.guild, client.group ("party", "raid" or "instance") and client.chatLocked say what the
     -- player is in; client.said keeps what was sent. The real client drops or refuses the rest.
-    client.said = {}
+    client.said, client.wire = {}, {}
     LE_PARTY_CATEGORY_INSTANCE = 2
     function IsInGuild()
         return client.guild == true
     end
+    function GetGuildInfo()
+        if client.guild then return "Murlocs United", "Member", 1, nil end
+    end
+    function Ambiguate(name)
+        return (name:gsub("%-" .. GetRealmName() .. "$", ""))
+    end
+    function GetFramerate()
+        return 60
+    end
+    Enum = { SendAddonMessageResult = { Success = 0, AddonMessageThrottle = 3, ChannelThrottle = 8, GeneralError = 9 } }
     function IsInGroup(category)
         if category == LE_PARTY_CATEGORY_INSTANCE then return client.group == "instance" end
         return client.group ~= nil
@@ -144,6 +155,17 @@ function NewClient(opts)
         return client.group == "raid"
     end
     C_ChatInfo = {
+        RegisterAddonMessagePrefix = function(prefix)
+            assert(#prefix <= 16, "a prefix is at most 16 characters")
+        end,
+        -- client.wire: every addon message sent, for another client to hear.
+        SendAddonMessage = function(prefix, message, chatType)
+            assert(#message <= 255 and not message:find("%z"), "not fit for an addon message")
+            assert(chatType == "GUILD" and client.guild, "nobody hears it")
+            assert(not client.chatLocked, "chat is locked")
+            client.wire[#client.wire + 1] = { prefix, message }
+            return 0
+        end,
         InChatMessagingLockdown = function()
             return client.chatLocked == true
         end,
@@ -175,7 +197,7 @@ function NewClient(opts)
 
     -- The player, as AceDB names its sections.
     function UnitName()
-        return "Aldo"
+        return opts.player or "Aldo"
     end
     UnitNameUnmodified = UnitName
     function UnitClass()
@@ -634,6 +656,14 @@ function NewClient(opts)
     function client:slash(message, command)
         SlashCmdList["ACECONSOLE_" .. (command or addonName):upper()](message)
         return self:advance(0.5)
+    end
+
+    ---Hears the addon messages another client sent, as its guild does: the name comes from the server.
+    function client:hear(wire, sender)
+        for _, sent in ipairs(wire) do
+            self:fire("CHAT_MSG_ADDON", sent[1], sent[2], "GUILD", sender .. "-Doomhowl")
+        end
+        return self
     end
 
     function client:printedContains(text)

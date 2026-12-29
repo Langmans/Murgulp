@@ -4,5 +4,6 @@
     <Script file="Debug.lua"/>
     <Script file="Commands.lua"/>
     <Script file="Tell.lua"/>
+    <Script file="Guild.lua"/>
     <Script file="Options.lua"/>
 </Ui>

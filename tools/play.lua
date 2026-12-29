@@ -32,7 +32,8 @@ for _, word in ipairs(arg) do
         mode, seconds = word:match("^%-%-(%a+)=?(%d*)$")
     end
 end
-local controller = Addon.Controller.New(view, { bestScores = bestScores }, math.random, difficulty)
+local controller =
+    Addon.Controller.New(view, { name = "Murgulp", bestScores = bestScores, records = {} }, math.random, difficulty)
 
 io.write("\27[2J\27[?25l")
 if demo or mode == "demo" then

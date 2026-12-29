@@ -117,7 +117,7 @@ local function Anywhere(hunter)
     for dir = 1, 4 do
         if dir ~= back and Maze.IsOpen(Maze.Next(hunter.cell, dir)) then
             ways = ways + 1
-            if hunter.game.random(ways) == 1 then pick = dir end
+            if hunter.game:Random(ways) == 1 then pick = dir end
         end
     end
     return pick

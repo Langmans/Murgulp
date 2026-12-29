@@ -9,9 +9,7 @@ local function playing(difficulty)
     local log = {}
     local game = Addon.Game.New(function(_, event)
         log[#log + 1] = event
-    end, function()
-        return 1
-    end, difficulty or "normal")
+    end, difficulty or "normal", "Ruben", 1)
     game.log = log
     game:Advance(0)
     while game:State() == "ready" do
@@ -474,7 +472,7 @@ describe("a whole game", function()
     it("played at random never leaves the maze or gets stuck", function()
         local Addon = NewClient():login().Addon
         math.randomseed(7)
-        local game = Addon.Game.New(function() end, math.random, "normal")
+        local game = Addon.Game.New(function() end, "normal", "Ruben", 7)
         for _ = 1, 20 * 60 * 4 do
             game:Turn(math.random(4))
             game:Advance(0.05)

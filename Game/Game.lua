@@ -81,16 +81,38 @@ local STATES = {
     },
 }
 
----A new game, at its first level.
+-- The game's chance: a number that each draw turns into the next one (Lehmer's way), the same in every
+-- client. Below 2^53 at every moment, so nothing is rounded.
+local CHANCE, CHANCE_FACTOR = 2147483647, 16807
+
+---Where the chance of a game begins. A name has its own, so a recorded game is worth nothing under
+---someone else's.
+---@param name string
+---@param salt number
+---@return number 1 up to CHANCE - 1
+local function Seed(name, salt)
+    local seed = salt
+    for i = 1, #name do
+        seed = (seed * 31 + name:byte(i)) % CHANCE
+    end
+    return seed % (CHANCE - 1) + 1
+end
+
+---A new game, at its first level. The same difficulty, name, salt and turns make the same game.
 ---@param listener fun(game: AddonGame, event: AddonGameEvent, cell?: number)
----@param random fun(n: number): number a whole number from 1 to n
 ---@param difficulty AddonDifficulty
+---@param name string the player's
+---@param salt number a whole number, another for every game
 ---@return AddonGame
-function Game.New(listener, random, difficulty)
+function Game.New(listener, difficulty, name, salt)
     local game = setmetatable({
         listener = listener,
-        random = random,
         difficulty = difficulty,
+        name = name,
+        salt = salt,
+        chance = Seed(name, salt),
+        steps = 0,
+        turns = {},
         score = 0,
         lives = LIVES,
         paused = false,
@@ -113,6 +135,13 @@ end
 ---@param cell? number of a potion
 function Game:Tell(event, cell)
     self.listener(self, event, cell)
+end
+
+---@param n number
+---@return number a whole number from 1 to n
+function Game:Random(n)
+    self.chance = self.chance * CHANCE_FACTOR % CHANCE
+    return self.chance % n + 1
 end
 
 ---@return string
@@ -220,6 +249,9 @@ end
 ---@param dir number
 function Game:Turn(dir)
     local player = self.player
+    if dir == player.wanted then return end
+    local turns = self.turns
+    turns[#turns + 1], turns[#turns + 2] = self.steps, dir
     player.wanted = dir
     if player.next and dir == Maze.Opposite(player.dir) then TurnRound(player) end
 end
@@ -347,13 +379,30 @@ function Game:Play(dt)
     end
 end
 
+---Whether a recorded game is at its last step.
+---@return boolean
+function Game:IsDone()
+    return self.last ~= nil and self.steps >= self.last
+end
+
+---One step of the game; a recorded one takes its turns first.
+function Game:Step()
+    local script = self.script
+    while script and script[self.at] == self.steps do
+        self:Turn(script[self.at + 1])
+        self.at = self.at + 2
+    end
+    self.steps = self.steps + 1
+    self.machine:Update(STEP)
+end
+
 ---Moves the game on by the time that passed.
 ---@param elapsed number
 function Game:Advance(elapsed)
     if self.paused then return end
     self.behind = math.min(self.behind + elapsed, MAX_CATCH_UP)
-    while self.behind >= STEP do
+    while self.behind >= STEP and not self:IsDone() do
         self.behind = self.behind - STEP
-        self.machine:Update(STEP)
+        self:Step()
     end
 end

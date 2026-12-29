@@ -41,6 +41,10 @@ AddCommand("demo", "", L.HELP_DEMO, function()
     Addon:ToggleDemo()
 end)
 
+AddCommand("scores", "", L.HELP_SCORES, function()
+    Addon:OpenScores()
+end)
+
 AddCommand("options", "", L.HELP_OPTIONS, function()
     Addon:OpenOptions()
 end)

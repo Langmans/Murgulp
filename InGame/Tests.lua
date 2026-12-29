@@ -42,6 +42,10 @@ function Tests:CallsExist()
         "C_ChatInfo.InChatMessagingLockdown",
         "LE_PARTY_CATEGORY_INSTANCE",
         "IsInGuild",
+        "GetGuildInfo",
+        "C_ChatInfo.SendAddonMessage",
+        "UnitName",
+        "GetRealmName",
         "IsInGroup",
         "IsInRaid",
     })

@@ -79,6 +79,12 @@ Addon.Levels = Levels
 -- In the order to choose from.
 Levels.ORDER = { "easy", "normal", "hard" }
 
+---@param name string
+---@return boolean
+function Levels.IsDifficulty(name)
+    return DIFFICULTIES[name] ~= nil
+end
+
 ---@param level number
 ---@param difficulty AddonDifficulty
 ---@return AddonRules

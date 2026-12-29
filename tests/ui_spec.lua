@@ -23,7 +23,8 @@ end
 ---@return table controller, table view, table store
 local function opened()
     local Addon = NewClient():login().Addon
-    local view, store = recorder(Addon), { bestScores = { easy = 0, normal = 70, hard = 0 } }
+    local view, store =
+        recorder(Addon), { name = "Ruben", bestScores = { easy = 0, normal = 70, hard = 0 }, records = {} }
     local controller = Addon.Controller.New(view, store, function()
         return 1
     end, "normal")
@@ -42,8 +43,12 @@ end
 describe("a view", function()
     it("may leave out whatever it does not show", function()
         local Addon = NewClient():login().Addon
-        local controller =
-            Addon.Controller.New(Addon.View.New({}), { bestScores = { normal = 0 } }, math.random, "normal")
+        local controller = Addon.Controller.New(
+            Addon.View.New({}),
+            { name = "Ruben", bestScores = { normal = 0 }, records = {} },
+            math.random,
+            "normal"
+        )
         controller:Open()
         controller:Key("LEFT")
         run(controller, 3)
@@ -137,6 +142,55 @@ describe("the controller", function()
         controller:Open()
         assert.are.equal("easy", controller.game.difficulty)
         assert.is_false(controller.game.paused)
+    end)
+end)
+
+describe("the best game", function()
+    it("is kept as text with its score, per difficulty", function()
+        local controller, _, store = opened()
+        local told = 0
+        controller.OnRecord = function()
+            told = told + 1
+        end
+        controller:Key("LEFT")
+        run(controller, 6)
+        controller:Close()
+        local record, game = store.records.normal, controller.game
+        assert.are.equal(game.score, record.score)
+        assert.are.equal(controller.game.level, record.level)
+        assert.is_true(record.score > 0)
+        assert.are.equal(1, told)
+        controller:KeepBest()
+        assert.are.equal(1, told)
+        assert.is_nil(store.records.hard)
+        -- By older rules it no longer counts, however high.
+        record.rules, record.score = 0, 99999
+        controller:KeepBest()
+        assert.are.equal(game.score, store.records.normal.score)
+        assert.are.equal(2, told)
+    end)
+
+    it("can be watched, over and over, and is not mistaken for the player's", function()
+        local controller, view, store = opened()
+        controller:Key("LEFT")
+        run(controller, 6)
+        controller:Close()
+        local record = store.records.normal
+        controller.game = nil
+        store.bestScores.normal, store.records.normal = 0, nil
+        controller:StartDemo({ name = "Ruben", replay = record.replay })
+        assert.are.equal(1, view.count("ShowLevel", controller.game))
+        run(controller, 6.5)
+        assert.is_true(controller.game:IsDone())
+        assert.are.equal(record.score, controller.game.score)
+        local first = controller.game
+        run(controller, 3.5)
+        assert.are_not.equal(first, controller.game)
+        controller:Key("ESCAPE")
+        assert.are.equal(0, store.bestScores.normal)
+        assert.is_nil(store.records.normal)
+        assert.is_nil(controller.watched)
+        assert.is_nil(controller.game)
     end)
 end)
 
@@ -378,7 +432,12 @@ describe("outside the game client", function()
             last = text
         end)
         math.randomseed(3)
-        local controller = Addon.Controller.New(view, { bestScores = { normal = 0 } }, math.random, "normal")
+        local controller = Addon.Controller.New(
+            view,
+            { name = "Ruben", bestScores = { normal = 0 }, records = {} },
+            math.random,
+            "normal"
+        )
         local bot = Addon.Bot
         controller:Open()
         assert.is_truthy(last:find("Score 0  Best 0  Lives 3  Level 1\n###################\n#o...#", 1, true))

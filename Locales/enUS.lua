@@ -27,7 +27,18 @@ L.TELL_EMOTE = "has cleared level %d of %s (%s) with %d points. Mrglglgl!"
 
 L.DEMO_OPTION = "Demo"
 L.DEMO_DESC = "The murloc plays by itself. A key to swim ends it; your own game waits, and the best score stays yours."
+L.WATCHING = "%s's game (%s)"
 L.DEMO = "demo, swim to play yourself"
+
+L.HELP_SCORES = "shows the best scores of your guild"
+L.SCORES = "Guild scores"
+L.SCORE_ROW = "%d. %s: %d points, level %d"
+L.NO_SCORES = "No scores yet."
+L.WATCH = "Watch"
+L.WATCH_DESC = "Plays the game of %s over in the window."
+L.SHARE = "Share best scores with your guild"
+L.SHARE_DESC = "With guild members who have the addon too. A score only counts after its game has been played over and "
+    .. "came out the same. Off: yours stay with you, and no new ones come in."
 
 L.SCORE = "Score %d"
 L.BEST = "Best %d"

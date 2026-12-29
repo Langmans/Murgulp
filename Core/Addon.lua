@@ -5,7 +5,7 @@ local addonName, ns = ...
 -- see is made from the folder's name, NAME (README > Renaming).
 
 ---@type Addon
-local Addon = LibStub("AceAddon-3.0"):NewAddon(ns, addonName, "AceConsole-3.0", "AceEvent-3.0")
+local Addon = LibStub("AceAddon-3.0"):NewAddon(ns, addonName, "AceComm-3.0", "AceConsole-3.0", "AceEvent-3.0")
 local L = LibStub("AceLocale-3.0"):GetLocale(addonName)
 Addon.L = L
 
@@ -26,28 +26,44 @@ end
 -- The saved data: the settings per profile, what is the same for every character in global.
 local DEFAULTS = {
     ---@type AddonProfile
-    profile = { difficulty = "normal", tell = "nobody" },
+    profile = { difficulty = "normal", tell = "nobody", share = true },
     ---@type AddonGlobal
-    global = { bestScores = { easy = 0, normal = 0, hard = 0 } },
+    global = { bestScores = { easy = 0, normal = 0, hard = 0 }, guilds = {} },
+    -- Of the character, as a recorded game is worth nothing under another name.
+    ---@type AddonChar
+    char = { records = {} },
 }
 
 function Addon:OnInitialize()
     self.db = LibStub("AceDB-3.0"):New(Addon.Global("DB"), DEFAULTS, true) --[[@as AddonDB]]
-    self:SetupCommands()
-    self:SetupOptions()
     ---@param n number
     ---@return number
     local function Random(n)
         return math.random(n)
     end
     local profile = self.db.profile --[[@as AddonProfile]]
-    self.controller = Addon.Controller.New(Addon.WindowView, self.db.global, Random, profile.difficulty)
+    ---@type AddonStore
+    local store = {
+        name = UnitName("player"),
+        bestScores = self.db.global.bestScores,
+        records = self.db.char.records,
+    }
+    self.controller = Addon.Controller.New(Addon.WindowView, store, Random, profile.difficulty)
     self.controller.OnCleared = Addon.TellCleared
+    self.controller.OnRecord = Addon.Guild.Offer
+    self:RegisterComm(Addon.NAME, "OnGuildMessage")
+    -- After the controller: the page of scores asks it whose they are.
+    self:SetupCommands()
+    self:SetupOptions()
     self:RegisterEvent("PLAYER_REGEN_DISABLED")
     self.db.RegisterCallback(self, "OnDatabaseShutdown")
     for _, event in ipairs({ "OnProfileChanged", "OnProfileCopied", "OnProfileReset" }) do
         self.db.RegisterCallback(self, event, "ApplyProfile")
     end
+end
+
+function Addon:OnEnable()
+    Addon.Guild.Hello()
 end
 
 ---Hands the settings of the profile to the game.
@@ -85,6 +101,13 @@ function Addon:TogglePlay()
     elseif MayOpen() then
         self.controller:Open()
     end
+end
+
+---Shows a recorded game.
+---@param name string whose it is
+---@param replay string
+function Addon:Watch(name, replay)
+    if MayOpen() then self.controller:StartDemo({ name = name, replay = replay }) end
 end
 
 ---Starts the demo, or puts it away.

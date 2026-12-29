@@ -1,7 +1,7 @@
 ---@meta
 -- The addon's own types, for the language server only: not in the .toc.
 
----@class Addon: AceAddon, AceConsole-3.0, AceEvent-3.0
+---@class Addon: AceAddon, AceComm-3.0, AceConsole-3.0, AceEvent-3.0
 ---@field L table<string, string> the texts in the client's language
 ---@field NAME string the folder's name
 ---@field SLASH_ALIAS string the slash command's short name
@@ -13,7 +13,9 @@
 ---@field HunterKinds AddonHunterKind[]
 ---@field HunterStates table<string, AddonHunterState>
 ---@field Game AddonGame
+---@field Replay AddonReplay
 ---@field Bot AddonBot
+---@field Guild AddonGuild
 ---@field View AddonView
 ---@field Controller AddonController
 ---@field WindowView AddonWindowView
@@ -25,20 +27,59 @@
 ---@class AddonDB: AceDBObject-3.0
 ---@field profile AddonProfile
 ---@field global AddonGlobal
+---@field char AddonChar
+
+---@class AddonChar
+---@field records table<string, AddonRecord> the best game per difficulty
 
 ---@class AddonProfile
 ---@field difficulty AddonDifficulty
+---@field share boolean the best scores with the guild
 ---@field tell AddonTell whom to tell about a cleared level
 
 ---@alias AddonTell "nobody"|"guild"|"group"|"emote"
 
 ---@class AddonGlobal
 ---@field bestScores table<AddonDifficulty, number>
+---@field guilds table<string, table<string, table<string, AddonRecord>>> per guild, name and difficulty
 ---@field dev? AddonDevData
 
 ---@class AddonDevData
 ---@field on boolean the dev screenshots are switched on
 ---@field shots table<string, string> when each kind was shot, which finds its screenshot
+
+---@class AddonRecord
+---@field score number
+---@field level number
+---@field rules number Replay.RULES of the game
+---@field replay string the game itself, as text
+
+---@class AddonClaim
+---@field name string who says so
+---@field difficulty string
+---@field score number
+---@field replay string
+---@field game? AddonGame while it is played over
+
+---@class AddonRow
+---@field name string
+---@field score number
+---@field level number
+---@field replay string
+
+---@class AddonGuild
+---@field Hello fun()
+---@field Offer fun()
+---@field Rows fun(difficulty: AddonDifficulty): AddonRow[]
+
+---@class AddonStore
+---@field name string the player's
+---@field bestScores table<AddonDifficulty, number>
+---@field records table<string, AddonRecord> per difficulty
+
+---@class AddonWatched
+---@field name string whose game it is
+---@field replay string
 
 ---@class AddonCommand
 ---@field args string what it takes, for the list
@@ -109,6 +150,7 @@
 
 ---@class AddonLevels
 ---@field ORDER AddonDifficulty[]
+---@field IsDifficulty fun(name: string): boolean
 ---@field Rules fun(level: number, difficulty: AddonDifficulty): AddonRules
 
 ---@alias AddonGameEvent "level"|"potion"|"shield"|"shieldEnd"|"slay"|"death"|"extraLife"|"cleared"|"over"
@@ -145,7 +187,14 @@
 ---@class AddonGame
 ---@field Maze AddonMaze
 ---@field listener fun(game: AddonGame, event: AddonGameEvent, cell?: number)
----@field random fun(n: number): number
+---@field name string the player's
+---@field salt number
+---@field chance number what the next draw is made from
+---@field steps number done
+---@field turns number[] a step and a direction in turns
+---@field script? number[] the turns of a recorded game
+---@field at number where it is in them
+---@field last? number the last step of a recorded game
 ---@field machine AddonStateMachine
 ---@field difficulty AddonDifficulty
 ---@field rules AddonRules of this level
@@ -162,7 +211,10 @@
 ---@field slain number hunters, during this shield
 ---@field phase number
 ---@field phaseTime number
----@field New fun(listener: (fun(game: AddonGame, event: AddonGameEvent, cell?: number)), random: (fun(n: number): number), difficulty: AddonDifficulty): AddonGame
+---@field New fun(listener: (fun(game: AddonGame, event: AddonGameEvent, cell?: number)), difficulty: AddonDifficulty, name: string, salt: number): AddonGame
+---@field Random fun(self: AddonGame, n: number): number
+---@field IsDone fun(self: AddonGame): boolean
+---@field Step fun(self: AddonGame)
 ---@field Tell fun(self: AddonGame, event: AddonGameEvent, cell?: number)
 ---@field State fun(self: AddonGame): string
 ---@field StartLevel fun(self: AddonGame, level: number)
@@ -183,13 +235,18 @@
 ---@field Play fun(self: AddonGame, dt: number)
 ---@field Advance fun(self: AddonGame, elapsed: number)
 
+---@class AddonReplay
+---@field RULES number
+---@field Save fun(game: AddonGame): string
+---@field Load fun(name: string, text: string, listener?: fun(game: AddonGame, event: AddonGameEvent, cell?: number)): AddonGame?
+
 ---@class AddonBot
 ---@field Steer fun(game: AddonGame): number?
 
 ---@class AddonView
 ---@field New fun(view: table): AddonView
 ---@field SetShown fun(self: AddonView, shown: boolean, controller: AddonController)
----@field ShowLevel fun(self: AddonView, game: AddonGame, demo: boolean)
+---@field ShowLevel fun(self: AddonView, game: AddonGame, kind?: "demo"|"watch")
 ---@field TakePotion fun(self: AddonView, cell: number)
 ---@field OnEvent fun(self: AddonView, event: AddonGameEvent)
 ---@field Draw fun(self: AddonView, game: AddonGame, best: number)
@@ -220,12 +277,12 @@
 
 ---@class AddonController
 ---@field view AddonView
----@field store AddonGlobal
+---@field store AddonStore
 ---@field random fun(n: number): number
 ---@field difficulty AddonDifficulty of the next new game
 ---@field shown boolean
 ---@field game AddonGame nil until it opens, and after a change of difficulty while it is away
----@field New fun(view: AddonView, store: AddonGlobal, random: (fun(n: number): number), difficulty: AddonDifficulty): AddonController
+---@field New fun(view: AddonView, store: AddonStore, random: (fun(n: number): number), difficulty: AddonDifficulty): AddonController
 ---@field NewGame fun(self: AddonController)
 ---@field OnGameEvent fun(self: AddonController, game: AddonGame, event: AddonGameEvent, cell?: number)
 ---@field SetDifficulty fun(self: AddonController, difficulty: AddonDifficulty)
@@ -234,7 +291,10 @@
 ---@field own? AddonGame the player's, put aside for the demo
 ---@field botTime number seconds since the bot looked
 ---@field OnCleared? fun(game: AddonGame) told when the player cleared a level
----@field StartDemo fun(self: AddonController)
+---@field watched? AddonWatched the recorded game the demo shows
+---@field overTime number seconds since the end of a demo's game
+---@field OnRecord? fun() told when there is a new best game
+---@field StartDemo fun(self: AddonController, watched?: AddonWatched)
 ---@field EndDemo fun(self: AddonController)
 ---@field TakeOver fun(self: AddonController, dir: number)
 ---@field PlayDemo fun(self: AddonController, elapsed: number)

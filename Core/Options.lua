@@ -85,6 +85,68 @@ local function Choice(key, name, desc, order, choices)
     }
 end
 
+-- As many scores as the page shows per difficulty.
+local ROWS = 10
+
+---The scores of a difficulty, each with a button to watch its game.
+---@param difficulty AddonDifficulty
+---@param order number
+---@return table
+local function ScoreGroup(difficulty, order)
+    ---@type table<string, AceConfig.OptionsTable>
+    local args = {}
+    for i, row in ipairs(Addon.Guild.Rows(difficulty)) do
+        if i > ROWS then break end
+        args["row" .. i] = {
+            type = "description",
+            name = L.SCORE_ROW:format(i, row.name, row.score, row.level),
+            width = 1.6,
+            order = 2 * i,
+        }
+        args["watch" .. i] = {
+            type = "execute",
+            name = L.WATCH,
+            desc = L.WATCH_DESC:format(row.name),
+            width = 0.6,
+            order = 2 * i + 1,
+            func = function()
+                Addon:Watch(row.name, row.replay)
+            end,
+        }
+    end
+    if not next(args) then args.none = { type = "description", name = L.NO_SCORES, order = 1 } end
+    return { type = "group", inline = true, name = L[difficulty], order = order, args = args }
+end
+
+---The page of the guild's scores.
+---@return table
+local function ScoreOptions()
+    ---@type table<string, table>
+    local args = {
+        share = {
+            type = "toggle",
+            name = L.SHARE,
+            desc = L.SHARE_DESC,
+            width = "full",
+            order = 1,
+            get = function()
+                return Addon.db.profile.share
+            end,
+            ---@param _ table
+            ---@param value boolean
+            set = function(_, value)
+                Addon.db.profile.share = value
+                if value then Addon.Guild.Hello() end
+            end,
+        },
+    }
+    for i, difficulty in ipairs(Addon.Levels.ORDER) do
+        -- The hardest first.
+        args[difficulty] = ScoreGroup(difficulty, 10 - i)
+    end
+    return { type = "group", name = L.SCORES, order = 2, args = args }
+end
+
 ---@return table
 function Addon:GetOptionsTable()
     return {
@@ -113,6 +175,7 @@ function Addon:GetOptionsTable()
                     dev = Addon.DevOptions and Addon:DevOptions() or nil,
                 },
             },
+            scores = ScoreOptions(),
             profiles = ProfileOptions(),
         },
     }
@@ -157,4 +220,11 @@ function Addon:OpenOptions()
         hookedFrames[frame] = true
         frame:HookScript("OnHide", ResetBounds)
     end
+end
+
+---Opens the options at the scores.
+function Addon:OpenScores()
+    local dialog = LibStub("AceConfigDialog-3.0")
+    if not dialog.OpenFrames[addonName] then self:OpenOptions() end
+    dialog:SelectGroup(addonName, "scores")
 end

@@ -25,8 +25,8 @@ function View:SetShown(shown, controller) end
 
 ---A level begins, or another game comes in its place: the potions are the ones the game has now.
 ---@param game AddonGame
----@param demo boolean it plays by itself
-function View:ShowLevel(game, demo) end
+---@param kind? "demo"|"watch" it plays by itself, or is a recorded one
+function View:ShowLevel(game, kind) end
 
 ---A potion was drunk.
 ---@param cell number

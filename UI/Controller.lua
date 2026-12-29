@@ -22,13 +22,15 @@ local DIRECTIONS = {
 
 -- The demo: seconds between two looks of the bot, and before the next game after the last life.
 local BOT_EVERY, DEMO_AGAIN = 0.1, 3
+-- A game's chance begins at a number up to this.
+local SALTS = 2 ^ 31 - 1
 
 local Controller = {} --[[@as AddonController]]
 Controller.__index = Controller
 Addon.Controller = Controller
 
 ---@param view AddonView
----@param store AddonGlobal where the best scores are kept
+---@param store AddonStore whose games they are, and where the best are kept
 ---@param random fun(n: number): number
 ---@param difficulty AddonDifficulty
 ---@return AddonController
@@ -39,17 +41,29 @@ function Controller.New(view, store, random, difficulty)
 end
 
 function Controller:NewGame()
-    self.game = Addon.Game.New(function(game, event, cell)
+    self.overTime = 0
+    ---@param game AddonGame
+    ---@param event AddonGameEvent
+    ---@param cell? number
+    local function Listen(game, event, cell)
         self:OnGameEvent(game, event, cell)
-    end, self.random, self.difficulty)
+    end
+    local watched = self.watched
+    if watched then
+        self.game = Addon.Replay.Load(watched.name, watched.replay, Listen) --[[@as AddonGame]]
+    else
+        self.game = Addon.Game.New(Listen, self.difficulty, self.store.name, self.random(SALTS))
+    end
 end
 
----Lets the game play by itself. The player's own game is put aside.
-function Controller:StartDemo()
+---Lets the game play by itself, or plays a recorded one over. The player's own game is put aside.
+---@param watched? AddonWatched
+function Controller:StartDemo(watched)
     if not self.demo then
         self:KeepBest()
         self.demo, self.own = true, self.game
     end
+    self.watched = watched
     self.game = nil --[[@as AddonGame]]
     if self.shown then
         self:NewGame()
@@ -61,7 +75,7 @@ end
 ---Ends the demo, back to the player's own game when that is not over.
 function Controller:EndDemo()
     local own = self.own
-    self.demo, self.own = false, nil
+    self.demo, self.own, self.watched = false, nil, nil
     self.game = (own and own:State() ~= "over" and own or nil) --[[@as AddonGame]]
 end
 
@@ -71,7 +85,7 @@ function Controller:TakeOver(dir)
     self:EndDemo()
     if self.game then
         self.game.paused = true
-        self.view:ShowLevel(self.game, false)
+        self.view:ShowLevel(self.game)
     else
         self:NewGame()
         self.game:Turn(dir)
@@ -85,7 +99,7 @@ function Controller:SetDifficulty(difficulty)
     self:KeepBest()
     self.difficulty = difficulty
     self.game = nil --[[@as AddonGame]]
-    self.own = nil
+    self.own, self.watched = nil, nil
     if not self.shown then return end
     self:NewGame()
     self.game.paused = true
@@ -103,7 +117,7 @@ end
 ---@param cell? number
 function Controller:OnGameEvent(game, event, cell)
     if event == "level" then
-        self.view:ShowLevel(game, self.demo)
+        self.view:ShowLevel(game, self.watched and "watch" or self.demo and "demo" or nil)
     elseif event == "potion" and cell then
         self.view:TakePotion(cell)
     elseif event == "cleared" and self.OnCleared and not self.demo then
@@ -114,10 +128,18 @@ function Controller:OnGameEvent(game, event, cell)
     self.view:OnEvent(event)
 end
 
----Keeps the score when it is the best one; without a game there is nothing to keep.
+---Keeps the score when it is the best one, and the game with it; without a game there is nothing to keep.
 function Controller:KeepBest()
-    if not self.game then return end
-    self.store.bestScores[self.game.difficulty] = self:Best()
+    local game = self.game
+    if not game or self.demo then return end
+    self.store.bestScores[game.difficulty] = self:Best()
+    local records, rules = self.store.records, Addon.Replay.RULES
+    local record = records[game.difficulty]
+    -- A record by older rules is no match for the scores of now.
+    if game.score == 0 or record and record.rules == rules and record.score >= game.score then return end
+    records[game.difficulty] =
+        { score = game.score, level = game.level, rules = rules, replay = Addon.Replay.Save(game) }
+    if self.OnRecord then self.OnRecord() end
 end
 
 ---Shows the game: the one that was put away, paused, else a new one.
@@ -167,14 +189,17 @@ function Controller:Key(key)
     return true
 end
 
----The demo's part of a frame: the bot steers, and after the last life the next game begins.
+---The demo's part of a frame: the bot steers, unless the game is a recorded one, and some time after
+---its end the next begins.
 ---@param elapsed number
 function Controller:PlayDemo(elapsed)
     local game = self.game
-    if game:State() == "over" then
-        if game.machine.time >= DEMO_AGAIN then self:NewGame() end
+    if game:State() == "over" or game:IsDone() then
+        self.overTime = self.overTime + elapsed
+        if self.overTime >= DEMO_AGAIN then self:NewGame() end
         return
     end
+    if self.watched then return end
     self.botTime = self.botTime + elapsed
     if game.paused or self.botTime < BOT_EVERY then return end
     self.botTime = 0
