@@ -688,6 +688,35 @@ describe("a hunter that uses its spell", function()
         end
     end)
 
+    it("is something to brag about, half of the time: a laugh, a chicken, something rude or a cry", function()
+        local client = opened()
+        local Addon = client.Addon
+        Addon.controller.game.paused = true
+        local whats, said, quiet = {}, {}, 0
+        for _, voices in pairs(Addon.Voices.RACES) do
+            for _, voice in ipairs(voices) do
+                for what, kit in pairs(voice) do
+                    whats[kit] = what
+                end
+            end
+        end
+        for _ = 1, 200 do
+            client.played = {}
+            Addon.WindowView:OnEvent("escape", 1)
+            client:advance(1)
+            assert.are.equal(2, #client.played)
+            client:advance(1)
+            local taunt = client.played[3]
+            if taunt then
+                said[whats[taunt]] = true
+            else
+                quiet = quiet + 1
+            end
+        end
+        assert.are.same({ laugh = true, chicken = true, rude = true, cry = true }, said)
+        assert.is_true(quiet > 50 and quiet < 150)
+    end)
+
     it("has a no for every race and sex", function()
         for race, voices in pairs(opened().Addon.Voices.RACES) do
             for sex = 1, 2 do

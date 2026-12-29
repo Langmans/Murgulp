@@ -33,6 +33,10 @@ local SOUNDS = { level = 416, shield = 1489, death = 420, extraLife = 888, clear
 local SPELLS = { warrior = 3660, rogue = 3324, hunter = 1484, mage = 2559 }
 -- Seconds after its spell before a hunter says no.
 local NO_AFTER = 0.5
+-- And before it brags, half of the time, and with what.
+local TAUNT_AFTER = 1.6
+---@type string[]
+local TAUNTS = { "laugh", "chicken", "rude", "cry" }
 
 -- Sound kits per race, the man's then the woman's: /lol, /chicken, /rude, /cry, /no and dying. The client's own tables have
 -- them (EmotesTextSound, CreatureSoundData). The gnome woman's /rude is a dwarf there, so she has none.
@@ -206,6 +210,7 @@ function Voices.Play(event, which)
     elseif event == "escape" then
         PlaySound(SPELLS[Addon.HunterKinds[which].key])
         PlayLater(voice.no or voice.laugh, NO_AFTER)
+        if math.random(2) == 1 then PlayLater(voice[TAUNTS[math.random(#TAUNTS)]] or voice.laugh, TAUNT_AFTER) end
     elseif event == "death" then
         -- A creature only laughs.
         local mood = math.random(3)
