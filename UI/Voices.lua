@@ -163,15 +163,15 @@ local function PlayOwn(name)
     end
 end
 
----@param sound number|string a sound kit, or a key of SOUNDS
+---@param sound number|string a key of SOUNDS, or a sound kit; who draws the game by itself can have names for those
 ---@param seconds number
 local function PlayLater(sound, seconds)
     C_Timer.After(seconds, function()
         if not Addon.controller.shown then return end
-        if type(sound) == "number" then
-            PlaySound(sound)
+        if SOUNDS[sound] then
+            PlayOwn(sound --[[@as string]])
         else
-            PlayOwn(sound)
+            PlaySound(sound --[[@as number]])
         end
     end)
 end

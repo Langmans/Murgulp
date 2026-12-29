@@ -129,6 +129,23 @@ describe("the sounds", function()
         end
     end)
 
+    it("can be names too, for who draws the game with voices of its own", function()
+        local client = opened()
+        for _, voices in pairs(client.Addon.Voices.RACES) do
+            for _, voice in ipairs(voices) do
+                voice.laugh, voice.rude = "a voice", "a voice"
+            end
+        end
+        client.Addon.controller.game.paused = true
+        client.played = {}
+        function _G.PlaySound(sound)
+            client.played[#client.played + 1] = sound
+        end
+        client.Addon.WindowView:OnEvent("death", 1)
+        client:advance(2)
+        assert.are.same({ 420, "a voice" }, client.played)
+    end)
+
     it("let who slew the murloc gloat after its last cry, unless the window is gone", function()
         local client = opened()
         local known, said = kits(client.Addon.Voices), {}
