@@ -169,33 +169,6 @@ local function Face(hunter)
     return face
 end
 
----The walls: a block per row of wall cells side by side, and the door of the house.
-local function DrawWalls()
-    for y = 1, Maze.HEIGHT do
-        local from ---@type number?
-        for x = 1, Maze.WIDTH + 1 do
-            local kind = x <= Maze.WIDTH and Maze.Kind(Maze.Index(x, y)) or ""
-            if kind == "#" then
-                from = from or x
-            elseif from then
-                local wall = WindowView.board:CreateTexture(nil, "BORDER")
-                wall:SetTexture(WHITE)
-                Paint(wall, "wall")
-                wall:SetPoint("TOPLEFT", (from - 1) * CELL, (1 - y) * CELL)
-                wall:SetSize((x - from) * CELL, CELL)
-                from = nil
-            end
-            if kind == "-" then
-                local door = WindowView.board:CreateTexture(nil, "BORDER")
-                door:SetTexture(WHITE)
-                Paint(door, "door")
-                door:SetSize(CELL, 4)
-                PutAt(door, x, y)
-            end
-        end
-    end
-end
-
 ---@param parent Frame
 ---@param template string
 ---@param point FramePoint
@@ -251,7 +224,7 @@ function WindowView:Build(controller)
     self.board = CreateFrame("Frame", nil, frame)
     self.board:SetPoint("TOPLEFT", MARGIN, -TOP)
     self.board:SetSize(Maze.WIDTH * CELL, Maze.HEIGHT * CELL)
-    DrawWalls()
+    Addon.Boards.Draw(self.board)
 
     self.title = Text(frame, "GameFontNormalLarge", "TOPLEFT", MARGIN, -8)
     Text(frame, "GameFontDisableSmall", "BOTTOM", 0, 10):SetText(L.KEYS)
@@ -309,9 +282,10 @@ local function ShowSmall(potion)
     potion:SetTexture(hasIcons and COIN or WHITE)
 end
 
----The player chose another look.
+---The player chose another look, or another board.
 function WindowView:ApplyLook()
     if not self.frame then return end
+    Addon.Boards.Draw(self.board)
     for cell, potion in pairs(self.potions) do
         local Show = Maze.Kind(cell) == "o" and ShowBig or ShowSmall
         Show(potion)

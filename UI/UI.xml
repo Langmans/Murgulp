@@ -3,5 +3,6 @@
     <Script file="View.lua"/>
     <Script file="Controller.lua"/>
     <Script file="Voices.lua"/>
+    <Script file="Boards.lua"/>
     <Script file="Window.lua"/>
 </Ui>

@@ -307,6 +307,85 @@ describe("the figures", function()
     end)
 end)
 
+describe("the board", function()
+    local WHITE = "Interface\\Buttons\\WHITE8X8"
+    ---Everything drawn of the board, by its texture.
+    local function drawn(client)
+        local byTexture = {}
+        for texture in pairs(client.Addon.Boards.pool.active) do
+            local list = byTexture[texture.texture] or {}
+            byTexture[texture.texture] = list
+            list[#list + 1] = texture
+        end
+        return byTexture
+    end
+
+    ---The part of the maze these textures cover, in cells.
+    local function area(textures, CELL)
+        local sum = 0
+        for _, texture in ipairs(textures) do
+            sum = sum + texture:GetWidth() * texture:GetHeight() / CELL / CELL
+        end
+        return sum
+    end
+
+    it("is of stone, whose pattern goes on from one wall into the next", function()
+        local client = opened()
+        local Boards, CELL, Maze = client.Addon.Boards, client.Addon.WindowView.CELL, client.Addon.Maze
+        local all = drawn(client)
+        local wall, floor = Boards.STONES.blackfathom.wall, Boards.STONES.blackfathom.floor
+        assert.are.equal(1, #all[floor])
+        assert.are.equal(Maze.WIDTH * Maze.HEIGHT, area(all[floor], CELL))
+        local walls = 0
+        for cell = 1, Maze.WIDTH * Maze.HEIGHT do
+            if Maze.Kind(cell) == "#" then walls = walls + 1 end
+        end
+        assert.are.equal(walls, area(all[wall], CELL))
+        for _, texture in ipairs(all[wall]) do
+            local _, _, _, x, y = texture:GetPoint()
+            local left, right, top, bottom = unpack(texture.texCoord)
+            local size = Boards.REPEAT * CELL
+            assert.is_near(x / size, left, 1e-9)
+            assert.is_near(-y / size, top, 1e-9)
+            assert.is_near(texture:GetWidth() / size, right - left, 1e-9)
+            assert.is_near(texture:GetHeight() / size, bottom - top, 1e-9)
+            assert.are.equal("REPEAT", texture.wrap)
+        end
+    end)
+
+    it("is another at once when the player chooses it, without more textures each time", function()
+        local client = opened()
+        local Boards, option = client.Addon.Boards, client.Addon:GetOptionsTable().args.general.args.board
+        assert.are.equal("blackfathom", option.get())
+        for _, name in ipairs(option.sorting) do
+            assert.is_string(option.values[name])
+            assert.is_true(name == "plain" or Boards.STONES[name] ~= nil)
+        end
+        option.set(nil, "sunkentemple")
+        assert.is_nil(drawn(client)[Boards.STONES.blackfathom.wall])
+        assert.is_truthy(drawn(client)[Boards.STONES.sunkentemple.wall])
+        option.set(nil, "plain")
+        local all = drawn(client)
+        assert.is_truthy(all[WHITE])
+        assert.is_nil(next(all, next(all)))
+        for _, texture in ipairs(all[WHITE]) do
+            assert.are.same({ 0, 1, 0, 1 }, texture.texCoord)
+        end
+        option.set(nil, "sunkentemple")
+        local made = #Boards.pool.free
+        option.set(nil, "plain")
+        option.set(nil, "sunkentemple")
+        assert.are.equal(made, #Boards.pool.free)
+    end)
+
+    it("can be chosen before the window was ever open", function()
+        local client = NewClient():login()
+        client.Addon:GetOptionsTable().args.general.args.board.set(nil, "stranglethorn")
+        client.Addon.controller:Open()
+        assert.is_truthy(drawn(client)[client.Addon.Boards.STONES.stranglethorn.floor])
+    end)
+end)
+
 describe("a hunter close behind", function()
     ---A window with the warrior so many cells to the right of the murloc, which swims to the left.
     local function chased(cells)

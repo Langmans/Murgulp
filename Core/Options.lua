@@ -167,6 +167,7 @@ function Addon:GetOptionsTable()
                     desc = { type = "description", name = C_AddOns.GetAddOnMetadata(Addon.NAME, "Notes"), order = 1 },
                     difficulty = Choice("difficulty", L.DIFFICULTY, L.DIFFICULTY_DESC, 2, Addon.Levels.ORDER),
                     look = Choice("look", L.LOOK, L.LOOK_DESC, 2.1, LOOKS),
+                    board = Choice("board", L.BOARD, L.BOARD_DESC, 2.12, Addon.Boards.ORDER),
                     foes = Choice("foes", L.FOES, L.FOES_DESC, 2.15, FOES),
                     sounds = {
                         type = "toggle",

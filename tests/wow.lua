@@ -396,6 +396,10 @@ function NewClient(opts)
     end
     -- A point set again is moved, as on the client.
     function Region:SetPoint(point, relativeTo, relativePoint, x, y)
+        -- The short form: only the offsets, from the same point of the parent.
+        if type(relativeTo) == "number" then
+            relativeTo, relativePoint, x, y = self.parent, point, relativeTo, relativePoint
+        end
         for _, p in ipairs(self.points) do
             if p[1] == point then
                 p[2], p[3], p[4], p[5] = relativeTo, relativePoint, x, y
@@ -414,8 +418,8 @@ function NewClient(opts)
     function Region:SetVertexColor(r, g, b, a)
         self.color = { r, g, b, a or 1 }
     end
-    function Region:SetTexture(texture)
-        self.texture, self.atlas = texture, nil
+    function Region:SetTexture(texture, wrap)
+        self.texture, self.atlas, self.wrap = texture, nil, wrap
         return true
     end
     -- client.atlases: the atlases there are.

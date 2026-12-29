@@ -1,6 +1,6 @@
 -- Draws docs/game.svg for the README: a moment of a real game, played by Game/Bot.lua, in the window's
--- own colours. Its icons come from a folder of them as .tga files, by ImageMagick. From the repository's
--- root: lua tools/drawing.lua <folder>
+-- own colours. Its icons come from a folder of them as .tga files, the stone of its board from a folder
+-- with <number>.png, both by ImageMagick. From the repository's root: lua tools/drawing.lua <icons> <stone>
 
 package.path = "./?.lua;" .. package.path
 local Addon = require("tools.load")()
@@ -8,6 +8,8 @@ Addon.db = { profile = { foes = "adventurers" } }
 local Maze, COLORS, CELL = Addon.Maze, Addon.WindowView.COLORS, Addon.WindowView.CELL
 
 local Window, folder = Addon.WindowView, assert(arg[1], "the folder of the icons?")
+local stoneFolder = assert(arg[2], "the folder of the stone?")
+local STONE, REPEAT = Addon.Boards.STONES.blackfathom, Addon.Boards.REPEAT
 
 -- A coin; the game's own is not among the icons.
 local COIN = '<circle cx="%.1f" cy="%.1f" r="4" fill="#f4c542" stroke="#8a5a14" stroke-width="1.5"/>'
@@ -62,8 +64,35 @@ local function symbols()
         local image = '<g id="%s" clip-path="url(#round)"><image x="-1" y="-1" width="2" height="2" href="%s"/></g>'
         texts[#texts + 1] = image:format(name, data)
     end
+    for part, id in pairs({ wall = STONE.wall, floor = STONE.floor }) do
+        local command = 'magick "%s/%d.png" -resize 128x128 -modulate %d -quality 80 inline:webp:-'
+        local pipe = assert(io.popen(command:format(stoneFolder, id, part == "wall" and 85 or 32)))
+        local data = pipe:read("*a"):gsub("%s", "")
+        pipe:close()
+        assert(data:find("^data:image/webp;base64,"), "no stone " .. part)
+        local size = REPEAT * CELL
+        local pattern = '<pattern id="%s" width="%d" height="%d" patternUnits="userSpaceOnUse">'
+            .. '<image width="%d" height="%d" href="%s"/></pattern>'
+        texts[#texts + 1] = pattern:format(part, size, size, size, size, data)
+    end
     texts[#texts + 1] = "</defs>"
     return table.concat(texts, "\n")
+end
+
+local function isWall(x, y)
+    return x >= 1 and x <= Maze.WIDTH and y >= 1 and y <= Maze.HEIGHT and Maze.Kind(Maze.Index(x, y)) == "#"
+end
+
+---The light and the shadow of a wall, as UI/Boards.lua has them.
+local function edges(x, y)
+    local left, top = (x - 1) * CELL, (y - 1) * CELL
+    local strip = '<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" fill="%s" fill-opacity="%.2f"/>'
+    if not isWall(x, y - 1) then add(strip, left, top, CELL, 1.5, "#fff", 0.35) end
+    if not isWall(x - 1, y) then add(strip, left, top, 1.5, CELL, "#fff", 0.35) end
+    if not isWall(x + 1, y) then add(strip, left + CELL - 2, top, 2, CELL, "#000", 0.6) end
+    if isWall(x, y + 1) then return end
+    add(strip, left, top + CELL - 2, CELL, 2, "#000", 0.6)
+    if y < Maze.HEIGHT then add(strip, left, top + CELL, CELL, CELL / 4, "#000", 0.5) end
 end
 
 local view = Addon.View.New({})
@@ -74,11 +103,13 @@ function view:Draw(game)
     add('<rect y="-30" width="%d" height="%d" fill="%s"/>', width, height + 30, hex("background"))
     local status = ("Score %d    Lives %d    Level %d"):format(game.score, game.lives, game.level)
     add('<text x="6" y="-10" fill="#ffffff" font-size="14" xml:space="preserve">%s</text>', status)
+    add('<rect width="%d" height="%d" fill="url(#floor)"/>', width, height)
     for cell = 1, Maze.WIDTH * Maze.HEIGHT do
         local x, y = Maze.Position(cell)
         local kind = Maze.Kind(cell)
         local rect = '<rect x="%d" y="%d" width="%d" height="%d" fill="%s" shape-rendering="crispEdges"/>'
-        if kind == "#" then add(rect, (x - 1) * CELL, (y - 1) * CELL, CELL, CELL, hex("wall")) end
+        if kind == "#" then add(rect, (x - 1) * CELL, (y - 1) * CELL, CELL, CELL, "url(#wall)") end
+        if kind == "#" then edges(x, y) end
         if kind == "-" then add(rect, (x - 1) * CELL, (y - 0.5) * CELL - 2, CELL, 4, hex("door")) end
         if game.potions[cell] == "." then add(COIN, (x - 0.5) * CELL, (y - 0.5) * CELL) end
         if game.potions[cell] == "o" then icon("big", x, y, 0.95) end

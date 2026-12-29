@@ -51,7 +51,8 @@ At 10000 points you get a life. The levels get faster, and the bubble gets short
 | Normal | the speeds and times of the arcade classic |
 | Hard | starts as fast as Normal's level 5 |
 
-There too: the face of everyone's race, the icon of their class, or plain coloured discs, and the sounds on or off. And: tell your guild, your group or everyone near about each level you clear, in one chat message.
+There too: the face of everyone's race, the icon of their class, or plain coloured discs, the stone of the
+maze (Blackfathom Deeps, the Sunken Temple, Stranglethorn, the Wailing Caverns, or plain), and the sounds on or off. And: tell your guild, your group or everyone near about each level you clear, in one chat message.
 It is off until you choose whom.
 
 `/gulp scores` lists the best scores of guild members who have the addon too, per difficulty. Each has a

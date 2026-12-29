@@ -14,6 +14,7 @@ local FILES = {
     "UI/Controller.lua",
     "UI/Voices.lua",
     -- Only its colours and icons are of use here.
+    "UI/Boards.lua",
     "UI/Window.lua",
 }
 

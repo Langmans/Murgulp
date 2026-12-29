@@ -35,6 +35,7 @@ local DEFAULTS = {
     profile = {
         difficulty = "normal",
         look = "races",
+        board = "blackfathom",
         foes = "adventurers",
         sounds = true,
         tell = "nobody",

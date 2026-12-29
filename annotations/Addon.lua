@@ -21,6 +21,7 @@
 ---@field Random fun(n: number): number
 ---@field Controller AddonController
 ---@field WindowView AddonWindowView
+---@field Boards AddonBoards
 ---@field controller AddonController the one of the window
 ---@field TELL_ORDER AddonTell[]
 ---@field TellCleared fun(game: AddonGame)
@@ -38,6 +39,7 @@
 ---@field difficulty AddonDifficulty
 ---@field share boolean the best scores with the guild
 ---@field look AddonLook
+---@field board string one of Boards.ORDER
 ---@field foes AddonFoes
 ---@field sounds boolean
 ---@field tell AddonTell whom to tell about a cleared level
@@ -279,6 +281,17 @@
 
 ---@alias AddonFoes "adventurers"|"creatures"
 ---@alias AddonLook "races"|"classes"|"discs"
+
+---@class AddonStone
+---@field wall number a file of the game
+---@field floor number
+
+---@class AddonBoards
+---@field REPEAT number
+---@field ORDER string[]
+---@field STONES table<string, AddonStone>
+---@field pool ObjectPool
+---@field Draw fun(parent: Frame)
 
 ---@class AddonFigure
 ---@field body Texture the disc, or the ring around the icon
