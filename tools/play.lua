@@ -7,7 +7,8 @@
 --
 -- easy, normal or hard after any of them is the difficulty.
 --
--- --live is for play.ps1: a line per frame, with the key pressed in it or none.
+-- --live is for play.ps1: a line per frame, with the key pressed in it or none; with the word demo it
+-- plays by itself until a key to swim.
 
 package.path = "./?.lua;" .. package.path
 local Addon = require("tools.load")()
@@ -21,9 +22,12 @@ local view = require("tools.text-view")(Addon, function(text)
 end, true)
 
 local bestScores, difficulty, mode, seconds = { easy = 0, normal = 0, hard = 0 }, "normal", nil, nil
+local demo = false
 for _, word in ipairs(arg) do
     if bestScores[word] then
         difficulty = word
+    elseif word == "demo" then
+        demo = true
     else
         mode, seconds = word:match("^%-%-(%a+)=?(%d*)$")
     end
@@ -31,7 +35,11 @@ end
 local controller = Addon.Controller.New(view, { bestScores = bestScores }, math.random, difficulty)
 
 io.write("\27[2J\27[?25l")
-controller:Open()
+if demo or mode == "demo" then
+    controller:StartDemo()
+else
+    controller:Open()
+end
 
 ---Moves the game on by the lines typed, until q or the end of them.
 ---@param step number seconds per line
@@ -49,10 +57,7 @@ local function Play(step, prompt)
 end
 
 if mode == "demo" then
-    local bot = require("tools.bot")(Addon)
     for _ = 1, (tonumber(seconds) or 120) / FRAME do
-        local dir = bot(controller.game)
-        if dir then controller.game:Turn(dir) end
         controller:Tick(FRAME)
         if controller.game:State() == "over" then break end
         -- Lua has no sleep.

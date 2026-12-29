@@ -67,13 +67,30 @@ function Addon:PLAYER_REGEN_DISABLED()
     self:Print(L.FIGHT:format("/" .. Addon.SLASH_ALIAS))
 end
 
----Shows the game, or puts it away. Not in combat, when the game client guards the keyboard.
+---Whether the window may open: not in combat, when the game client guards the keyboard.
+---@return boolean
+local function MayOpen()
+    if InCombatLockdown() then
+        Addon:Print(L.NOT_IN_COMBAT)
+        return false
+    end
+    return true
+end
+
+---Shows the game, or puts it away.
 function Addon:TogglePlay()
     if self.controller.shown then
         self.controller:Close()
-    elseif InCombatLockdown() then
-        self:Print(L.NOT_IN_COMBAT)
-    else
+    elseif MayOpen() then
         self.controller:Open()
+    end
+end
+
+---Starts the demo, or puts it away.
+function Addon:ToggleDemo()
+    if self.controller.demo then
+        self.controller:Close()
+    elseif MayOpen() then
+        self.controller:StartDemo()
     end
 end

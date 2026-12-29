@@ -13,6 +13,7 @@
 ---@field HunterKinds AddonHunterKind[]
 ---@field HunterStates table<string, AddonHunterState>
 ---@field Game AddonGame
+---@field Bot AddonBot
 ---@field View AddonView
 ---@field Controller AddonController
 ---@field WindowView AddonWindowView
@@ -177,10 +178,13 @@
 ---@field Play fun(self: AddonGame, dt: number)
 ---@field Advance fun(self: AddonGame, elapsed: number)
 
+---@class AddonBot
+---@field Steer fun(game: AddonGame): number?
+
 ---@class AddonView
 ---@field New fun(view: table): AddonView
 ---@field SetShown fun(self: AddonView, shown: boolean, controller: AddonController)
----@field ShowLevel fun(self: AddonView, game: AddonGame)
+---@field ShowLevel fun(self: AddonView, game: AddonGame, demo: boolean)
 ---@field TakePotion fun(self: AddonView, cell: number)
 ---@field OnEvent fun(self: AddonView, event: AddonGameEvent)
 ---@field Draw fun(self: AddonView, game: AddonGame, best: number)
@@ -221,6 +225,13 @@
 ---@field OnGameEvent fun(self: AddonController, game: AddonGame, event: AddonGameEvent, cell?: number)
 ---@field SetDifficulty fun(self: AddonController, difficulty: AddonDifficulty)
 ---@field Best fun(self: AddonController): number
+---@field demo boolean it plays by itself
+---@field own? AddonGame the player's, put aside for the demo
+---@field botTime number seconds since the bot looked
+---@field StartDemo fun(self: AddonController)
+---@field EndDemo fun(self: AddonController)
+---@field TakeOver fun(self: AddonController, dir: number)
+---@field PlayDemo fun(self: AddonController, elapsed: number)
 ---@field KeepBest fun(self: AddonController)
 ---@field Open fun(self: AddonController)
 ---@field Close fun(self: AddonController)

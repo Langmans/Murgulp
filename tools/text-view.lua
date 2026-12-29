@@ -28,6 +28,7 @@ return function(Addon, write, color)
     local view = Addon.View.New({ potions = {}, events = {} })
 
     function view:ShowLevel(game)
+        self.potions = {}
         for cell in pairs(game.potions) do
             self.potions[cell] = Maze.Kind(cell)
         end

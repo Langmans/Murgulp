@@ -5,6 +5,7 @@ local L = LibStub("AceLocale-3.0"):NewLocale(addonName, "enUS", true)
 
 L.GENERAL = "General"
 L.HELP_OPTIONS = "opens or closes the options"
+L.HELP_DEMO = "shows how the game plays by itself, or closes it"
 L.HELP_PLAY = "opens or closes the game (so does the command by itself)"
 
 L.DIFFICULTY = "Difficulty"
@@ -14,6 +15,10 @@ L.DIFFICULTY_DESC = "Normal goes by the rules of the arcade classic. Easy has sl
 L.easy = "Easy"
 L.normal = "Normal"
 L.hard = "Hard"
+
+L.DEMO_OPTION = "Demo"
+L.DEMO_DESC = "The murloc plays by itself. A key to swim ends it; your own game waits, and the best score stays yours."
+L.DEMO = "demo, swim to play yourself"
 
 L.SCORE = "Score %d"
 L.BEST = "Best %d"

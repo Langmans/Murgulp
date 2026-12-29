@@ -23,9 +23,10 @@ end
 ---@param controller AddonController
 function View:SetShown(shown, controller) end
 
----A level begins: every potion is there again.
+---A level begins, or another game comes in its place: the potions are the ones the game has now.
 ---@param game AddonGame
-function View:ShowLevel(game) end
+---@param demo boolean it plays by itself
+function View:ShowLevel(game, demo) end
 
 ---A potion was drunk.
 ---@param cell number

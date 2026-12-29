@@ -37,6 +37,10 @@ end)
 -- What the slash command does by itself.
 commands[""] = commands.play
 
+AddCommand("demo", "", L.HELP_DEMO, function()
+    Addon:ToggleDemo()
+end)
+
 AddCommand("options", "", L.HELP_OPTIONS, function()
     Addon:OpenOptions()
 end)

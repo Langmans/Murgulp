@@ -1,4 +1,4 @@
--- Draws docs/game.svg for the README: a moment of a real game, played by tools/bot.lua, in the window's
+-- Draws docs/game.svg for the README: a moment of a real game, played by Game/Bot.lua, in the window's
 -- own colours. From the repository's root: lua tools/drawing.lua
 
 package.path = "./?.lua;" .. package.path
@@ -65,7 +65,6 @@ local function pretty(game)
     return game.shield > 2 and fleeing >= 2 and spirits == 1
 end
 
-local bot = require("tools.bot")(Addon)
 ---Plays a whole game, up to such a moment.
 ---@param seed number
 ---@return boolean found
@@ -75,7 +74,7 @@ local function play(seed)
     controller:Open()
     local game = controller.game
     while game:State() ~= "over" and game.level == 1 do
-        game:Turn(bot(game) or Maze.LEFT)
+        game:Turn(Addon.Bot.Steer(game) or Maze.LEFT)
         controller:Tick(0.05)
         if pretty(game) then return true end
     end

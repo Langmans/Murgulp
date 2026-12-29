@@ -20,6 +20,9 @@ local DIRECTIONS = {
     D = Maze.RIGHT,
 }
 
+-- The demo: seconds between two looks of the bot, and before the next game after the last life.
+local BOT_EVERY, DEMO_AGAIN = 0.1, 3
+
 local Controller = {} --[[@as AddonController]]
 Controller.__index = Controller
 Addon.Controller = Controller
@@ -30,7 +33,8 @@ Addon.Controller = Controller
 ---@param difficulty AddonDifficulty
 ---@return AddonController
 function Controller.New(view, store, random, difficulty)
-    local controller = { view = view, store = store, random = random, difficulty = difficulty, shown = false }
+    local controller = { view = view, store = store, random = random, difficulty = difficulty }
+    controller.shown, controller.demo, controller.botTime = false, false, 0
     return setmetatable(controller, Controller) --[[@as AddonController]]
 end
 
@@ -40,6 +44,40 @@ function Controller:NewGame()
     end, self.random, self.difficulty)
 end
 
+---Lets the game play by itself. The player's own game is put aside.
+function Controller:StartDemo()
+    if not self.demo then
+        self:KeepBest()
+        self.demo, self.own = true, self.game
+    end
+    self.game = nil --[[@as AddonGame]]
+    if self.shown then
+        self:NewGame()
+    else
+        self:Open()
+    end
+end
+
+---Ends the demo, back to the player's own game when that is not over.
+function Controller:EndDemo()
+    local own = self.own
+    self.demo, self.own = false, nil
+    self.game = (own and own:State() ~= "over" and own or nil) --[[@as AddonGame]]
+end
+
+---A key to swim during the demo: the player takes over, with the own game, paused, or a new one.
+---@param dir number
+function Controller:TakeOver(dir)
+    self:EndDemo()
+    if self.game then
+        self.game.paused = true
+        self.view:ShowLevel(self.game, false)
+    else
+        self:NewGame()
+        self.game:Turn(dir)
+    end
+end
+
 ---Another difficulty takes a new game: at once and paused when the game is shown, else when it opens.
 ---@param difficulty AddonDifficulty
 function Controller:SetDifficulty(difficulty)
@@ -47,15 +85,17 @@ function Controller:SetDifficulty(difficulty)
     self:KeepBest()
     self.difficulty = difficulty
     self.game = nil --[[@as AddonGame]]
+    self.own = nil
     if not self.shown then return end
     self:NewGame()
     self.game.paused = true
 end
 
----The best score at the game's difficulty, the one going on counted too.
+---The best score at the game's difficulty, the one going on counted too, but not a demo's.
 ---@return number
 function Controller:Best()
-    return math.max(self.store.bestScores[self.game.difficulty], self.game.score)
+    local best = self.store.bestScores[self.game.difficulty]
+    return self.demo and best or math.max(best, self.game.score)
 end
 
 ---@param game AddonGame
@@ -63,7 +103,7 @@ end
 ---@param cell? number
 function Controller:OnGameEvent(game, event, cell)
     if event == "level" then
-        self.view:ShowLevel(game)
+        self.view:ShowLevel(game, self.demo)
     elseif event == "potion" and cell then
         self.view:TakePotion(cell)
     elseif event == "over" then
@@ -86,10 +126,11 @@ function Controller:Open()
     self:Tick(0)
 end
 
----Puts the game away, paused.
+---Puts the game away, paused; a demo ends.
 function Controller:Close()
     self.shown = false
-    self.game.paused = true
+    if self.demo then self:EndDemo() end
+    if self.game then self.game.paused = true end
     self:KeepBest()
     self.view:SetShown(false, self)
 end
@@ -115,14 +156,34 @@ function Controller:Key(key)
         return true
     end
     local dir = DIRECTIONS[key]
+    if dir and self.demo then
+        self:TakeOver(dir)
+        return true
+    end
     if not dir or self.game.paused or self.game:State() == "over" then return false end
     self.game:Turn(dir)
     return true
 end
 
+---The demo's part of a frame: the bot steers, and after the last life the next game begins.
+---@param elapsed number
+function Controller:PlayDemo(elapsed)
+    local game = self.game
+    if game:State() == "over" then
+        if game.machine.time >= DEMO_AGAIN then self:NewGame() end
+        return
+    end
+    self.botTime = self.botTime + elapsed
+    if game.paused or self.botTime < BOT_EVERY then return end
+    self.botTime = 0
+    local dir = Addon.Bot.Steer(game)
+    if dir then game:Turn(dir) end
+end
+
 ---A frame: the game moves on by the time that passed, and is drawn.
 ---@param elapsed number
 function Controller:Tick(elapsed)
+    if self.demo then self:PlayDemo(elapsed) end
     self.game:Advance(elapsed)
     self.view:Draw(self.game, self:Best())
 end

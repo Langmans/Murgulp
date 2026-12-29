@@ -94,6 +94,15 @@ function Addon:GetOptionsTable()
                 args = {
                     desc = { type = "description", name = C_AddOns.GetAddOnMetadata(Addon.NAME, "Notes"), order = 1 },
                     difficulty = DifficultyOption(),
+                    demo = {
+                        type = "execute",
+                        name = L.DEMO_OPTION,
+                        desc = L.DEMO_DESC,
+                        order = 3,
+                        func = function()
+                            Addon:ToggleDemo()
+                        end,
+                    },
                     -- Only in a copy straight from the repository (Core\Dev.lua).
                     dev = Addon.DevOptions and Addon:DevOptions() or nil,
                 },

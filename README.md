@@ -21,6 +21,9 @@ them.
 | P | pause, go on, or a new game |
 | Esc | close |
 
+`/gulp demo` lets the murloc play by itself. A key to swim ends the demo; your own game waits for you,
+and your best score stays yours.
+
 Every other key keeps doing what it does. In a fight the game pauses and closes by itself.
 
 | Adventurer | Hunts by |
@@ -56,7 +59,7 @@ So the game also runs without World of Warcraft, with a view that draws text:
 
 ```
 .\tools\play.ps1 hard       live on the keys, in a Windows terminal; Q or Esc stops
-lua tools/play.lua --demo   plays by itself in the terminal
+.\tools\play.ps1 -Demo      plays by itself, until you press a key to swim
 lua tools/play.lua          w, a, s or d and Enter
 lua tools/drawing.lua       draws docs/game.svg, the picture above
 ```

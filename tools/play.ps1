@@ -1,10 +1,11 @@
 # The game in a Windows terminal, live on the keys: arrows or W A S D, P pauses, Q or Esc stops.
-# From the repository's root: .\tools\play.ps1, or .\tools\play.ps1 hard (easy, normal)
+# From the repository's root: .\tools\play.ps1, or .\tools\play.ps1 hard (easy, normal). With -Demo
+# it plays by itself, until a key to swim.
 #
 # Plain Lua cannot see a key without Enter, so this script reads them and hands tools\play.lua --live
 # one line per frame, with the key pressed in it or none.
 
-param([ValidateSet("easy", "normal", "hard")][string]$Difficulty = "normal")
+param([ValidateSet("easy", "normal", "hard")][string]$Difficulty = "normal", [switch]$Demo)
 
 $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $PSScriptRoot
@@ -14,7 +15,7 @@ if (-not $lua) { $lua = (Get-Command lua).Source }
 $FRAME = 1000 / 30 # milliseconds; the same as in play.lua
 $KEYS = @{ UpArrow = "w"; LeftArrow = "a"; DownArrow = "s"; RightArrow = "d"; W = "w"; A = "a"; S = "s"; D = "d"; P = "p" }
 
-$start = [Diagnostics.ProcessStartInfo]::new($lua, "tools/play.lua --live $Difficulty")
+$start = [Diagnostics.ProcessStartInfo]::new($lua, "tools/play.lua --live $Difficulty $(if ($Demo) { "demo" })")
 $start.WorkingDirectory = $root
 $start.UseShellExecute = $false
 $start.RedirectStandardInput = $true
