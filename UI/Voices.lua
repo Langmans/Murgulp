@@ -33,6 +33,9 @@ local SOUNDS = { level = 416, shield = 1489, death = 420, extraLife = 888, clear
 -- Per kind of hunter its spell against the shield, as that sounds in the game (SpellVisualKitEffect).
 ---@type table<string, number>
 local SPELLS = { warrior = 3660, rogue = 3324, hunter = 1484, mage = 2559 }
+-- Per power, in the order of Powers.ORDER, that of the spell it looks like: Sprint, Frost Nova, Goblin Sapper Charge,
+-- Vanish and Power Word: Shield; and that shield when it breaks.
+local POWERS, BROKEN = { 3339, 3076, 3077, 3324, 2562 }, 39
 -- Seconds after its spell before a hunter says no.
 local NO_AFTER = 0.5
 -- And before it brags, half of the time, and with what.
@@ -195,7 +198,7 @@ end
 
 ---The sound of an event, if it has one.
 ---@param event AddonGameEvent
----@param which? number the cell of a potion, or the number of the hunter it is about
+---@param which? number the cell of a potion, or the number of the hunter or the power it is about
 function Voices.Play(event, which)
     if not Addon.db.profile.sounds then return end
     if SOUNDS[event] then PlayOwn(event) end
@@ -203,6 +206,11 @@ function Voices.Play(event, which)
         PlayCoin(which --[[@as number]])
         return
     end
+    if event == "take" then
+        PlaySound(POWERS[which])
+        return
+    end
+    if event == "ward" then PlaySound(BROKEN) end
     if event == "shield" then PlayLater("cry", CRY_AFTER) end
     local voice = which and cast[which]
     if not voice then return end

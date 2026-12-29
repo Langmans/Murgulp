@@ -134,6 +134,11 @@ function view:Draw(game)
         local x, y = game:Where(game.player)
         disc(x, y, 1.7, "shield", 0.45)
     end
+    if game.power then
+        local x, y = game:Where(game.power)
+        disc(x, y, Window.RING_SIZE * 0.85, game.power.kind)
+        icon(game.power.kind, x, y, Window.ICON_SIZE * 0.85)
+    end
     figure(game.player, "murloc", isCow and game.shield > 0 and "king" or "murloc")
     for _, hunter in ipairs(game.hunters) do
         local state = hunter.machine.name
@@ -152,8 +157,9 @@ function view:Draw(game)
     add("</svg>")
 end
 
----Whether this is a moment worth drawing: the shield up, one hunter slain and others fleeing.
+---Whether this is a moment worth drawing: the shield up, one hunter slain and others fleeing; and a power there.
 local function pretty(game)
+    if not isCow and not game.power then return false end
     local fleeing, spirits = 0, 0
     for _, hunter in ipairs(game.hunters) do
         if hunter.machine.name == "fleeing" then fleeing = fleeing + 1 end

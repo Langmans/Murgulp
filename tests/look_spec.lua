@@ -250,6 +250,40 @@ describe("the figures", function()
         assert.is_true(small():GetWidth() < size)
         look.set(nil, "races")
         assert.are.equal("Interface\\MoneyFrame\\UI-GoldIcon", small().texture)
+        client.atlases = { ["coin-gold"] = true }
+        look.set(nil, "classes")
+        assert.are.equal("coin-gold", small().atlas)
+        look.set(nil, "discs")
+        assert.are.same({ 0, 1, 0, 1 }, small().texCoord)
+    end)
+
+    it("can lose the murloc, or freeze, and a power has its icon and its sound", function()
+        local client = opened()
+        local game, view = client.Addon.controller.game, client.Addon.WindowView
+        draw(client)
+        assert.is_false(view.power.body:IsShown())
+        for number, kind in ipairs(client.Addon.Powers.ORDER) do
+            game.power = { kind = kind, cell = 30, time = 5, progress = 0, dir = 2 }
+            draw(client)
+            assert.is_true(view.power.icon:IsShown())
+            assert.are.equal("Interface\\Icons\\" .. view.ICONS[kind], view.power.icon.texture)
+            client.played = {}
+            client.Addon.Voices.Play("take", number)
+            assert.are.equal(1, #client.played)
+        end
+        -- It blinks before it goes.
+        game.power.time = 0.1
+        draw(client)
+        assert.is_false(view.power.icon:IsShown())
+        game.power, game.haste, game.freeze, game.vanish, game.ward = nil, 1, 1, 1, true
+        local hunters = draw(client).hunters
+        assert.are.same(view.COLORS.freeze[1], hunters[1].body.color[1])
+        assert.are.same(view.COLORS.haste[1], view.murloc.body.color[1])
+        assert.is_true(view.murloc.icon.alpha < 1)
+        assert.is_true(view.shield:IsShown())
+        client.played = {}
+        client.Addon.Voices.Play("ward", 1)
+        assert.are.same({ 39 }, client.played)
     end)
 
     it("are creatures when the player wants those, who have no class's icon", function()

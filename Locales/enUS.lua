@@ -78,6 +78,12 @@ L.READY = "Mrglglgl!"
 L.CLEARED = "All gone! Level %d..."
 L.PAUSED = "Paused - P to go on"
 L.OVER = "You were slain - P for a new game"
+-- Said when a power is taken.
+L.haste = "Faster!"
+L.freeze = "Frozen!"
+L.blast = "Boom!"
+L.vanish = "Where did it go?"
+L.ward = "Protected!"
 L.KEYS = "Arrows or WASD: move   P: pause   Esc: close"
 
 L.FIGHT = "Paused for the fight: type %s to go on."

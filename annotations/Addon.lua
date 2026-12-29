@@ -12,6 +12,7 @@
 ---@field Levels AddonLevels
 ---@field HunterKinds AddonHunterKind[]
 ---@field HunterStates table<string, AddonHunterState>
+---@field Powers AddonPowers
 ---@field Game AddonGame
 ---@field Replay AddonReplay
 ---@field Bot AddonBot
@@ -164,7 +165,7 @@
 ---@field IsDifficulty fun(name: string): boolean
 ---@field Rules fun(level: number, difficulty: AddonDifficulty): AddonRules
 
----@alias AddonGameEvent "level"|"potion"|"shield"|"shieldEnd"|"escape"|"slay"|"death"|"extraLife"|"cleared"|"over"
+---@alias AddonGameEvent "level"|"potion"|"shield"|"shieldEnd"|"escape"|"slay"|"death"|"extraLife"|"cleared"|"over"|"power"|"powerGone"|"take"|"ward"
 
 ---@class AddonActor
 ---@field cell number where it is, or comes from
@@ -225,6 +226,14 @@
 ---@field hunters AddonHunter[]
 ---@field shield number seconds of it left
 ---@field slain number hunters, during this shield
+---@field power? AddonPower the one that lies in the maze
+---@field powerAt number the next one comes with so many potions left
+---@field took? AddonPowerKind the one taken last, since the round began
+---@field tookTime number seconds since
+---@field haste number seconds of it left
+---@field freeze number seconds of it left
+---@field vanish number seconds of it left
+---@field ward boolean the next hit does nothing
 ---@field phase number
 ---@field phaseTime number
 ---@field New fun(listener: (fun(game: AddonGame, event: AddonGameEvent, which?: number)), difficulty: AddonDifficulty, name: string, salt: number): AddonGame
@@ -250,8 +259,22 @@
 ---@field Bump fun(self: AddonGame)
 ---@field UpdateTimers fun(self: AddonGame, dt: number)
 ---@field Meet fun(self: AddonGame, hunter: AddonHunter)
+---@field Slay fun(self: AddonGame, hunter: AddonHunter)
 ---@field Play fun(self: AddonGame, dt: number)
 ---@field Advance fun(self: AddonGame, elapsed: number)
+
+---@alias AddonPowerKind "haste"|"freeze"|"blast"|"vanish"|"ward"
+
+---@class AddonPower: AddonActor
+---@field kind AddonPowerKind
+---@field time number seconds until it is gone
+
+---@class AddonPowers
+---@field ORDER AddonPowerKind[]
+---@field Clear fun(game: AddonGame)
+---@field Start fun(game: AddonGame)
+---@field Count fun(game: AddonGame)
+---@field Update fun(game: AddonGame, dt: number)
 
 ---@class AddonReplay
 ---@field RULES number
@@ -370,6 +393,7 @@
 ---@field potions table<number, Texture>
 ---@field shield Texture
 ---@field murloc AddonFigure
+---@field power AddonFigure
 ---@field hunters AddonHunterFigure[]
 
 ---@class AddonController

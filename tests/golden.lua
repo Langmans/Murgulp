@@ -1,15 +1,15 @@
 -- Made by tools/golden.lua.
 return {
-    rules = 2,
+    rules = 3,
     name = "Murgulp",
     {
-        score = 6160,
+        score = 8350,
         level = 3,
-        text = "normal,16,7525,B4PpCwBhDgDpIgDiDZgDrFyErCoCjD6DpFoCqChDbwEzEwBpCjDarCxBapCzBazBgDrCiDpLgGpCwBjMoCpFoCzByHjDoCjD6DpFgDqCZqCxHqCpCajDqChDqCpCgDpCoChDiDhD6DgD5MoUhDY6JYaYaYaYaYaYaYa4D6DYaYaYaYaYaYaYa5GqCjDyBpCyBrCwTpCwBjDYhDiDhDbZbazBxBYxB4GpCgGhYgPhDYhDoCxHoCjDaxBoCrF6DrCoCrC6DpFoCqChDb4DrFYhDrCZqCzEqCrCoCrCgDpCwBrC6DYa5DiDhJwEhDyEpCwEiDxBqCrCyBpCyBrCoIpCgDpCoCyBpCzBYzB4GqCbqChDqCpCzBoIzNwTyBrCoCjDYhDoCxEwByBpCoIzEZYxBqCoFaYaYaYaYawBZ4G5GoChGqCxEzBqCrCqCzBqCzEqCpCyBrCawB5PgPpCwBpCgDxHoCjDYhD6DzEiDhJqCrCyBpCyBrCoIhDoCpCoCrC4DrCqFpCyBrCoFazBgDrCY",
+        text = "normal,13,7856,B4PpCwBhDgDpIgDiDZgDrFyErCoCjD6DpFoCqChDbwEzEwBpCjDawBZiDZiDrCyBZ6DxNiDjDyBpCyBrCgJpCgDpCoCjD4DrCyEhDajDiDpCiDhDgDaboL5JrCYzBwBZbYpCoC5MYjD6DpFyEhDbaxEqCrC6DpCzBawBab6DpCYxBoIaZwHxQqUhDzBYxEYrFoCjDoCrC4DzEoCxQgPhDYhDoCxHoCjDaxBoCrF6DrCoCrC6DpFoCqChDb4DrFYhDrCarCoCrC6DpFoCqCZqCpCbZba5D4J7DxBYyBhDoC6D5GqCjDahDajDoIpCoCpCgDrCpCaxEbYzBpFboCrCwByBbiDpCgDjSqRhDqCpCzBoIpCwBrCwBpCgDpLyEpCbazBqCrCyBxEazEwBxQgPhDYhDoCxHoCjDaxBoCrF6DrCoCrC6DpFoCqChDb4DrFwBpCjGazEqCrCoCrCgDpCwBrC6DpFqChJoFpCyEpCoF7JxBbZoCzEiDrCgDzB6DYbqCxBa7DyB5DqCxBarCyBpCyBpCoCaZgG",
     },
     {
-        score = 3810,
+        score = 4660,
         level = 2,
-        text = "hard,24,4584,B4PpCYpCoCxHoCrCYpC6DzEqChJqCrCyBpCarCoIpCoCpCoCrCyEpCbwByBbyBpCY7MgPrCwBpCjD4D7GoCpCyEpCgDxEiDpCzBawEbZYxBYrCiGrCoCrCiDpFqCpI7DapCbazBoCrCwBpCbaxBarCapCoIrCxBaxBoCxBzBaxBgDpR6SpCzBY5DY5DrCgDrCgGyBbY5P4PpCYpCoC5GoCjDYpC6DzEqChJqCrCahDarCoIpCoCpCoCrC4DzByEpCyBrCqCpCqCpCzBwHpCwBrCYhDoCpLYrC6DxEyEpCoCzEwBpC6GpCzBaxEzBwExBzBYzB4D",
+        text = "hard,2,5000,B4PpCYpCoCxHoCrCYpC6DzEqChJqCrCyBpCarCoIpCoCpCoCrCyEpCbZiDxBiDzBYzBYzBoCrCwBxBzBoCxBbYpIwBzBiD5DyEpCoCzEwBpC6GwByBxBYZyBYzNgPrCwBpCjD4DxE4GyEboCzEiDwBpCqCzEY7MgPrCyHpCapCoCyBbqCpCwKxBoCpCwBpCYzEZYxBYxBbgGrCoCzBwBpFzB6DrCYxQgPpCYpCgD5GoCrCYpC6DzEqChJqCrCyBpCarCoIpCoCpCoCrC4DrCyEpCarCwEhDrCoCqCbqCpCyBpCoCpCqCxBqChDbwHpCgDxEgDjDwBiGYzBoCpCwBrCiDpFqCoFaYaYaYaYaYaYaYaYaYaYaYaYaYaYaYaYaY",
     },
 }

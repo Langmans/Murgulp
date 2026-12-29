@@ -4,6 +4,7 @@
     <Script file="Maze.lua"/>
     <Script file="Hunters.lua"/>
     <Script file="Levels.lua"/>
+    <Script file="Powers.lua"/>
     <Script file="Game.lua"/>
     <Script file="Replay.lua"/>
     <Script file="Bot.lua"/>

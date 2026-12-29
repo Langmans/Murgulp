@@ -49,6 +49,16 @@ cow a king, and them chickens. The field, the other board that comes with it, ha
 ![The cow as a king in the church, and the heroes as chickens](docs/cow.svg)
 
 A coin is 10 points, Divine Shield 50. Adventurers caught in one bubble are worth 200, 400, 800 and 1600.
+Now and then a power lies where the coins are gone. It is there for ten seconds, blinks before it goes, and is worth 100:
+
+| Power | |
+|---|---|
+| Sprint | you are faster for 6 seconds |
+| Frost Nova | they stand still for 4 seconds, and who you touch then is slain |
+| Goblin Sapper Charge | everyone within 8 cells is slain at once |
+| Vanish | for 6 seconds they do not know where you are |
+| Power Word: Shield | the next hit does nothing, and whoever gave it goes home |
+
 At 10000 points you get a life. The levels get faster, and the bubble gets shorter.
 
 `/gulp options` has the difficulty, each with its own best score:

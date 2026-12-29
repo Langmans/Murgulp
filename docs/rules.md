@@ -66,9 +66,25 @@ to the 176 coins and shields here.
 
 Source: [table A.1](https://pacman.holenet.info/#LvlSpecs), and [the first ghost](https://pacman.holenet.info/#CH4_Blinky).
 
+## Powers
+
+These are our own, on every difficulty. After 36 to 60 coins one of the five appears, by chance which and where: in a cell without its
+coin, at least 5 cells from the murloc. It lies there for 10 seconds, and is worth 100 points. There is one at a time; the next
+one waits for as many coins again. They are in `Game/Powers.lua`.
+
+| Power | What it does | How long |
+|---|---|---|
+| Sprint | the murloc has 130% of its speed | 6 s |
+| Frost Nova | the adventurers stand still, and are slain when the murloc touches them | 4 s |
+| Goblin Sapper Charge | slays every adventurer outside the house within 8 cells, counted along the paths of a maze without walls | at once |
+| Vanish | the adventurers go anywhere, by chance; whom they run into is still slain | 6 s |
+| Power Word: Shield | takes one hit; who gave it goes home, for no points | until that hit, or the next round |
+
+Slain by a power they are worth 200, 400, 800 and 1600 too. A death ends whatever still works.
+
 ## Easy and Hard
 
-These are our own.
+These are our own too.
 
 - **Easy:** Normal, with adventurers that hunt at 90% of their speed, and a bubble that lasts half as
   long again and always at least 3 seconds.
@@ -78,7 +94,7 @@ These are our own.
 
 ### The spells
 
-How much they matter was measured: a bot that looks 2.5 seconds ahead played 420 games of Hard, and the same 420 without
+How much they matter was measured before there were powers: a bot that looks 2.5 seconds ahead played 420 games of Hard, and the same 420 without
 the spells. Without them it scored 10% more (95% certain: 2 to 18%), as it caught 13.0 adventurers a game rather than 11.2.
 How far it got hardly changed: it cleared the first level in 92% of the games rather than 90%, and the third in 36% rather
 than 31%, differences that may be chance. So they cost points more than lives, and each of the two has its own best score.
@@ -101,6 +117,6 @@ does not slay the murloc. When the bubble has not burst by then, the adventurer 
 - The adventurers leave the house after 1, 4 and 7 seconds; in the classic it depends on what was eaten
   ([Home Sweet Home](https://pacman.holenet.info/#CH2_Home_Sweet_Home)).
 - The mage backs off within 6 cells, not 8 ([the fourth ghost](https://pacman.holenet.info/#CH4_Clyde)).
-- There is no bonus fruit.
+- In place of the bonus fruit there are [powers](#powers).
 - In the classic a few crossings are closed to ghosts going up, and an ambush goes wrong when the player
   faces up ([Areas To Exploit](https://pacman.holenet.info/#CH2_Areas_To_Exploit), [the second ghost](https://pacman.holenet.info/#CH4_Pinky)). Not here.

@@ -136,6 +136,7 @@ end
 ---@return number dir
 local function Hunt(hunter)
     local kind, game = hunter.kind, hunter.game
+    if game.vanish > 0 then return Anywhere(hunter) end
     if game:IsScattering() and game:Charge(hunter) == 0 then return Toward(hunter, kind.cornerX, kind.cornerY) end
     return Toward(hunter, kind.target(game, hunter))
 end

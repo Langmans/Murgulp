@@ -1,6 +1,6 @@
 local _, ns = ...
 
--- Plays the game by itself, not very well: to the nearest potion, round the hunters that hunt. For the
+-- Plays the game by itself, not very well: to the nearest potion or power, round the hunters that hunt. For the
 -- demo and for the tools.
 
 ---@type Addon
@@ -38,7 +38,7 @@ end
 
 ---Where to go now.
 ---@param game AddonGame
----@return number? dir nil without a safe way to a potion
+---@return number? dir nil without a safe way to a potion or a power
 function Bot.Steer(game)
     for cell in pairs(first) do
         first[cell] = nil
@@ -49,7 +49,8 @@ function Bot.Steer(game)
     while at <= last do
         local cell = queue[at]
         at = at + 1
-        if game.potions[cell] and first[cell] ~= 0 then return first[cell] end
+        local isWanted = game.potions[cell] or game.power and game.power.cell == cell
+        if isWanted and first[cell] ~= 0 then return first[cell] end
         for dir = 1, 4 do
             local next = Maze.Next(cell, dir)
             if

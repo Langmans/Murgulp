@@ -8,6 +8,9 @@ local _, ns = ...
 local Addon = ns
 local L = Addon.L
 
+-- For so many seconds the view says which power was taken.
+local TOOK_SHOWN = 1.2
+
 local View = {} --[[@as AddonView]]
 View.__index = View
 Addon.View = View
@@ -34,7 +37,7 @@ function View:TakePotion(cell) end
 
 ---Something happened: a moment for a sound or an effect.
 ---@param event AddonGameEvent
----@param which? number the cell of a potion, or the number of the hunter who slew or was slain
+---@param which? number the cell of a potion or a power, the number of the power that was taken, or that of the hunter
 function View:OnEvent(event, which) end
 
 ---Draws what moves and changes, once per frame.
@@ -44,12 +47,13 @@ function View:Draw(game, best) end
 
 ---What to say across the maze.
 ---@param game AddonGame
----@return string text "" while playing
+---@return string text "" while playing and nothing happens
 function View.Message(game)
     local state = game:State()
     if state == "over" then return L.OVER end
     if game.paused then return L.PAUSED end
     if state == "ready" then return L.READY end
     if state == "cleared" then return L.CLEARED:format(game.level + 1) end
+    if game.took and game.tookTime < TOOK_SHOWN then return L[game.took] end
     return ""
 end

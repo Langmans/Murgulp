@@ -12,7 +12,8 @@ local Maze = Addon.Maze
 
 local CELL, MARGIN, TOP, BOTTOM = 22, 14, 54, 30
 local WHITE = "Interface\\Buttons\\WHITE8X8"
-local COIN = "Interface\\MoneyFrame\\UI-GoldIcon"
+-- The one of the bags and the vendors, and the older picture for a client without it.
+local COIN, OLD_COIN = "coin-gold", "Interface\\MoneyFrame\\UI-GoldIcon"
 local DISC = "Interface\\CharacterFrame\\TempPortraitAlphaMask"
 -- The shield and the fleeing hunters blink when this many seconds are left.
 local WARNING = 2
@@ -31,6 +32,11 @@ local COLORS = {
     warning = { 1.00, 1.00, 1.00 },
     spirit = { 0.70, 0.80, 0.90 },
     escape = { 1.00, 0.50, 0.10 },
+    haste = { 1.00, 0.85, 0.15 },
+    freeze = { 0.45, 0.85, 1.00 },
+    blast = { 1.00, 0.35, 0.10 },
+    vanish = { 0.65, 0.40, 0.95 },
+    ward = { 0.95, 0.95, 0.80 },
     warrior = { 0.78, 0.61, 0.43 },
     rogue = { 1.00, 0.96, 0.41 },
     hunter = { 0.67, 0.83, 0.45 },
@@ -43,6 +49,11 @@ local ICONS = {
     murloc = "INV_Misc_Head_Murloc_01",
     fleeing = "Spell_Nature_Polymorph",
     big = "Spell_Holy_DivineIntervention", -- of Divine Shield
+    haste = "Ability_Rogue_Sprint",
+    freeze = "Spell_Frost_FrostNova",
+    blast = "Spell_Fire_SelfDestruct", -- of Goblin Sapper Charge
+    vanish = "Ability_Vanish",
+    ward = "Spell_Holy_PowerWordShield",
     warrior = "ClassIcon_Warrior",
     rogue = "ClassIcon_Rogue",
     hunter = "ClassIcon_Hunter",
@@ -78,8 +89,8 @@ local ICONS = {
 }
 ---@type table<string, true>
 local IS_ATLAS = { skyborne1 = true, skyborne2 = true }
--- How much there is to see of a rogue in Vanish.
-local VANISHED = 0.2
+-- How much there is to see of a rogue in Vanish, and of a murloc that nobody can find.
+local VANISHED, HIDDEN = 0.2, 0.4
 -- An icon's own border stays out of sight.
 local INSET = 0.08
 -- In cells: a figure with its ring, the icon in it, and a plain disc.
@@ -301,7 +312,7 @@ function WindowView:Build(controller)
     ---@type table<number, Texture>
     self.potions = {}
     self.shield = Disc("OVERLAY", 0, CELL * 1.7, "shield")
-    self.murloc = Figure("murloc")
+    self.murloc, self.power = Figure("murloc"), Figure("haste")
     ---@type AddonHunterFigure[]
     self.hunters = {}
     for i, kind in ipairs(Addon.HunterKinds) do
@@ -339,7 +350,12 @@ local function ShowSmall(potion)
     local size = CELL * (hasIcons and COIN_SIZE or 0.2)
     potion:SetSize(size, size)
     Paint(potion, hasIcons and "warning" or "potion")
-    potion:SetTexture(hasIcons and COIN or WHITE)
+    if hasIcons and C_Texture.GetAtlasInfo(COIN) then
+        potion:SetAtlas(COIN)
+    else
+        potion:SetTexture(hasIcons and OLD_COIN or WHITE)
+        potion:SetTexCoord(0, 1, 0, 1)
+    end
 end
 
 ---The player chose another look or board, or is someone else.
@@ -430,6 +446,18 @@ local function DrawFigure(figure, game, actor, color, icon, size, alpha)
     end
 end
 
+---The power that lies in the maze, which blinks before it goes.
+---@param figure AddonFigure
+---@param game AddonGame
+local function DrawPower(figure, game)
+    local power = game.power
+    local isShown = power ~= nil and (power.time > WARNING or math.floor(power.time * 6) % 2 == 1)
+    figure.body:SetShown(isShown)
+    figure.icon:SetShown(isShown)
+    figure.eye:Hide()
+    if power and isShown then DrawFigure(figure, game, power, power.kind, power.kind, 0.85) end
+end
+
 ---@param game AddonGame
 ---@param best number
 function WindowView:Draw(game, best)
@@ -439,10 +467,12 @@ function WindowView:Draw(game, best)
     local dying = game:State() == "dying" and math.max(1 - game.machine.time, 0.05) or 1
     -- The cow is a king as long as the shield works.
     local player = game.shield > 0 and Addon.Themes.Get() and "king" or "murloc"
-    DrawFigure(self.murloc, game, game.player, "murloc", player, dying)
-    self.shield:SetShown(game.shield > 0 and not blink)
+    local ring = game.haste > 0 and "haste" or "murloc"
+    DrawFigure(self.murloc, game, game.player, ring, player, dying, game.vanish > 0 and HIDDEN or nil)
+    self.shield:SetShown(game.shield > 0 and not blink or game.shield <= 0 and game.ward)
     PutAt(self.shield, game:Where(game.player))
-    Paint(self.shield, "shield", 0.45)
+    Paint(self.shield, game.shield > 0 and "shield" or "ward", 0.45)
+    DrawPower(self.power, game)
     for i, hunter in ipairs(game.hunters) do
         local state = hunter.machine.name
         local figure, face, color, alpha = self.hunters[i], Face(hunter), hunter.kind.key, nil
@@ -455,6 +485,7 @@ function WindowView:Draw(game, best)
             icon, color = hunter.kind.key .. "Escape", "escape"
             alpha = hunter.kind.key == "rogue" and VANISHED or nil
         end
+        if game.freeze > 0 and state ~= "spirit" then color = "freeze" end
         DrawFigure(figure, game, hunter, color, icon, 1, alpha)
         local x, y = game:Where(hunter)
         local class, race = WindowView.Badges(hunter, icon, face)

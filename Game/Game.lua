@@ -22,6 +22,8 @@ local TOUCH = 0.7
 local FULL_SPEED, LEAVING_SPEED, SPIRIT_SPEED = 7.5, 3, 11
 -- What a charge adds to a hunter's share, and once more with half of its potions left.
 local CHARGE_SPEED = 0.05
+-- What haste does to the murloc's speed.
+local HASTE = 1.3
 
 local Game = { Maze = Maze } --[[@as AddonGame]]
 Game.__index = Game
@@ -134,7 +136,7 @@ function Game.New(listener, difficulty, name, salt)
 end
 
 ---@param event AddonGameEvent
----@param which? number the cell of a potion, or the number of the hunter who slew or was slain
+---@param which? number the cell of a potion or a power, the number of the power that was taken, or that of the hunter
 function Game:Tell(event, which)
     self.listener(self, event, which)
 end
@@ -163,6 +165,7 @@ function Game:StartLevel(level)
     for _, hunter in ipairs(self.hunters) do
         hunter.escaped = false
     end
+    Addon.Powers.Start(self)
     self:Tell("level")
     self.machine:Go("ready")
 end
@@ -179,6 +182,7 @@ function Game:PlaceAll()
     self.player.wanted = nil
     self.shield, self.slain = 0, 0
     self.phase, self.phaseTime = 1, 0
+    Addon.Powers.Clear(self)
     for i, hunter in ipairs(self.hunters) do
         Place(hunter, i == 1 and Maze.EXIT or Maze.HOME + i - 3)
         hunter.wait, hunter.slain = hunter.kind.wait, false
@@ -208,14 +212,15 @@ function Game:Charge(hunter)
     return self.left > charge / 2 and 1 or 2
 end
 
----Slower on its way through potions, faster under the shield.
+---Slower on its way through potions, faster under the shield and with haste.
 ---@return number
 function Game:PlayerSpeed()
     local stage, player = self.rules.stage, self.player
+    local full = self.haste > 0 and FULL_SPEED * HASTE or FULL_SPEED
     if self.potions[player.next or player.cell] then
-        return FULL_SPEED * (self.shield > 0 and stage.shieldedDrinking or stage.drinking)
+        return full * (self.shield > 0 and stage.shieldedDrinking or stage.drinking)
     end
-    return FULL_SPEED * (self.shield > 0 and stage.shielded or stage.murloc)
+    return full * (self.shield > 0 and stage.shielded or stage.murloc)
 end
 
 ---@param hunter AddonHunter
@@ -224,6 +229,7 @@ function Game:HunterSpeed(hunter)
     local state = hunter.machine.name
     local stage = self.rules.stage
     if state == "spirit" then return SPIRIT_SPEED end
+    if self.freeze > 0 then return 0 end
     local escape = state == "escape" and hunter.kind.escape
     if escape == "stands" then return 0 end
     if Maze.Kind(hunter.cell) == " " then return FULL_SPEED * stage.tunnel end
@@ -334,7 +340,11 @@ function Game:Drink()
     self:Tell("potion", cell)
     self:AddScore(potion == "o" and BIG_POTION or POTION)
     if potion == "o" then self:StartShield() end
-    if self.left == 0 then self.machine:Go("cleared") end
+    if self.left == 0 then
+        self.machine:Go("cleared")
+    else
+        Addon.Powers.Count(self)
+    end
 end
 
 ---Divine Shield, and the hunters turn round and flee. On the levels without shield time they only turn.
@@ -376,6 +386,15 @@ function Game:UpdateTimers(dt)
     end
 end
 
+---Slays a hunter, whose spirit runs home. Each in one go is worth twice as much as the one before it.
+---@param hunter AddonHunter
+function Game:Slay(hunter)
+    self.slain = self.slain + 1
+    self:AddScore(SLAY * 2 ^ (self.slain - 1))
+    hunter.machine:Go("spirit")
+    self:Tell("slay", hunter.number)
+end
+
 ---What happens when a hunter and the murloc meet.
 ---@param hunter AddonHunter
 function Game:Meet(hunter)
@@ -385,13 +404,15 @@ function Game:Meet(hunter)
     -- Through the tunnel may be nearer.
     across = math.min(across, Maze.WIDTH - across)
     if across + math.abs(y - hunterY) >= TOUCH then return end
-    if hunter.machine.name == "hunting" then
-        self.machine:Go("dying", hunter.number)
-    elseif hunter.machine.name == "fleeing" then
-        self.slain = self.slain + 1
-        self:AddScore(SLAY * 2 ^ (self.slain - 1))
+    local state = hunter.machine.name
+    if state == "fleeing" or state == "hunting" and self.freeze > 0 then
+        self:Slay(hunter)
+    elseif state == "hunting" and self.ward then
+        self.ward = false
         hunter.machine:Go("spirit")
-        self:Tell("slay", hunter.number)
+        self:Tell("ward", hunter.number)
+    elseif state == "hunting" then
+        self.machine:Go("dying", hunter.number)
     end
 end
 
@@ -402,6 +423,7 @@ function Game:Play(dt)
     self:Bump()
     Move(self.player, self:PlayerSpeed() * dt, SteerPlayer)
     self:Drink()
+    Addon.Powers.Update(self, dt)
     for _, hunter in ipairs(self.hunters) do
         if self:State() ~= "playing" then return end
         hunter.machine:Update(dt)
