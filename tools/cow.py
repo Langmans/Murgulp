@@ -1,6 +1,6 @@
 """Makes Art/ of the pictures and sounds that Murgulp Desktop has of its own for its theme Diablo II.
 
-    python tools/cow.py <folder of Murgulp-Desktop>
+    python tools/cow.py <folder of Omnomnibus>
 
 How those were painted: tools/painted.py there. The cow is JarredGibb's, on Freesound under CC0: tools/moos.py there.
 The game reads .tga, with sides that are a power of two.

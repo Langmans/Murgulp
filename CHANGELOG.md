@@ -17,5 +17,5 @@
 - Whoever slays you laughs, is rude about it, or cries for you without meaning it.
 - `/gulp demo`: the game plays by itself.
 - An option to tell your guild, group or everyone near about a cleared level; off at first.
-- The game without World of Warcraft, in a window of its own: [Murgulp Desktop](https://github.com/Langmans/Murgulp-Desktop).
+- The game without World of Warcraft, in a window of its own: [Omnomnibus](https://github.com/Langmans/Omnomnibus).
 - Guild scores: the best of guild members who have the addon, each checked by playing its game over, and to be watched.

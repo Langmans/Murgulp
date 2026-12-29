@@ -77,7 +77,7 @@ same score: [how that works](docs/scores.md). The switch on that page leaves you
 ## On your desktop
 
 The same game also runs in a window of its own, without World of Warcraft, with music and a choice of themes:
-[Murgulp Desktop](https://github.com/Langmans/Murgulp-Desktop).
+[Omnomnibus](https://github.com/Langmans/Omnomnibus).
 
 ## Technical
 
@@ -88,7 +88,7 @@ Three parts that know little of each other:
 - **View** (`UI/View.lua`): what a view has to be able to do. `UI/Window.lua` is the one in the game.
 - **Controller** (`UI/Controller.lua`): keys and time to the model, what happens to the view.
 
-So the game also runs without World of Warcraft: in [a window of its own](https://github.com/Langmans/Murgulp-Desktop), and with a view
+So the game also runs without World of Warcraft: in [a window of its own](https://github.com/Langmans/Omnomnibus), and with a view
 that draws text:
 
 ```
@@ -102,8 +102,8 @@ lua tools/drawing.lua cow   draws docs/cow.svg
 ## The cow's pictures and sounds
 
 The pictures in `Art/` were painted for Murgulp by [Z-Image Turbo](https://huggingface.co/Tongyi-MAI/Z-Image-Turbo), an open
-model under the Apache 2.0 license; [the words for each](https://github.com/Langmans/Murgulp-Desktop/blob/main/tools/painted.py)
-are in Murgulp Desktop, and `tools/cow.py` makes them into what the game reads. The cow you hear was recorded by
+model under the Apache 2.0 license; [the words for each](https://github.com/Langmans/Omnomnibus/blob/main/tools/painted.py)
+are in Omnomnibus, and `tools/cow.py` makes them into what the game reads. The cow you hear was recorded by
 [JarredGibb](https://freesound.org/people/JarredGibb/) and shared on Freesound under
 [CC0](https://creativecommons.org/publicdomain/zero/1.0/); her hunters have the voices of the game's own races.
 
