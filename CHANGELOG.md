@@ -6,6 +6,7 @@
 - The adventurers have the face of their race, the icon of their class, or are plain discs; the murloc and the adventurers have the game's own voices.
 - Or creatures instead of adventurers: an ogre, a gnoll, a centaur and a kobold.
 - The icon of their class small beside a face, and both beside a sheep on the run.
+- Every level begins with the murloc's cry.
 - Gold coins to swallow, that clink; red dots with plain discs.
 - The maze is of the stone of Blackfathom Deeps, the Sunken Temple, Stranglethorn or the Wailing Caverns, or plain.
 - In English, German, Spanish, French, Korean and Russian.

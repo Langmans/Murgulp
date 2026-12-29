@@ -75,6 +75,12 @@ describe("the sounds", function()
         assert.are.same({ 120, 120 }, client.played)
     end)
 
+    it("are the murloc's own Mrglglgl as a level begins", function()
+        local client = opened()
+        client.Addon.WindowView:OnEvent("level")
+        assert.are.same({ 416 }, client.played)
+    end)
+
     it("let the murloc gurgle with pleasure over who it caught", function()
         local client = opened()
         client.Addon.controller.game.paused = true
@@ -129,8 +135,8 @@ describe("the sounds", function()
         -- Else the hunters play on meanwhile.
         client.Addon.controller.game.paused = true
         for _ = 1, 60 do
-            client.played = {}
             client.Addon.WindowView:OnEvent("level")
+            client.played = {}
             client.Addon.WindowView:OnEvent("death", 4)
             assert.are.same({ 420 }, client.played)
             client:advance(1)

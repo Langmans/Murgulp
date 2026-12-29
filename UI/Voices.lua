@@ -24,9 +24,10 @@ local GLOAT_AFTER = 0.9
 -- nobody does for a while, by chance up to MOCK_SPREAD longer.
 local MOCK_RANGE, MOCK_AFTER, MOCK_AGAIN, MOCK_SPREAD = 4, 1, 8, 6
 
--- Sound kits: Divine Shield, the murloc's death, and what the client plays for a level and a quest.
+-- Sound kits: the murloc that has seen you, as a level begins, Divine Shield, the murloc's death, and what the
+-- client plays for a level and a quest.
 ---@type table<string, number>
-local SOUNDS = { shield = 1489, death = 420, extraLife = 888, cleared = 878 }
+local SOUNDS = { level = 416, shield = 1489, death = 420, extraLife = 888, cleared = 878 }
 
 -- Sound kits per race, the man's then the woman's: /lol, /chicken, /rude and dying. The client's own tables have
 -- them (EmotesTextSound, CreatureSoundData). The gnome woman's /rude is a dwarf there, so she has none.
