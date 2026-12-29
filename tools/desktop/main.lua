@@ -4,9 +4,9 @@
 package.path = "./?.lua;" .. package.path
 local Addon = require("tools.load")()
 Addon.NAME = "Murgulp"
-Addon.db = { profile = { look = "races", board = "blackfathom", sounds = true } }
+Addon.db = { profile = { look = "races", board = "blackfathom", sounds = true, music = true } }
 
-local SCORES = "scores.txt"
+local SCORES, SETTINGS = "scores.txt", "settings.txt"
 local DIFFICULTY_KEYS = { ["1"] = "easy", ["2"] = "normal", ["3"] = "hard" }
 local NEXT_BOARD = {
     blackfathom = "sunkentemple",
@@ -86,10 +86,36 @@ local function Load()
     end
 end
 
+-- What each setting can be, and in which order they are saved.
+local ON_OFF = { ["true"] = true, ["false"] = true }
+local CHOICES = { look = NEXT_LOOK, board = NEXT_BOARD, sounds = ON_OFF, music = ON_OFF }
+local SETTING_ORDER = { "look", "board", "sounds", "music" }
+
+local function SaveSettings()
+    local lines = {}
+    for i, name in ipairs(SETTING_ORDER) do
+        lines[i] = name .. " " .. tostring(Addon.db.profile[name])
+    end
+    love.filesystem.write(SETTINGS, table.concat(lines, "\n"))
+end
+
+local function LoadSettings()
+    for name, value in (love.filesystem.read(SETTINGS) or ""):gmatch("(%l+) (%l+)") do
+        if CHOICES[name] and CHOICES[name][value] then
+            if CHOICES[name] == ON_OFF then
+                Addon.db.profile[name] = value == "true"
+            else
+                Addon.db.profile[name] = value
+            end
+        end
+    end
+end
+
 ---@param words string[] of the command line
 function love.load(words)
     math.randomseed(os.time())
     Load()
+    LoadSettings()
     local difficulty, demo = "normal", false
     for _, word in ipairs(words) do
         if Addon.Levels.IsDifficulty(word) then difficulty = word end
@@ -135,6 +161,8 @@ function love.keypressed(key)
         end
     elseif key == "m" then
         profile.sounds = not profile.sounds
+    elseif key == "n" then
+        profile.music = not profile.music
     elseif key == "tab" and controller.demo then
         controller:EndDemo()
         controller:Open()
@@ -154,4 +182,5 @@ end
 function love.quit()
     controller:KeepBest()
     Save()
+    SaveSettings()
 end

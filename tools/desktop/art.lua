@@ -5,12 +5,14 @@ local Read = require("tools.desktop.blp")
 
 -- The icons are cut round, without their own border, this many pixels wide.
 local SIZE, INSET = 128, 0.08
+-- The sound kit of a murloc's wet feet.
+local STEPS = 2550
 
 ---@param love table
 ---@param list string of files.txt
 ---@param open fun(id: string): string? the data of a file
 return function(love, list, open)
-    local icons, sounds, boards = {}, {}, {}
+    local icons, sounds, boards, tracks = {}, {}, {}, {}
     for kind, name, rest in list:gmatch("(%l+) (%w+) ([%d ]+)") do
         local numbers = {}
         for number in rest:gmatch("%d+") do
@@ -18,6 +20,7 @@ return function(love, list, open)
         end
         if kind == "icon" then icons[name] = numbers end
         if kind == "board" then boards[name] = numbers end
+        if kind == "music" then tracks = numbers end
         if kind == "sound" then sounds[tonumber(name)] = numbers end
     end
 
@@ -111,7 +114,8 @@ return function(love, list, open)
 
     ---Plays one of the files of a sound kit.
     ---@param kit number
-    function art.Play(kit)
+    ---@param volume number?
+    function art.Play(kit, volume)
         local numbers = sounds[kit]
         local id = numbers and numbers[math.random(#numbers)]
         if not id then return end
@@ -122,7 +126,25 @@ return function(love, list, open)
         end
         if not sources[id] then return end
         sources[id]:stop()
+        sources[id]:setVolume(volume or 1)
         sources[id]:play()
+    end
+
+    ---One step of the murloc.
+    ---@param volume number
+    function art.Step(volume)
+        art.Play(STEPS, volume)
+    end
+
+    ---The next track, by chance and never the same twice in a row.
+    ---@return table? source nil when there is none
+    function art.Music()
+        if #tracks < 2 then return end
+        -- The one that was played last waits at the end of the list.
+        local id = table.remove(tracks, math.random(#tracks - 1))
+        tracks[#tracks + 1] = id
+        local data = open(id)
+        return data and love.audio.newSource(love.filesystem.newFileData(data, id .. ".mp3"), "stream")
     end
 
     return art

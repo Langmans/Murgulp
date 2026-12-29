@@ -6,8 +6,10 @@ local MARGIN, TOP, BOTTOM = 14, 46, 26
 local WARNING = 2
 -- The stone repeats after this many cells; the floor is kept dark, so everything on it stands out.
 local REPEAT, FLOOR = 5, 0.32
+-- A step is heard every so many cells. Both are under the voices.
+local STEP_CELLS, STEP_VOLUME, MUSIC_VOLUME = 3, 0.35, 0.3
 local KEYS =
-    "Arrows or WASD: swim   P: pause   1 2 3: difficulty   Tab: demo   L: look   B: board   T: pack   M: sound   Esc: quit"
+    "Arrows or WASD: swim   P: pause   1 2 3: difficulty   Tab: demo   L: look   B: board   T: pack   M: sound   N: music   Esc: quit"
 
 ---@param Addon table the addon's namespace
 ---@param love table
@@ -86,6 +88,8 @@ return function(Addon, love)
     ---@param art table
     function view:SetArt(art)
         self.art = art
+        if self.music then self.music:stop() end
+        self.music = nil
         stones.key = nil
         love.window.setTitle(self.title .. (art.own and " - " .. art.name or ""))
     end
@@ -99,10 +103,43 @@ return function(Addon, love)
         end
     end
 
+    ---The murloc's feet, while it swims.
+    function view:Walk(game)
+        if game.player.cell == self.cell then return end
+        self.cell, self.cells = game.player.cell, (self.cells or 0) + 1
+        if self.cells % STEP_CELLS == 0 and game:State() == "playing" and Addon.db.profile.sounds then
+            self.art.Step(STEP_VOLUME)
+        end
+    end
+
+    ---One track after another; it waits while it is not wanted, and then goes on where it was.
+    ---@param wanted boolean
+    function view:PlayMusic(wanted)
+        local music = self.music
+        if not wanted then
+            if music and not self.musicWaits then music:pause() end
+            self.musicWaits = true
+            return
+        end
+        if music and self.musicWaits then
+            music:play()
+        elseif music == nil or music and not music:isPlaying() then
+            -- False when there is none, so it is not looked for every frame.
+            self.music = self.art.Music() or false
+            if self.music then
+                self.music:setVolume(MUSIC_VOLUME)
+                self.music:play()
+            end
+        end
+        self.musicWaits = false
+    end
+
     ---Only remembers what to draw: LÖVE draws when it is its time.
     function view:Draw(game, best)
         self.game, self.best = game, best
         if not self.art.own then Addon.Voices.Watch(game) end
+        self:Walk(game)
+        self:PlayMusic(Addon.db.profile.music and not game.paused)
     end
 
     ---Stone over a part of the board, in line with the stone next to it.

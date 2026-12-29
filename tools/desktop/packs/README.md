@@ -13,6 +13,8 @@ Every file may be left out: a disc, or silence, takes its place.
 | `fleeing.png` | an adventurer that flees |
 | `big.png` | the big potion |
 | `wall.png` `floor.png` | the maze, repeated every five cells; the floor is shown darker |
+| `music` | music, over and over |
+| `step` | a step of yours, every few cells |
 | `shield` `shieldEnd` | sounds: the big potion, and when it wears off |
 | `slay` `death` | an adventurer is caught, and you are |
 | `level` `cleared` `extraLife` `over` | a level begins, it is empty, a life more, the game is over |

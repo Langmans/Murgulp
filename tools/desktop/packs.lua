@@ -40,23 +40,34 @@ return function(love)
             return Image(part == 1 and "wall" or "floor", "repeat")
         end
 
+        ---@param sound string its name without the ending
+        ---@param kind string "static" for a short one, "stream" for music
+        ---@return table? source
+        local function Source(sound, kind)
+            for _, ending in ipairs(SOUNDS) do
+                local data = Data(sound .. "." .. ending)
+                if data then return love.audio.newSource(data, kind) end
+            end
+        end
+
         ---The sound of something that happened (Game:Tell).
         ---@param event string
-        function pack.Event(event)
-            if sources[event] == nil then
-                sources[event] = false
-                for _, ending in ipairs(SOUNDS) do
-                    local data = Data(event .. "." .. ending)
-                    if data then
-                        sources[event] = love.audio.newSource(data, "static")
-                        break
-                    end
-                end
-            end
+        ---@param volume number?
+        function pack.Event(event, volume)
+            if sources[event] == nil then sources[event] = Source(event, "static") or false end
             if sources[event] then
                 sources[event]:stop()
+                sources[event]:setVolume(volume or 1)
                 sources[event]:play()
             end
+        end
+
+        function pack.Step(volume)
+            pack.Event("step", volume)
+        end
+
+        function pack.Music()
+            return Source("music", "stream")
         end
 
         return pack

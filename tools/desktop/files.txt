@@ -3,6 +3,7 @@
 # icon <name> <file> [left top size: its part of the picture]
 # board <name> <wall> <floor>
 # sound <sound kit> <files, one of them by chance>
+# music <name> <files, one after another by chance>
 board blackfathom 126995 188997
 board sunkentemple 128956 128924
 board stranglethorn 188817 188819
@@ -34,7 +35,9 @@ icon skyborne1 8200220 259 1 256
 icon skyborne2 8200220 1 1 256
 sound 213 541156
 sound 229 542439
-sound 416 556000
+sound 417 556003 556004 556005
+sound 2550 540184 540103 540165 540098
+music battle 53591 53592 53605 53609 53610 53225 53226 53227 53228 53229 53230
 sound 420 555995
 sound 878 567439
 sound 888 567431

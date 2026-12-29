@@ -20,7 +20,7 @@ local MOCK_RANGE, MOCK_AFTER, MOCK_AGAIN, MOCK_SPREAD = 4, 1, 8, 6
 
 -- Sound kits: the murloc's cries, and what the client plays for a level and a quest.
 ---@type table<string, number>
-local SOUNDS = { shield = 416, death = 420, extraLife = 888, cleared = 878 }
+local SOUNDS = { shield = 417, death = 420, extraLife = 888, cleared = 878 }
 
 -- Sound kits per race, the man's then the woman's: /lol, /chicken, /rude and dying. The client's own tables have
 -- them (EmotesTextSound, CreatureSoundData). The gnome woman's /rude is a dwarf there, so she has none.

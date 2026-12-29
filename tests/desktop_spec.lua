@@ -67,13 +67,26 @@ local function FakeLove(files)
         end,
     }
     love.audio = {
-        newSource = function(data)
-            return {
-                stop = function() end,
-                play = function()
-                    love.played[#love.played + 1] = data
-                end,
-            }
+        newSource = function(data, kind)
+            local source = { data = data, playing = false }
+            function source.stop()
+                source.playing = false
+            end
+            source.pause = source.stop
+            source.setVolume = source.stop
+            source.setLooping = source.stop
+            function source.isPlaying()
+                return source.playing
+            end
+            function source.play()
+                source.playing = true
+                if kind == "static" then love.played[#love.played + 1] = data end
+            end
+            if kind == "stream" then
+                love.music = source
+                love.tracks = (love.tracks or 0) + 1
+            end
+            return source
         end,
     }
     love.event = {
@@ -287,7 +300,7 @@ describe("the desktop game with the game's own files", function()
         for line in io.lines("tools/desktop/files.txt") do
             local kind, rest = line:match("^(%l+) %S+ (.+)$")
             for id in (rest or ""):gmatch("%d+") do
-                all[id] = kind ~= "sound" and PLAIN or id
+                all[id] = (kind == "icon" or kind == "board") and PLAIN or id
                 if kind == "icon" then break end
             end
         end
@@ -353,11 +366,74 @@ describe("the desktop game with the game's own files", function()
         -- Standing still it is slain before long.
         run(love, 30)
         assert.is_true(#love.played >= 2)
-        assert.are.equal("555995", love.played[1])
+        local heard = {}
+        for _, id in ipairs(love.played) do
+            heard[id] = true
+        end
+        assert.is_true(heard["555995"])
         local silent = start(nil, art())
         silent.keypressed("m")
         run(silent, 30)
         assert.are.equal(0, #silent.played)
+    end)
+
+    it("has music, that waits with the game and goes on after a track", function()
+        local love = start(nil, art())
+        run(love, 0.1)
+        assert.is_true(love.music.playing)
+        love.keypressed("p")
+        run(love, 0.1)
+        assert.is_false(love.music.playing)
+        love.keypressed("p")
+        run(love, 0.1)
+        assert.is_true(love.music.playing)
+        assert.are.equal(1, love.tracks)
+        local first = love.music.data
+        love.music.playing = false
+        run(love, 0.1)
+        assert.are.equal(2, love.tracks)
+        assert.are_not.equal(first, love.music.data)
+        love.keypressed("n")
+        run(love, 0.1)
+        assert.is_false(love.music.playing)
+    end)
+
+    it("lets the murloc's feet be heard as it swims, not when it stands still", function()
+        local feet = { ["540184"] = true, ["540103"] = true, ["540165"] = true, ["540098"] = true }
+        local function steps(love)
+            local count = 0
+            for _, id in ipairs(love.played) do
+                if feet[id] then count = count + 1 end
+            end
+            return count
+        end
+        local love = start(nil, art())
+        love.keypressed("left")
+        run(love, 4)
+        local heard = steps(love)
+        assert.is_true(heard >= 2)
+        love.keypressed("p")
+        run(love, 2)
+        assert.are.equal(heard, steps(love))
+    end)
+
+    it("remembers the look, the board and the sounds", function()
+        local love = start(nil, art())
+        for _, key in ipairs({ "l", "b", "m", "n" }) do
+            love.keypressed(key)
+        end
+        love.quit()
+        assert.are.equal("look classes\nboard sunkentemple\nsounds false\nmusic false", love.files["settings.txt"])
+        local again = start(love.files, art())
+        run(again, 30)
+        assert.are.equal(0, #again.played)
+        assert.is_nil(again.music)
+        again.quit()
+        assert.are.equal(love.files["settings.txt"], again.files["settings.txt"])
+        -- What it does not know stays as it was.
+        local odd = start({ ["settings.txt"] = "look upside\nboard moon\nsounds perhaps\nrubbish" }, art())
+        odd.quit()
+        assert.are.equal("look races\nboard blackfathom\nsounds true\nmusic true", odd.files["settings.txt"])
     end)
 
     it("does without a file that is missing or damaged", function()
@@ -382,6 +458,8 @@ describe("the desktop game with a pack of someone's own", function()
             ["packs/reef/floor.png"] = "sand",
             ["packs/reef/shield.ogg"] = "bubble",
             ["packs/reef/death.wav"] = "bye",
+            ["packs/reef/music.mp3"] = "song",
+            ["packs/reef/step.ogg"] = "splash",
             ["packs/torn/murloc.png"] = "rubbish",
         }
     end
@@ -404,6 +482,10 @@ describe("the desktop game with a pack of someone's own", function()
         assert.are.equal(3, #love.images)
         run(love, 30)
         assert.is_true(has(love.played, "bye"))
+        assert.are.equal("song", love.music.data)
+        love.keypressed("left")
+        run(love, 4)
+        assert.is_true(has(love.played, "splash"))
     end)
 
     it("goes to the next with T, and past a picture that is damaged", function()

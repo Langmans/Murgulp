@@ -21,15 +21,16 @@ in this repository. Then, on Windows, from the repository's folder:
 | B | the board: Blackfathom Deeps, the Sunken Temple, Stranglethorn, the Wailing Caverns, or plain |
 | T | the next [pack](../tools/desktop/packs/README.md) |
 | M | sounds off and on |
+| N | music off and on |
 | Esc | stop |
 
-The best scores are kept per difficulty. The look, the board and the sound are as at first again the next time.
+The best scores are kept per difficulty, and the look, the board, the sounds and the music as you left them.
 Guild scores need the game's own chat, so they are only in the addon.
 
 ## Icons, stones and sounds
 
 They are Blizzard's, so they are not in this repository and may not be handed on. With WoW: Forever on your
-computer, the first start takes the 127 files it needs out of your own installation, which takes a second or
+computer, the first start takes the 144 files it needs out of your own installation, which takes a second or
 two, and keeps them in `.art`. Nothing is downloaded and nothing in the game's folder is changed. When the game
 is not found by itself: `.\tools\desktop.ps1 -WoW "D:\Games\World of Warcraft"`.
 
