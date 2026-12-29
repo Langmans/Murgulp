@@ -7,6 +7,7 @@
 - Or creatures instead of adventurers: an ogre, a gnoll, a centaur and a kobold.
 - The icon of their class small beside a face, and both beside a sheep on the run.
 - Or be a cow, hunted by the heroes of another world: painted portraits, a church, a field, and a real moo.
+- Whoever hunts you is heard now and then as it comes near.
 - Every level begins with the murloc's cry.
 - Gold coins to swallow, that clink; red dots with plain discs.
 - The maze is of the stone of Blackfathom Deeps, the Sunken Temple, Stranglethorn or the Wailing Caverns, or plain.

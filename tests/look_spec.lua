@@ -508,6 +508,33 @@ describe("a hunter close behind", function()
         assert.is_true(#client.played >= 2)
     end)
 
+    it("lets itself be heard as it comes near, once, and not again at once", function()
+        local human = { [6923] = true, [6919] = true }
+        local client, game, watch = chased(9)
+        -- The murloc looks its way, so this is no mocking.
+        game.player.dir = game.Maze.RIGHT
+        watch(1)
+        assert.are.same({}, client.played)
+        local far = game.hunters[1].cell
+        game.hunters[1].cell = game.player.cell + 4
+        watch(1)
+        assert.are.equal(1, #client.played)
+        assert.is_true(human[client.played[1]])
+        -- It goes and comes back.
+        for _ = 1, 2 do
+            game.hunters[1].cell = far
+            watch(1)
+            game.hunters[1].cell = game.player.cell + 4
+            watch(1)
+        end
+        assert.are.equal(1, #client.played)
+        game.hunters[1].cell = far
+        watch(15)
+        game.hunters[1].cell = game.player.cell + 4
+        watch(1)
+        assert.are.equal(2, #client.played)
+    end)
+
     it("says nothing when it is far, or the murloc comes at it, or the game is paused, or it flees", function()
         local client, _, watch = chased(6)
         watch(3)

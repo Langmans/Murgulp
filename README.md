@@ -34,7 +34,7 @@ Every other key keeps doing what it does. In a fight the game pauses and closes 
 | Mage (blue) | keeping at range: close by, he backs off to his corner |
 
 In a ring of that colour is a face, with the class's icon small beside it; a sheep on the run has both small: every level each of them is someone else, a man or a woman of a race the class can have, four different races, with
-that race's voice: close behind a murloc that moves away they laugh or do the chicken, whoever slays you laughs, is
+that race's voice: now and then you hear them come near, close behind a murloc that moves away they laugh or do the chicken, whoever slays you laughs, is
 rude about it or cries for you, not meaning it, and slain they die as that race does.
 
 Or have creatures hunt you, in the same four ways: an ogre, a gnoll, a centaur, and a kobold who does not want you

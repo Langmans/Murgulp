@@ -22,6 +22,8 @@ local GLOAT_AFTER = 0.9
 -- A hunter this near, in cells, mocks a murloc that has swum away from it for so many seconds; then
 -- nobody does for a while, by chance up to MOCK_SPREAD longer.
 local MOCK_RANGE, MOCK_AFTER, MOCK_AGAIN, MOCK_SPREAD = 4, 1, 8, 6
+-- One that comes this near is heard, unless one was just now; and it can be again once it has been this far.
+local NEAR, FAR = 5, 7
 
 -- Sound kits: the murloc that has seen you, as a level begins, Divine Shield, the murloc's death, what the client
 -- plays for a level and a quest, and the murloc's cry and gurgle.
@@ -218,37 +220,71 @@ function Voices.Play(event, which)
     end
 end
 
+---How many cells apart they are, along the paths of the maze if it had no walls.
+---@param game AddonGame
+---@param hunter AddonHunter
+---@return number
+local function Distance(game, hunter)
+    local x, y = Maze.Position(game.player.cell)
+    local hunterX, hunterY = Maze.Position(hunter.cell)
+    return math.abs(x - hunterX) + math.abs(y - hunterY)
+end
+
 ---Whether the murloc moves away from a hunter that is close.
 ---@param game AddonGame
 ---@param hunter AddonHunter
 ---@return boolean
 local function RunsFrom(game, hunter)
-    if hunter.machine.name ~= "hunting" then return false end
+    if hunter.machine.name ~= "hunting" or Distance(game, hunter) > MOCK_RANGE then return false end
     local player = game.player
     local x, y = Maze.Position(player.cell)
     local hunterX, hunterY = Maze.Position(hunter.cell)
     local across, down = x - hunterX, y - hunterY
-    if math.abs(across) + math.abs(down) > MOCK_RANGE then return false end
     return across * Maze.DX[player.dir] + down * Maze.DY[player.dir] > 0
 end
 
 ---The hunter the murloc runs from, since when, and until when nobody mocks it.
 local chaser ---@type number?
 local since, quietUntil = 0, 0
+---Per hunter whether it was far a moment ago.
+---@type table<number, boolean>
+local wasFar = {}
+
+---@param voice AddonVoice
+local function Speak(voice)
+    PlaySound(math.random(2) == 1 and voice.laugh or voice.chicken)
+    quietUntil = GetTime() + MOCK_AGAIN + math.random() * MOCK_SPREAD
+end
+
+---Lets a hunter be heard as it comes near.
+---@param game AddonGame
+local function Lurk(game)
+    for number, hunter in ipairs(game.hunters) do
+        local distance = Distance(game, hunter)
+        if distance >= FAR then
+            wasFar[number] = true
+        elseif distance <= NEAR and wasFar[number] then
+            wasFar[number] = false
+            if hunter.machine.name == "hunting" and GetTime() >= quietUntil then Speak(cast[number]) end
+        end
+    end
+end
 
 ---Looks, every frame, whether a hunter has something to say about a murloc that runs.
 ---@param game AddonGame
 function Voices.Watch(game)
     if not Addon.db.profile.sounds or game.paused or game:State() ~= "playing" then
         chaser = nil
+        for number in pairs(wasFar) do
+            wasFar[number] = false
+        end
         return
     end
+    Lurk(game)
     local now = GetTime()
     if chaser and RunsFrom(game, game.hunters[chaser]) then
         if now - since < MOCK_AFTER or now < quietUntil then return end
-        local voice = cast[chaser]
-        PlaySound(math.random(2) == 1 and voice.laugh or voice.chicken)
-        quietUntil = now + MOCK_AGAIN + math.random() * MOCK_SPREAD
+        Speak(cast[chaser])
         return
     end
     chaser = nil
