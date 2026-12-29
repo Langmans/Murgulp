@@ -60,6 +60,13 @@ same score: [how that works](docs/scores.md). The switch on that page leaves you
 
 [The rules](docs/rules.md) has the numbers, and what differs from the classic.
 
+## On your desktop
+
+The same game also runs [in a window of its own](docs/desktop.md), without World of Warcraft: with stone boards,
+music and the murloc's wet feet, out of your own installation.
+
+![The game in its own window, on the board of Blackfathom Deeps](docs/desktop.jpg)
+
 ## Technical
 
 Three parts that know little of each other:
