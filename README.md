@@ -55,7 +55,8 @@ lua tools/drawing.lua       draws docs/game.svg, the picture above
 - `.lua\bin\lua.exe tests\check.lua`: StyLua, WoW Lua LS (type coverage must be 100%), then the
   specs with line coverage (must be 100%). `test --filter=x` for a partial run, `format` to
   format, `libs` to fetch `Libs\` from the `.pkgmeta` externals. Without `.lua\` yet, run
-  `tests\setup-lua.ps1`.
+  `tests\setup-lua.ps1`; with `-Path ..\.lua` several repositories beside each other share one,
+  as `..\.lua\bin\lua.exe`.
 - Every name the game sees is made from the folder name (`Addon.NAME`, `Addon.Global`);
   `tests/names_spec.lua` loads the addon as "Tester" to prove it.
 - In a copy straight from the repository, General → Development switches on screenshots of
