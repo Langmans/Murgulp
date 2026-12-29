@@ -186,7 +186,7 @@ describe("the figures", function()
         return client.Addon.WindowView
     end
 
-    ---Everyone the first race and sex the class can have, or a race by its place in the class's list.
+    ---Each the first race its class can have that is still free, or the last; the mage's first is undead.
     local function cast(client, race, sex)
         client.Addon.Voices.Cast(function(n)
             return n == 2 and (sex or 1) or (race == "last" and n or 1)
@@ -197,10 +197,24 @@ describe("the figures", function()
         local client = opened()
         cast(client, "first", 2)
         local mage = draw(client).hunters[4]
-        assert.are.equal("Interface\\Icons\\Achievement_Character_Human_Female", mage.icon.texture)
+        assert.are.equal("Interface\\Icons\\Achievement_Character_Undead_Female", mage.icon.texture)
         assert.is_true(mage.body.color[3] > 0.9)
         cast(client, "first", 1)
-        assert.are.equal("Interface\\Icons\\Achievement_Character_Human_Male", draw(client).hunters[4].icon.texture)
+        assert.are.equal("Interface\\Icons\\Achievement_Character_Undead_Male", draw(client).hunters[4].icon.texture)
+    end)
+
+    it("are of four races, never two of the same", function()
+        local client = opened()
+        local Voices = client.Addon.Voices
+        for _ = 1, 200 do
+            Voices.Cast(math.random)
+            local seen = {}
+            for _, face in ipairs(Voices.faces) do
+                local race = face:match("^%a+")
+                assert.is_nil(seen[race], race)
+                seen[race] = true
+            end
+        end
     end)
 
     it("move among coins, or among discs when the player wants plain ones", function()
@@ -250,13 +264,13 @@ describe("the figures", function()
         local client = opened()
         client.atlases = { ["raceicon128-skyborne-male"] = true }
         cast(client, "last")
-        local icon = draw(client).hunters[4].icon
+        local icon = draw(client).hunters[1].icon
         assert.are.equal("raceicon128-skyborne-male", icon.atlas)
         client.atlases = {}
         cast(client, "first")
         draw(client)
         cast(client, "last")
-        assert.are.equal("Interface\\Icons\\ClassIcon_Mage", draw(client).hunters[4].icon.texture)
+        assert.are.equal("Interface\\Icons\\ClassIcon_Warrior", draw(client).hunters[1].icon.texture)
     end)
 
     it("are the classes' icons when the player likes those better; the murloc looks where it moves", function()
@@ -315,7 +329,7 @@ describe("the figures", function()
             return name(mage.race) .. " " .. name(mage.class)
         end
         assert.are.equal("- ClassIcon_Mage", badges("hunting"))
-        assert.are.equal("Achievement_Character_Human_Male ClassIcon_Mage", badges("fleeing"))
+        assert.are.equal("Achievement_Character_Undead_Male ClassIcon_Mage", badges("fleeing"))
         assert.is_true(mage.class.icon:GetCenter() > mage.icon:GetCenter())
         assert.is_true(mage.race.icon:GetCenter() < mage.icon:GetCenter())
         assert.are.equal("- ClassIcon_Mage", badges("spirit"))

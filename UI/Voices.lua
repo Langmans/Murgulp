@@ -99,14 +99,30 @@ Voices.faces = {}
 ---@type AddonVoice[]
 local cast = {}
 
+---Draws a race that none of the others has, as long as there is one.
+---@param races string[]
+---@param taken table<string, boolean> gets the new one too
+---@param random fun(n: number): number
+---@return string
+local function DrawRace(races, taken, random)
+    local free = {}
+    for _, race in ipairs(races) do
+        if not taken[race] then free[#free + 1] = race end
+    end
+    local from = free[1] and free or races
+    local race = from[random(#from)]
+    taken[race] = true
+    return race
+end
+
 ---Draws who the hunters are.
 ---@param random fun(n: number): number
 function Voices.Cast(random)
     Voices.hasClasses = Addon.db.profile.foes ~= "creatures"
+    local taken = {}
     for i, kind in ipairs(Addon.HunterKinds) do
         if Voices.hasClasses then
-            local races = Voices.CLASSES[kind.key]
-            local race, sex = races[random(#races)], random(2)
+            local race, sex = DrawRace(Voices.CLASSES[kind.key], taken, random), random(2)
             cast[i], Voices.faces[i] = Voices.RACES[race][sex], race .. sex
         else
             local creature = Voices.CREATURES[kind.key]
