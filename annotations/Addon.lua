@@ -13,6 +13,7 @@
 ---@field HunterKinds AddonHunterKind[]
 ---@field HunterStates table<string, AddonHunterState>
 ---@field Powers AddonPowers
+---@field Spells AddonSpells
 ---@field Game AddonGame
 ---@field Replay AddonReplay
 ---@field Bot AddonBot
@@ -128,6 +129,7 @@
 ---@field Index fun(x: number, y: number): number
 ---@field Position fun(cell: number): number, number
 ---@field Kind fun(cell: number): string
+---@field Distance fun(from: number, to: number): number
 ---@field Next fun(cell: number, dir: number): number?
 ---@field Opposite fun(dir: number): number
 ---@field IsOpen fun(cell: number?): boolean
@@ -147,9 +149,11 @@
 
 ---@class AddonDifficultyRules
 ---@field ahead number
+---@field hunters number
 ---@field hunting number
 ---@field shield number
 ---@field leastShield number seconds
+---@field spells boolean
 ---@field escapes boolean
 
 ---@class AddonRules
@@ -158,6 +162,8 @@
 ---@field hunting number
 ---@field shield number seconds
 ---@field charge number potions left
+---@field hunters number the level each hunter starts at
+---@field spells boolean whether the hunters have their small spells
 ---@field escapes boolean whether the hunters have a spell against the shield
 
 ---@class AddonLevels
@@ -165,7 +171,7 @@
 ---@field IsDifficulty fun(name: string): boolean
 ---@field Rules fun(level: number, difficulty: AddonDifficulty): AddonRules
 
----@alias AddonGameEvent "level"|"potion"|"shield"|"shieldEnd"|"escape"|"slay"|"death"|"extraLife"|"cleared"|"over"|"power"|"powerGone"|"take"|"ward"
+---@alias AddonGameEvent "level"|"potion"|"shield"|"shieldEnd"|"escape"|"slay"|"death"|"extraLife"|"cleared"|"over"|"power"|"powerGone"|"take"|"ward"|"levelUp"|"spell"|"trapped"
 
 ---@class AddonActor
 ---@field cell number where it is, or comes from
@@ -200,6 +206,9 @@
 ---@field slain boolean during this shield
 ---@field escaped boolean whether it used its spell on this level
 ---@field escapeAt? number seconds after it began to flee
+---@field level number its own
+---@field ready number seconds until its small spell is ready
+---@field casting number seconds the small spell still works, or is to be seen
 
 ---@class AddonGame
 ---@field Maze AddonMaze
@@ -234,6 +243,9 @@
 ---@field freeze number seconds of it left
 ---@field vanish number seconds of it left
 ---@field ward boolean the next hit does nothing
+---@field leveled? number the hunter that went up with this level
+---@field trap? AddonTrap the one that lies in the maze
+---@field slowed number seconds the murloc is still slow from one
 ---@field phase number
 ---@field phaseTime number
 ---@field New fun(listener: (fun(game: AddonGame, event: AddonGameEvent, which?: number)), difficulty: AddonDifficulty, name: string, salt: number): AddonGame
@@ -268,6 +280,21 @@
 ---@class AddonPower: AddonActor
 ---@field kind AddonPowerKind
 ---@field time number seconds until it is gone
+
+---@class AddonTrap: AddonActor
+---@field time number seconds until it is gone
+
+---@class AddonSpell
+---@field use fun(hunter: AddonHunter, dir: number): boolean
+---@field lasts number seconds
+---@field speed number times its own
+
+---@class AddonSpells
+---@field SLOW number times the murloc's speed
+---@field Try fun(hunter: AddonHunter, dir: number): boolean
+---@field Speed fun(hunter: AddonHunter): number
+---@field Clear fun(game: AddonGame)
+---@field Update fun(game: AddonGame, dt: number)
 
 ---@class AddonPowers
 ---@field ORDER AddonPowerKind[]
@@ -362,6 +389,9 @@
 ---@class AddonHunterFigure: AddonFigure
 ---@field class AddonBadge at its top right
 ---@field race AddonBadge at its top left
+---@field spell AddonBadge at its bottom left
+---@field level FontString at its bottom right
+---@field levelRing Texture
 
 ---@class AddonBadge who a hunter is, small
 ---@field icon Texture
@@ -394,6 +424,7 @@
 ---@field shield Texture
 ---@field murloc AddonFigure
 ---@field power AddonFigure
+---@field trap AddonFigure
 ---@field hunters AddonHunterFigure[]
 
 ---@class AddonController

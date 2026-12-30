@@ -26,16 +26,6 @@ Powers.ORDER = { "haste", "freeze", "blast", "vanish", "ward" }
 ---@type table<AddonPowerKind, number>
 local LASTS = { haste = 6, freeze = 4, vanish = 6 }
 
----Cells from one to the other, if the maze had no walls.
----@param from number a cell
----@param to number
----@return number
-local function Distance(from, to)
-    local x, y = Maze.Position(from)
-    local toX, toY = Maze.Position(to)
-    return math.abs(x - toX) + math.abs(y - toY)
-end
-
 ---@param game AddonGame
 local function Plan(game)
     game.powerAt = game.left - EVERY - game:Random(SPREAD)
@@ -48,7 +38,8 @@ local function Place(game)
     local pick, places = nil, 0
     for cell = 1, Maze.WIDTH * Maze.HEIGHT do
         local kind = Maze.Kind(cell)
-        if (kind == "." or kind == "o") and not game.potions[cell] and Distance(cell, game.player.cell) >= AWAY then
+        local isEmpty = (kind == "." or kind == "o") and not game.potions[cell]
+        if isEmpty and Maze.Distance(cell, game.player.cell) >= AWAY then
             places = places + 1
             if game:Random(places) == 1 then pick = cell end
         end
@@ -100,7 +91,7 @@ local function Take(game, kind)
         for _, hunter in ipairs(game.hunters) do
             local state = hunter.machine.name
             local isOut = state == "hunting" or state == "fleeing" or state == "escape"
-            if isOut and Distance(hunter.cell, game.player.cell) <= REACH then game:Slay(hunter) end
+            if isOut and Maze.Distance(hunter.cell, game.player.cell) <= REACH then game:Slay(hunter) end
         end
     end
 end

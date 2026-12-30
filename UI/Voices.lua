@@ -33,6 +33,10 @@ local SOUNDS = { level = 416, shield = 1489, death = 420, extraLife = 888, clear
 -- Per kind of hunter its spell against the shield, as that sounds in the game (SpellVisualKitEffect).
 ---@type table<string, number>
 local SPELLS = { warrior = 3660, rogue = 3324, hunter = 1484, mage = 2559 }
+-- The same for its small spell: Charge, Sprint, Frost Trap and Blink; and Freezing Trap when it goes off.
+---@type table<string, number>
+local SMALL_SPELLS = { warrior = 3330, rogue = 3339, hunter = 358889, mage = 3226 }
+local TRAPPED = 29
 -- Per power, in the order of Powers.ORDER, that of the spell it looks like: Sprint, Frost Nova, Goblin Sapper Charge,
 -- Vanish and Power Word: Shield; and that shield when it breaks.
 local POWERS, BROKEN = { 3339, 3076, 3077, 3324, 2562 }, 39
@@ -211,12 +215,15 @@ function Voices.Play(event, which)
         return
     end
     if event == "ward" then PlaySound(BROKEN) end
+    if event == "trapped" then PlaySound(TRAPPED) end
     if event == "shield" then PlayLater("cry", CRY_AFTER) end
     local voice = which and cast[which]
     if not voice then return end
     if event == "slay" then
         PlaySound(voice.death)
         PlayLater("gurgle", GURGLE_AFTER)
+    elseif event == "spell" then
+        PlaySound(SMALL_SPELLS[Addon.HunterKinds[which].key])
     elseif event == "escape" then
         PlaySound(SPELLS[Addon.HunterKinds[which].key])
         PlayLater(voice.no or voice.laugh, NO_AFTER)
@@ -228,23 +235,13 @@ function Voices.Play(event, which)
     end
 end
 
----How many cells apart they are, along the paths of the maze if it had no walls.
----@param game AddonGame
----@param hunter AddonHunter
----@return number
-local function Distance(game, hunter)
-    local x, y = Maze.Position(game.player.cell)
-    local hunterX, hunterY = Maze.Position(hunter.cell)
-    return math.abs(x - hunterX) + math.abs(y - hunterY)
-end
-
 ---Whether the murloc moves away from a hunter that is close.
 ---@param game AddonGame
 ---@param hunter AddonHunter
 ---@return boolean
 local function RunsFrom(game, hunter)
-    if hunter.machine.name ~= "hunting" or Distance(game, hunter) > MOCK_RANGE then return false end
     local player = game.player
+    if hunter.machine.name ~= "hunting" or Maze.Distance(player.cell, hunter.cell) > MOCK_RANGE then return false end
     local x, y = Maze.Position(player.cell)
     local hunterX, hunterY = Maze.Position(hunter.cell)
     local across, down = x - hunterX, y - hunterY
@@ -268,7 +265,7 @@ end
 ---@param game AddonGame
 local function Lurk(game)
     for number, hunter in ipairs(game.hunters) do
-        local distance = Distance(game, hunter)
+        local distance = Maze.Distance(game.player.cell, hunter.cell)
         if distance >= FAR then
             wasFar[number] = true
         elseif distance <= NEAR and wasFar[number] then

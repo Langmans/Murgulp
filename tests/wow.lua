@@ -426,6 +426,10 @@ function NewClient(opts)
     function Region:SetVertexColor(r, g, b, a)
         self.color = { r, g, b, a or 1 }
     end
+    function Region:SetTextColor(r, g, b, a)
+        assert(self.kind == "FontString", "SetTextColor on something that is not text")
+        self.textColor = { r, g, b, a or 1 }
+    end
     function Region:SetTexture(texture, wrap)
         local own = type(texture) == "string" and texture:match("^Interface\\AddOns\\(.*)$")
         -- The real one shows a green square.

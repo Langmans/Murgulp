@@ -67,6 +67,16 @@ function Maze.Kind(cell)
     return kinds[cell]
 end
 
+---Cells from one to the other, if the maze had no walls.
+---@param from number a cell
+---@param to number
+---@return number
+function Maze.Distance(from, to)
+    local x, y = Maze.Position(from)
+    local toX, toY = Maze.Position(to)
+    return math.abs(x - toX) + math.abs(y - toY)
+end
+
 ---The cell beside one; past the left and right edge it goes on at the other side.
 ---@param cell number
 ---@param dir number

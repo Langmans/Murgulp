@@ -350,8 +350,8 @@ describe("on Hard a hunter", function()
         for level = 1, 25 do
             local hard, own = Addon.Levels.Rules(level, "hard"), Addon.Levels.Rules(level, "nospells")
             assert.is_true(hard.escapes)
-            assert.is_false(own.escapes)
-            own.escapes = true
+            assert.is_false(own.escapes or own.spells)
+            own.escapes, own.spells = true, true
             assert.are.same(hard, own)
         end
     end)

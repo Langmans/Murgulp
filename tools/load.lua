@@ -8,6 +8,7 @@ local FILES = {
     "Game/Hunters.lua",
     "Game/Levels.lua",
     "Game/Powers.lua",
+    "Game/Spells.lua",
     "Game/Game.lua",
     "Game/Replay.lua",
     "Game/Bot.lua",

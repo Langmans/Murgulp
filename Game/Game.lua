@@ -22,6 +22,8 @@ local TOUCH = 0.7
 local FULL_SPEED, LEAVING_SPEED, SPIRIT_SPEED = 7.5, 3, 11
 -- What a charge adds to a hunter's share, and once more with half of its potions left.
 local CHARGE_SPEED = 0.05
+-- And each level it gained, up to so many.
+local LEVEL_SPEED, FASTER_LEVELS = 0.01, 4
 -- What haste does to the murloc's speed.
 local HASTE = 1.3
 
@@ -162,11 +164,14 @@ function Game:StartLevel(level)
         self.potions[cell] = (kind == "." or kind == "o") and kind or nil
         if self.potions[cell] then self.left = self.left + 1 end
     end
-    for _, hunter in ipairs(self.hunters) do
+    self.leveled = level > 1 and self:Random(#self.hunters) or nil
+    for i, hunter in ipairs(self.hunters) do
         hunter.escaped = false
+        hunter.level = level == 1 and self.rules.hunters or hunter.level + (i == self.leveled and 1 or 0)
     end
     Addon.Powers.Start(self)
     self:Tell("level")
+    if self.leveled then self:Tell("levelUp", self.leveled) end
     self.machine:Go("ready")
 end
 
@@ -188,6 +193,7 @@ function Game:PlaceAll()
         hunter.wait, hunter.slain = hunter.kind.wait, false
         hunter.machine:Go(i == 1 and "hunting" or "home")
     end
+    Addon.Spells.Clear(self)
 end
 
 ---Whether the hunters rest in their corners rather than hunt.
@@ -212,11 +218,12 @@ function Game:Charge(hunter)
     return self.left > charge / 2 and 1 or 2
 end
 
----Slower on its way through potions, faster under the shield and with haste.
+---Slower on its way through potions and out of a trap, faster under the shield and with haste.
 ---@return number
 function Game:PlayerSpeed()
     local stage, player = self.rules.stage, self.player
     local full = self.haste > 0 and FULL_SPEED * HASTE or FULL_SPEED
+    if self.slowed > 0 then full = full * Addon.Spells.SLOW end
     if self.potions[player.next or player.cell] then
         return full * (self.shield > 0 and stage.shieldedDrinking or stage.drinking)
     end
@@ -234,7 +241,9 @@ function Game:HunterSpeed(hunter)
     if escape == "stands" then return 0 end
     if Maze.Kind(hunter.cell) == " " then return FULL_SPEED * stage.tunnel end
     if state == "hunting" or escape == "hunts" then
-        return FULL_SPEED * (self.rules.hunting + CHARGE_SPEED * self:Charge(hunter))
+        local gained = math.min(hunter.level - self.rules.hunters, FASTER_LEVELS)
+        local share = self.rules.hunting + LEVEL_SPEED * gained
+        return FULL_SPEED * (share + CHARGE_SPEED * self:Charge(hunter)) * Addon.Spells.Speed(hunter)
     end
     if state == "fleeing" or escape == "flees" then return FULL_SPEED * stage.fleeing end
     return LEAVING_SPEED
@@ -350,6 +359,7 @@ end
 ---Divine Shield, and the hunters turn round and flee. On the levels without shield time they only turn.
 function Game:StartShield()
     self.shield, self.slain = self:ShieldTime(), 0
+    if self.shield > 0 then self.slowed = 0 end
     for _, hunter in ipairs(self.hunters) do
         hunter.slain = hunter.machine.name == "spirit"
         if hunter.machine.name == "hunting" then
@@ -424,6 +434,7 @@ function Game:Play(dt)
     Move(self.player, self:PlayerSpeed() * dt, SteerPlayer)
     self:Drink()
     Addon.Powers.Update(self, dt)
+    Addon.Spells.Update(self, dt)
     for _, hunter in ipairs(self.hunters) do
         if self:State() ~= "playing" then return end
         hunter.machine:Update(dt)

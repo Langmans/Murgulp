@@ -45,6 +45,19 @@ rude about it or cries for you, not meaning it, and slain they die as that race 
 Or have creatures hunt you, in the same four ways: an ogre, a gnoll, a centaur, and a kobold who does not want you
 to take his candle (`/gulp options`).
 
+Each has a level of its own, the number at the bottom right of its face. With every level you clear one of the four goes up,
+by chance: its number is gold as the next level begins, and it is a little faster. From level 2 on it has a small spell,
+which comes back sooner with every level after that. You see its icon at the bottom left of the face, and hear it:
+
+| Adventurer | Spell | |
+|---|---|---|
+| Warrior | Charge | a dash at you when he sees you down the corridor |
+| Rogue | Sprint | faster for a moment, when you are far away |
+| Hunter | Frost Trap | lies there for ten seconds, and slows you for a moment; not in your bubble |
+| Mage | Blink | three cells ahead at once, never right beside you |
+
+Not on Easy, nor on Hard without spells.
+
 ### Or a cow
 
 `/gulp options`, *Who you are*: a cow in a church, hunted by a barbarian, a paladin, an assassin, an amazon, a druid, a
@@ -71,9 +84,9 @@ At 10000 points you get a life. The levels get faster, and the bubble gets short
 | Difficulty | |
 |---|---|
 | Easy | Normal with slower adventurers and a longer bubble |
-| Normal | the speeds and times of the arcade classic |
-| Hard, no spells | starts as fast as Normal's level 5 |
-| Hard | starts as fast as Normal's level 5, and the adventurers have a spell against the bubble |
+| Normal | the speeds and times of the arcade classic, and the small spells |
+| Hard, no spells | starts as fast as Normal's level 5, and they have no spells at all |
+| Hard | starts as fast as Normal's level 5, they have their small spells at once, and one against the bubble |
 
 On Hard an adventurer that flees may save itself, once a level, for three seconds: the icon of its spell in an orange ring.
 The warrior hunts on behind Shield Wall, the rogue vanishes and hunts on too, the hunter cannot be touched in Deterrence, and

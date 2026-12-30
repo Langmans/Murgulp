@@ -2,7 +2,7 @@
 -- the addon's window (UI/View.lua), given to the same controller.
 --
 --   # wall   . potion   o big potion   M murloc (U with Divine Shield)
---   W R H N  warrior, rogue, hunter, mage   f one that flees   " a spirit
+--   W R H N  warrior, rogue, hunter, mage   f one that flees   " a spirit   x a trap
 
 local LETTERS = { warrior = "W", rogue = "R", hunter = "H", mage = "N" }
 local COLORS = {
@@ -16,6 +16,7 @@ local COLORS = {
     H = "32",
     N = "96",
     f = "94",
+    x = "96",
     ['"'] = "90",
 }
 
@@ -53,6 +54,7 @@ return function(Addon, write, color)
             local column = (math.floor(x + 0.5) - 1) % Maze.WIDTH + 1
             chars[Maze.Index(column, math.floor(y + 0.5))] = char
         end
+        if game.trap then put(game.trap, "x") end
         for _, hunter in ipairs(game.hunters) do
             local state = hunter.machine.name
             put(hunter, state == "fleeing" and "f" or state == "spirit" and '"' or LETTERS[hunter.kind.key])

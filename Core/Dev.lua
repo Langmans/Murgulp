@@ -63,7 +63,16 @@ hooksecurefunc(Addon, "OpenOptions", function()
 end)
 
 -- The moments of the game worth a look.
-local GAME_KINDS = { shield = true, slay = true, death = true, cleared = true, over = true }
+local GAME_KINDS = {
+    shield = true,
+    slay = true,
+    death = true,
+    cleared = true,
+    over = true,
+    levelUp = true,
+    spell = true,
+    trapped = true,
+}
 ---@param _controller AddonController
 ---@param _game AddonGame
 ---@param event AddonGameEvent

@@ -50,7 +50,7 @@ local function fromRuben(seconds)
     local record = play(ruben, seconds or 40)
     ruben:advance(40)
     local offer = take(ruben)
-    ruben:hear({ { TOC_NAME, "G:3:Ruben:normal" } }, "Aldo")
+    ruben:hear({ { TOC_NAME, "G:4:Ruben:normal" } }, "Aldo")
     ruben:advance(20)
     return record, offer, take(ruben)
 end
@@ -62,24 +62,24 @@ end
 describe("the guild's scores", function()
     it("begin with a hello, and an answer to that of another", function()
         local client = member("Aldo")
-        assert.are.equal("H:3:0:0:0:0", asText(take(client)))
-        client:hear({ { TOC_NAME, "H:3:0:0:0:0" }, { TOC_NAME, "H:3:0:0:0:0" } }, "Ruben")
+        assert.are.equal("H:4:0:0:0:0", asText(take(client)))
+        client:hear({ { TOC_NAME, "H:4:0:0:0:0" }, { TOC_NAME, "H:4:0:0:0:0" } }, "Ruben")
         client:advance(30)
-        assert.are.equal("O:3:0:0:0:0", asText(take(client)))
-        client:hear({ { TOC_NAME, "O:3:0:0:0:0" } }, "Ruben")
+        assert.are.equal("O:4:0:0:0:0", asText(take(client)))
+        client:hear({ { TOC_NAME, "O:4:0:0:0:0" } }, "Ruben")
         client:advance(30)
         assert.are.equal("", asText(take(client)))
     end)
 
     it("reach another client, which plays the game over before it counts", function()
         local record, offer, answer = fromRuben()
-        assert.are.equal("O:3:0:" .. record.score .. ":0:0", asText(offer))
+        assert.are.equal("O:4:0:" .. record.score .. ":0:0", asText(offer))
         assert.is_true(#answer >= 1)
         local aldo = member("Aldo")
         take(aldo)
         aldo:hear(offer, "Ruben")
         aldo:advance(10)
-        assert.are.equal("G:3:Ruben:normal", asText(take(aldo)))
+        assert.are.equal("G:4:Ruben:normal", asText(take(aldo)))
         aldo:hear(answer, "Ruben")
         assert.are.same({}, rows(aldo))
         aldo:advance(60)
@@ -113,12 +113,12 @@ describe("the guild's scores", function()
         local record, _, answer = fromRuben()
         local aldo = member("Aldo")
         take(aldo)
-        answer[1][2] = answer[1][2]:gsub("R:3:" .. record.score, "R:3:" .. record.score + 5000)
+        answer[1][2] = answer[1][2]:gsub("R:4:" .. record.score, "R:4:" .. record.score + 5000)
         aldo:hear(answer, "Ruben")
         aldo:advance(60)
         assert.are.same({}, rows(aldo))
         -- Nor ask for it again.
-        aldo:hear({ { TOC_NAME, "O:3:0:" .. record.score + 5000 .. ":0" } }, "Ruben")
+        aldo:hear({ { TOC_NAME, "O:4:0:" .. record.score + 5000 .. ":0" } }, "Ruben")
         aldo:advance(10)
         assert.are.equal("", asText(take(aldo)))
     end)
@@ -137,22 +137,22 @@ describe("the guild's scores", function()
         for _, text in ipairs({
             "",
             "X",
-            "H:3",
+            "H:4",
             "O:1:0:9999:0", -- other rules
-            "G:3:Ruben:normal", -- not of me
-            "G:3:Aldo:nightmare",
-            "G:3:Aldo:normal", -- I have none
-            "R:3:500:",
-            "R:3:500:normal,1,10",
-            "R:3:500:nightmare,1,10,",
-            "R:3:500:normal,1,99999999,",
-            "R:3:500:normal,1,10,",
+            "G:4:Ruben:normal", -- not of me
+            "G:4:Aldo:nightmare",
+            "G:4:Aldo:normal", -- I have none
+            "R:4:500:",
+            "R:4:500:normal,1,10",
+            "R:4:500:nightmare,1,10,",
+            "R:4:500:normal,1,99999999,",
+            "R:4:500:normal,1,10,",
         }) do
             aldo:hear({ { TOC_NAME, text } }, "Ruben")
         end
         -- Its own words come back from the guild too.
-        aldo:hear({ { TOC_NAME, "O:3:0:9999:0" } }, "Aldo")
-        aldo:fire("CHAT_MSG_ADDON", TOC_NAME, "O:3:0:9999:0", "WHISPER", "Ruben-Doomhowl")
+        aldo:hear({ { TOC_NAME, "O:4:0:9999:0" } }, "Aldo")
+        aldo:fire("CHAT_MSG_ADDON", TOC_NAME, "O:4:0:9999:0", "WHISPER", "Ruben-Doomhowl")
         aldo:advance(30)
         assert.are.equal("", asText(take(aldo)))
         assert.are.same({}, rows(aldo))
@@ -162,10 +162,10 @@ describe("the guild's scores", function()
     it("have Hard without spells last, as an older version says and knows only three", function()
         local aldo = member("Aldo")
         take(aldo)
-        aldo:hear({ { TOC_NAME, "O:3:0:0:700" } }, "Ruben")
-        assert.are.equal("G:3:Ruben:hard", asText(take(aldo)))
-        aldo:hear({ { TOC_NAME, "O:3:0:0:0:900:950" } }, "Ruben")
-        assert.are.equal("G:3:Ruben:nospells", asText(take(aldo)))
+        aldo:hear({ { TOC_NAME, "O:4:0:0:700" } }, "Ruben")
+        assert.are.equal("G:4:Ruben:hard", asText(take(aldo)))
+        aldo:hear({ { TOC_NAME, "O:4:0:0:0:900:950" } }, "Ruben")
+        assert.are.equal("G:4:Ruben:nospells", asText(take(aldo)))
     end)
 
     it("wait while the client keeps chat locked, and the checking waits for the end of a fight", function()
@@ -178,7 +178,7 @@ describe("the guild's scores", function()
         assert.are.equal("", asText(take(aldo)))
         aldo.chatLocked = false
         aldo:advance(90)
-        assert.is_truthy(asText(take(aldo)):find("^O:3:0:%d+:0:0$"))
+        assert.is_truthy(asText(take(aldo)):find("^O:4:0:%d+:0:0$"))
         aldo.inCombat = true
         aldo:hear(answer, "Ruben")
         aldo:advance(60)
@@ -191,7 +191,7 @@ describe("the guild's scores", function()
     it("are in order, by name when they are the same", function()
         local aldo = member("Aldo")
         local function record(score)
-            return { normal = { score = score, level = 1, rules = 3, replay = "" } }
+            return { normal = { score = score, level = 1, rules = 4, replay = "" } }
         end
         aldo.Addon.db.global.guilds["Murlocs United-Doomhowl"] = {
             Zed = record(50),
@@ -217,7 +217,7 @@ describe("the guild's scores", function()
         local aldo = member("Aldo")
         take(aldo)
         aldo.Addon.db.profile.share = false
-        aldo:hear({ { TOC_NAME, "H:3:0:9999:0" } }, "Ruben")
+        aldo:hear({ { TOC_NAME, "H:4:0:9999:0" } }, "Ruben")
         aldo:advance(40)
         assert.are.same({}, aldo.wire)
     end)
@@ -261,7 +261,7 @@ describe("the page of scores", function()
         assert.are.same({}, aldo.wire)
         share.set(nil, true)
         aldo:advance(40)
-        assert.are.equal("H:3:0:0:0:0", asText(aldo.wire))
+        assert.are.equal("H:4:0:0:0:0", asText(aldo.wire))
     end)
 
     it("opens with its command", function()

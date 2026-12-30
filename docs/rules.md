@@ -82,19 +82,42 @@ one waits for as many coins again. They are in `Game/Powers.lua`.
 
 Slain by a power they are worth 200, 400, 800 and 1600 too. A death ends whatever still works.
 
+## The adventurers' own levels
+
+Our own as well, on every difficulty. Each adventurer begins at level 1, and on Hard at 2. With every level the murloc clears
+one of the four goes up, by chance. Each level gained adds 1% of full speed to how fast it hunts, up to 4%. A death
+changes nothing.
+
+### The small spells
+
+From its level 2 on an adventurer that hunts uses its spell as soon as it is ready and of use, on Normal and Hard. It is ready 5
+seconds after a round begins, and again after 14 seconds at level 2, 12 at level 3, 10 at level 4 and 8 from level 5 on. They are
+in `Game/Spells.lua`; far and near are counted along the paths of a maze without walls.
+
+| Adventurer | Spell | When | What it does |
+|---|---|---|---|
+| Warrior | Charge | the murloc is 3 to 8 cells ahead in his corridor | 140% of his speed for 0.8 s |
+| Rogue | Sprint | it is at least 5 cells away | 125% of his speed for 1.5 s |
+| Hunter | Frost Trap | it is at least 5 cells away, and no trap lies there | lies in his cell for 10 s; the murloc that steps in has 70% of its speed for 1.5 s, and with the bubble nothing happens |
+| Mage | Blink | the three cells ahead are open, and he lands at least 6 cells from it and not in the tunnel | he is there at once |
+
+`Game/Bot.lua` played 250 games of each with and without the levels and the small spells. On Normal it scored 5161 rather than
+5187, and cleared the first level in 85% of the games both ways. On Hard it scored 2453 rather than 2560, and cleared the first
+level in 20% rather than 24%, which may be chance. It seldom gets past the third level, so how much they matter after that was not measured.
+
 ## Easy and Hard
 
 These are our own too.
 
-- **Easy:** Normal, with adventurers that hunt at 90% of their speed, and a bubble that lasts half as
+- **Easy:** Normal, with adventurers that hunt at 90% of their speed and have no spells, and a bubble that lasts half as
   long again and always at least 3 seconds.
 - **Hard:** Normal from level 5 on. The first level is still called level 1. And the adventurers have a spell
   against the bubble.
-- **Hard, no spells:** Hard without those spells.
+- **Hard, no spells:** Hard without those spells and without the small ones.
 
-### The spells
+### The spells against the bubble
 
-How much they matter was measured before there were powers: a bot that looks 2.5 seconds ahead played 420 games of Hard, and the same 420 without
+How much they matter was measured before there were powers and small spells: a bot that looks 2.5 seconds ahead played 420 games of Hard, and the same 420 without
 the spells. Without them it scored 10% more (95% certain: 2 to 18%), as it caught 13.0 adventurers a game rather than 11.2.
 How far it got hardly changed: it cleared the first level in 92% of the games rather than 90%, and the third in 36% rather
 than 31%, differences that may be chance. So they cost points more than lives, and each of the two has its own best score.
@@ -117,6 +140,7 @@ does not slay the murloc. When the bubble has not burst by then, the adventurer 
 - The adventurers leave the house after 1, 4 and 7 seconds; in the classic it depends on what was eaten
   ([Home Sweet Home](https://pacman.holenet.info/#CH2_Home_Sweet_Home)).
 - The mage backs off within 6 cells, not 8 ([the fourth ghost](https://pacman.holenet.info/#CH4_Clyde)).
+- The adventurers have [levels and small spells of their own](#the-adventurers-own-levels).
 - In place of the bonus fruit there are [powers](#powers).
 - In the classic a few crossings are closed to ghosts going up, and an ambush goes wrong when the player
   faces up ([Areas To Exploit](https://pacman.holenet.info/#CH2_Areas_To_Exploit), [the second ghost](https://pacman.holenet.info/#CH4_Pinky)). Not here.

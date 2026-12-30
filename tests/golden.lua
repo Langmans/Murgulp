@@ -1,15 +1,15 @@
 -- Made by tools/golden.lua.
 return {
-    rules = 3,
+    rules = 4,
     name = "Murgulp",
     {
-        score = 8350,
-        level = 3,
-        text = "normal,13,7856,B4PpCwBhDgDpIgDiDZgDrFyErCoCjD6DpFoCqChDbwEzEwBpCjDawBZiDZiDrCyBZ6DxNiDjDyBpCyBrCgJpCgDpCoCjD4DrCyEhDajDiDpCiDhDgDaboL5JrCYzBwBZbYpCoC5MYjD6DpFyEhDbaxEqCrC6DpCzBawBab6DpCYxBoIaZwHxQqUhDzBYxEYrFoCjDoCrC4DzEoCxQgPhDYhDoCxHoCjDaxBoCrF6DrCoCrC6DpFoCqChDb4DrFYhDrCarCoCrC6DpFoCqCZqCpCbZba5D4J7DxBYyBhDoC6D5GqCjDahDajDoIpCoCpCgDrCpCaxEbYzBpFboCrCwByBbiDpCgDjSqRhDqCpCzBoIpCwBrCwBpCgDpLyEpCbazBqCrCyBxEazEwBxQgPhDYhDoCxHoCjDaxBoCrF6DrCoCrC6DpFoCqChDb4DrFwBpCjGazEqCrCoCrCgDpCwBrC6DpFqChJoFpCyEpCoF7JxBbZoCzEiDrCgDzB6DYbqCxBa7DyB5DqCxBarCyBpCyBpCoCaZgG",
+        score = 9670,
+        level = 4,
+        text = "normal,36,10808,B4PpCwBhDgDpIgDiDZgDrFyErCoCjD6DpFoCqChDbwEzEwBpCyHjDajDoFrC4DjDyEpFoCqCZqCpCzBaxEyHpCwE6GxEiDrCyBhDajDoIhDoChDoCyBpCzBYzB4GrCwByBbiD5DwBahDqChDwBzNiVrCgDjDYhDoC5MYqCYaYaYaYaYaYaYaYaYaYaYaYaYaYaYaYaYaZoCpC6DpFbyBjDqCrCoLrFiDrCxBazEyHrC6DboCyBxByBrCyBhDoFZYZYxQgPhDYhDoCxHoCjDaxBoCrF6DrCoCrC6DpFoCqChDbYxBjDwEyBbwByBgDapCzEaxByBrCiDpCiDpCoCyBZoIrCYzBYpCwBrCoCiJ7GapFbYzBqCrCpCbZbZbajDwKpFgDhDoLpCYxEwHxHwBrC6DpFyEpCoCzEwBpCrCarCiDpLyBhDyBpCqCrCwHpCwBrCwBpC4GpCyEpCwE5D4JpCoCpCYxQgPhDYhDoCxHgDrCaxBoCrF6DrCoCrC6DpFoCqChDzBwErFwBpC6DzEqCrCoCyBxEzBYzBqCoC7MgPjDYhDyEpCoFiJ5GqCrCyBpCyBrCoIpCgDpCoCyBpCbZbYzBiJhDqCpCzBoIpCwBrCwBpCgDaZjDapCzBazBxBY7DYqIpCb6GzEyBrCqCoCZoCyBYaYaYaYaYapCzBY7D4DpCoCzE4G7D4DrC6DpFoCqCZrCY5SgPhDYhDoCxHoCjDaxBoCrF6DrCoCrC6DpFoCqChDoCpCqC5JiDrCyBpCyBrCoIpCgDpCoCrCZYyBboF",
     },
     {
-        score = 4660,
+        score = 3420,
         level = 2,
-        text = "hard,2,5000,B4PpCYpCoCxHoCrCYpC6DzEqChJqCrCyBpCarCoIpCoCpCoCrCyEpCbZiDxBiDzBYzBYzBoCrCwBxBzBoCxBbYpIwBzBiD5DyEpCoCzEwBpC6GwByBxBYZyBYzNgPrCwBpCjD4DxE4GyEboCzEiDwBpCqCzEY7MgPrCyHpCapCoCyBbqCpCwKxBoCpCwBpCYzEZYxBYxBbgGrCoCzBwBpFzB6DrCYxQgPpCYpCgD5GoCrCYpC6DzEqChJqCrCyBpCarCoIpCoCpCoCrC4DrCyEpCarCwEhDrCoCqCbqCpCyBpCoCpCqCxBqChDbwHpCgDxEgDjDwBiGYzBoCpCwBrCiDpFqCoFaYaYaYaYaYaYaYaYaYaYaYaYaYaYaYaYaY",
+        text = "hard,4,4472,B4PpCYpCoCxHoCrCYpC6DzEqChJqCrCyBpCarCoIpCoCpCoCrC4DrCyErCiDpCazBoCrCwBpCoCpLwBrCiDpF6DhDoCaZ4DxEwBrCiDwBbiDrCiDhGoCaxBYqCxB4D5DYhGwBrCiDzBwB7DoCrR4PqCbqCpCqCpCzBwHpCgDpCyKpCYyKzBoC6DbYxNgPpCYpCwBzEoC5DYrCiD7DoC5SgPpCwBpCoC5GoCrCwBpCiDzEqChJqCrCyBpCyBrCwHpCoChDoCrCgDrCyEpCajDqCpCqCpCbwHpCYyBZwBzEwBxNwB",
     },
 }

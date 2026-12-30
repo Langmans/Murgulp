@@ -786,3 +786,77 @@ describe("a hunter that uses its spell", function()
         end
     end)
 end)
+
+describe("a hunter's own level", function()
+    it("is at its bottom right, in gold as the level begins with which it went up, and not with discs", function()
+        local client = opened()
+        local view, game = client.Addon.WindowView, client.Addon.controller.game
+        game:StartLevel(2)
+        view:Draw(game, 0)
+        for i, hunter in ipairs(view.hunters) do
+            assert.are.equal(game.hunters[i].level, tonumber(hunter.level.text))
+            assert.is_true(hunter.level.shown and hunter.levelRing.shown)
+            local x, y = hunter.level:GetCenter()
+            local middleX, middleY = hunter.icon:GetCenter()
+            assert.is_true(x > middleX and y < middleY)
+            local gold = view.COLORS[i == game.leveled and "big" or "warning"]
+            assert.are.same(gold, { hunter.level.textColor[1], hunter.level.textColor[2], hunter.level.textColor[3] })
+        end
+        game.machine:Go("playing")
+        view:Draw(game, 0)
+        assert.are.equal(view.COLORS.warning[3], view.hunters[game.leveled].level.textColor[3])
+        client.Addon.db.profile.look = "discs"
+        view:Draw(game, 0)
+        assert.is_false(view.hunters[1].level.shown or view.hunters[1].levelRing.shown)
+    end)
+end)
+
+describe("a small spell", function()
+    local SMALL = {
+        { icon = "Ability_Warrior_Charge", kit = 3330 },
+        { icon = "Ability_Rogue_Sprint", kit = 3339 },
+        { icon = "Spell_Frost_FreezingBreath", kit = 358889 },
+        { icon = "Spell_Arcane_Blink", kit = 3226 },
+    }
+
+    it("is a small icon at the hunter's bottom left while it works, and is heard", function()
+        local client = opened()
+        local view, game = client.Addon.WindowView, client.Addon.controller.game
+        game.paused = true
+        for i, spell in ipairs(SMALL) do
+            local badge = view.hunters[i].spell
+            view:Draw(game, 0)
+            assert.is_false(badge.icon.shown)
+            game.hunters[i].casting = 1
+            view:Draw(game, 0)
+            assert.are.equal("Interface\\Icons\\" .. spell.icon, badge.icon.texture)
+            assert.is_true(badge.icon.shown and badge.ring.shown)
+            assert.is_true(badge.icon:GetCenter() < view.hunters[i].icon:GetCenter())
+            client.played = {}
+            view:OnEvent("spell", i)
+            assert.are.same({ spell.kit }, client.played)
+        end
+    end)
+
+    it("that is a trap lies in the maze, blinks before it goes, and turns the murloc's ring cold", function()
+        local client = opened()
+        local Addon = client.Addon
+        local view, game = Addon.WindowView, Addon.controller.game
+        game.paused = true
+        view:Draw(game, 0)
+        assert.is_false(view.trap.icon.shown)
+        game.trap = { cell = Addon.Maze.Index(2, 2), time = 5, progress = 0, dir = 2 }
+        view:Draw(game, 0)
+        assert.is_true(view.trap.icon.shown)
+        assert.are.equal("Interface\\Icons\\Spell_Frost_FreezingBreath", view.trap.icon.texture)
+        game.trap.time = 0.4
+        view:Draw(game, 0)
+        assert.is_false(view.trap.icon.shown)
+        game.slowed = 1
+        view:Draw(game, 0)
+        assert.are.equal(view.COLORS.freeze[1], view.murloc.body.color[1])
+        client.played = {}
+        view:OnEvent("trapped")
+        assert.are.same({ 29 }, client.played)
+    end)
+end)

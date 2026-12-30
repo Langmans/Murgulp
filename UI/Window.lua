@@ -32,6 +32,7 @@ local COLORS = {
     warning = { 1.00, 1.00, 1.00 },
     spirit = { 0.70, 0.80, 0.90 },
     escape = { 1.00, 0.50, 0.10 },
+    trap = { 0.20, 0.45, 0.90 },
     haste = { 1.00, 0.85, 0.15 },
     freeze = { 0.45, 0.85, 1.00 },
     blast = { 1.00, 0.35, 0.10 },
@@ -79,6 +80,11 @@ local ICONS = {
     rogueEscape = "Ability_Vanish",
     hunterEscape = "Ability_Whirlwind", -- of Deterrence
     mageEscape = "Spell_Frost_Frost", -- of Ice Block
+    -- The small ones.
+    warriorSpell = "Ability_Warrior_Charge",
+    rogueSpell = "Ability_Rogue_Sprint",
+    hunterSpell = "Spell_Frost_FreezingBreath", -- of Frost Trap
+    mageSpell = "Spell_Arcane_Blink",
     ogre = "Achievement_Reputation_Ogre",
     gnoll = "INV_Misc_Head_Gnoll_01",
     centaur = "INV_Misc_Head_Centaur_01",
@@ -96,7 +102,7 @@ local INSET = 0.08
 -- In cells: a figure with its ring, the icon in it, and a plain disc.
 local RING_SIZE, ICON_SIZE, DISC_SIZE = 1.3, 1.12, 0.9
 local COIN_SIZE = 0.45
--- A small icon at a hunter's top right or left, its ring, and how far they are from the hunter's middle.
+-- A small icon at a corner of a hunter, its ring, and how far they are from the hunter's middle.
 local BADGE_SIZE, BADGE_RING, BADGE_AWAY = 0.6, 0.74, 0.5
 
 local WindowView = Addon.View.New({}) --[[@as AddonWindowView]]
@@ -114,12 +120,12 @@ local function Paint(texture, color, alpha)
     texture:SetVertexColor(rgb[1], rgb[2], rgb[3], alpha or 1)
 end
 
----Puts a texture's middle on a place in the maze.
----@param texture Texture
+---Puts the middle of a texture or a text on a place in the maze.
+---@param region Texture|FontString
 ---@param x number in cells
 ---@param y number
-local function PutAt(texture, x, y)
-    texture:SetPoint("CENTER", WindowView.board, "TOPLEFT", (x - 0.5) * CELL, (0.5 - y) * CELL)
+local function PutAt(region, x, y)
+    region:SetPoint("CENTER", WindowView.board, "TOPLEFT", (x - 0.5) * CELL, (0.5 - y) * CELL)
 end
 
 ---@param layer DrawLayer
@@ -168,17 +174,18 @@ local function SetIcon(texture, name, mirrored)
     texture:SetTexCoord(left, right, INSET, 1 - INSET)
 end
 
----@param color string
+---@param name string a key of ICONS
+---@param color? string a key of COLORS, the name without one
 ---@return AddonFigure
-local function Figure(color)
+local function Figure(name, color)
     local figure = {
-        body = Disc("OVERLAY", 1, CELL, color),
+        body = Disc("OVERLAY", 1, CELL, color or name),
         icon = Disc("OVERLAY", 2, CELL * ICON_SIZE, "warning"),
         eye = Disc("OVERLAY", 3, CELL * 0.25, "background"),
-        shows = color,
+        shows = name,
         mirrored = false,
     }
-    SetIcon(figure.icon, color)
+    SetIcon(figure.icon, name)
     return figure
 end
 
@@ -236,6 +243,28 @@ local function DrawBadge(badge, name, x, y, alpha)
     PutAt(badge.icon, x, y)
     badge.ring:SetAlpha(alpha or 1)
     badge.icon:SetAlpha(alpha or 1)
+end
+
+---The hunter's own level at its bottom right, in gold as the level begins with which it went up; not with plain discs.
+---@param figure AddonHunterFigure
+---@param game AddonGame
+---@param hunter AddonHunter
+---@param x number in cells
+---@param y number
+---@param alpha? number
+local function DrawLevel(figure, game, hunter, x, y, alpha)
+    local hasIcons = HasIcons()
+    figure.levelRing:SetShown(hasIcons)
+    figure.level:SetShown(hasIcons)
+    if not hasIcons then return end
+    PutAt(figure.levelRing, x, y)
+    PutAt(figure.level, x, y)
+    figure.levelRing:SetAlpha(alpha or 1)
+    figure.level:SetAlpha(alpha or 1)
+    figure.level:SetFormattedText("%d", hunter.level)
+    local isNew = game.leveled == hunter.number and game:State() == "ready"
+    local rgb = COLORS[isNew and "big" or "warning"]
+    figure.level:SetTextColor(rgb[1], rgb[2], rgb[3])
 end
 
 ---@param parent Frame
@@ -312,12 +341,15 @@ function WindowView:Build(controller)
     ---@type table<number, Texture>
     self.potions = {}
     self.shield = Disc("OVERLAY", 0, CELL * 1.7, "shield")
-    self.murloc, self.power = Figure("murloc"), Figure("haste")
+    self.murloc, self.power, self.trap = Figure("murloc"), Figure("haste"), Figure("hunterSpell", "trap")
     ---@type AddonHunterFigure[]
     self.hunters = {}
     for i, kind in ipairs(Addon.HunterKinds) do
         local hunter = Figure(kind.key) --[[@as AddonHunterFigure]]
-        hunter.class, hunter.race = Badge(kind.key), Badge(kind.key)
+        hunter.class, hunter.race, hunter.spell = Badge(kind.key), Badge(kind.key), Badge("escape")
+        hunter.levelRing = Disc("OVERLAY", 4, CELL * BADGE_RING, "background")
+        hunter.level = self.board:CreateFontString(nil, "OVERLAY", "NumberFontNormalSmall")
+        hunter.level:SetDrawLayer("OVERLAY", 6)
         self.hunters[i] = hunter
     end
 end
@@ -446,16 +478,18 @@ local function DrawFigure(figure, game, actor, color, icon, size, alpha)
     end
 end
 
----The power that lies in the maze, which blinks before it goes.
+---The power or the trap that lies in the maze, which blinks before it goes.
 ---@param figure AddonFigure
 ---@param game AddonGame
-local function DrawPower(figure, game)
-    local power = game.power
-    local isShown = power ~= nil and (power.time > WARNING or math.floor(power.time * 6) % 2 == 1)
+---@param thing? AddonPower|AddonTrap
+---@param color? string
+---@param icon? string
+local function DrawLying(figure, game, thing, color, icon)
+    local isShown = thing ~= nil and (thing.time > WARNING or math.floor(thing.time * 6) % 2 == 1)
     figure.body:SetShown(isShown)
     figure.icon:SetShown(isShown)
     figure.eye:Hide()
-    if power and isShown then DrawFigure(figure, game, power, power.kind, power.kind, 0.85) end
+    if thing and color and icon and isShown then DrawFigure(figure, game, thing, color, icon, 0.85) end
 end
 
 ---@param game AddonGame
@@ -467,12 +501,14 @@ function WindowView:Draw(game, best)
     local dying = game:State() == "dying" and math.max(1 - game.machine.time, 0.05) or 1
     -- The cow is a king as long as the shield works.
     local player = game.shield > 0 and Addon.Themes.Get() and "king" or "murloc"
-    local ring = game.haste > 0 and "haste" or "murloc"
+    local ring = game.slowed > 0 and "freeze" or game.haste > 0 and "haste" or "murloc"
     DrawFigure(self.murloc, game, game.player, ring, player, dying, game.vanish > 0 and HIDDEN or nil)
     self.shield:SetShown(game.shield > 0 and not blink or game.shield <= 0 and game.ward)
     PutAt(self.shield, game:Where(game.player))
     Paint(self.shield, game.shield > 0 and "shield" or "ward", 0.45)
-    DrawPower(self.power, game)
+    local power = game.power
+    DrawLying(self.power, game, power, power and power.kind, power and power.kind)
+    DrawLying(self.trap, game, game.trap, "trap", "hunterSpell")
     for i, hunter in ipairs(game.hunters) do
         local state = hunter.machine.name
         local figure, face, color, alpha = self.hunters[i], Face(hunter), hunter.kind.key, nil
@@ -491,6 +527,9 @@ function WindowView:Draw(game, best)
         local class, race = WindowView.Badges(hunter, icon, face)
         DrawBadge(figure.class, class, x + BADGE_AWAY, y - BADGE_AWAY, alpha)
         DrawBadge(figure.race, race, x - BADGE_AWAY, y - BADGE_AWAY, alpha)
+        local spell = hunter.casting > 0 and HasIcons() and hunter.kind.key .. "Spell" or nil
+        DrawBadge(figure.spell, spell, x - BADGE_AWAY, y + BADGE_AWAY)
+        DrawLevel(figure, game, hunter, x + BADGE_AWAY, y + BADGE_AWAY, alpha)
     end
     self.score:SetFormattedText(L.SCORE, game.score)
     self.best:SetFormattedText(L.BEST, best)

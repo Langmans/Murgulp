@@ -65,14 +65,14 @@ local STAGES = {
 local SHIELD = { 6, 5, 4, 3, 2, 5, 2, 2, 1, 5, 2, 1, 1, 3, 1, 1, 0, 1, 0 }
 local CHARGE = { 20, 30, 40, 40, 40, 50, 50, 50, 60, 60, 60, 80, 80, 80, 100, 100, 100, 100, 120 }
 
--- ahead: the levels it starts further on. hunting, shield: times Normal's. escapes: the hunters have a spell
--- against the shield.
+-- ahead: the levels it starts further on. hunters: the level each hunter starts at. hunting, shield: times
+-- Normal's. spells: the hunters have their small spells. escapes: and one against the shield.
 ---@type table<AddonDifficulty, AddonDifficultyRules>
 local DIFFICULTIES = {
-    easy = { ahead = 0, hunting = 0.9, shield = 1.5, leastShield = 3, escapes = false },
-    normal = { ahead = 0, hunting = 1, shield = 1, leastShield = 0, escapes = false },
-    nospells = { ahead = 4, hunting = 1, shield = 1, leastShield = 0, escapes = false },
-    hard = { ahead = 4, hunting = 1, shield = 1, leastShield = 0, escapes = true },
+    easy = { ahead = 0, hunters = 1, hunting = 0.9, shield = 1.5, leastShield = 3, spells = false, escapes = false },
+    normal = { ahead = 0, hunters = 1, hunting = 1, shield = 1, leastShield = 0, spells = true, escapes = false },
+    nospells = { ahead = 4, hunters = 2, hunting = 1, shield = 1, leastShield = 0, spells = false, escapes = false },
+    hard = { ahead = 4, hunters = 2, hunting = 1, shield = 1, leastShield = 0, spells = true, escapes = true },
 }
 
 local Levels = {} --[[@as AddonLevels]]
@@ -103,6 +103,8 @@ function Levels.Rules(level, difficulty)
         phases = stage.phases,
         hunting = stage.hunting * own.hunting,
         shield = math.max(SHIELD[math.min(level, #SHIELD)] * own.shield, own.leastShield),
+        hunters = own.hunters,
+        spells = own.spells,
         escapes = own.escapes,
         charge = CHARGE[math.min(level, #CHARGE)] * (maze.potion + maze.big) / CLASSIC_POTIONS,
     }

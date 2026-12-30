@@ -21,11 +21,12 @@ local queue = {}
 ---@type table<number, number>
 local first = {}
 
----Whether a cell is on or right beside a hunter that hunts.
+---Whether a cell has a trap, or is on or right beside a hunter that hunts.
 ---@param game AddonGame
 ---@param cell number
 ---@return boolean
 local function IsDangerous(game, cell)
+    if game.trap and game.trap.cell == cell then return true end
     local x, y = Maze.Position(cell)
     for _, hunter in ipairs(game.hunters) do
         local hunterX, hunterY = game:Where(hunter)

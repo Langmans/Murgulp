@@ -8,6 +8,8 @@
 - The icon of their class small beside a face, and both beside a sheep on the run.
 - Or be a cow, hunted by the heroes of another world: painted portraits, a church, a field, and a real moo.
 - Powers: now and then one lies where the coins are gone. Sprint, Frost Nova, Goblin Sapper Charge, Vanish or Power Word: Shield.
+- Every adventurer has a level of its own, small beside its face. With each level you clear one of them goes up, and is a little faster.
+- From level 2 on it has a small spell: Charge, Sprint, Frost Trap or Blink. Not on Easy, and not on Hard without spells.
 - Whoever hunts you is heard now and then as it comes near.
 - Every level begins with the murloc's cry.
 - Gold coins to swallow, that clink; red dots with plain discs.

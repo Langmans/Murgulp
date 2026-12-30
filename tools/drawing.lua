@@ -106,9 +106,8 @@ local function edges(x, y)
     if y < Maze.HEIGHT then add(strip, left, top + CELL, CELL, CELL / 4, "#000", 0.5) end
 end
 
-local view = Addon.View.New({})
-function view:Draw(game)
-    parts = {}
+---A moment of a game, in parts.
+local function draw(game)
     local width, height = Maze.WIDTH * CELL, Maze.HEIGHT * CELL
     add('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -30 %d %d" font-family="sans-serif">', width, height + 30)
     add('<rect y="-30" width="%d" height="%d" fill="%s"/>', width, height + 30, hex("background"))
@@ -153,14 +152,26 @@ function view:Draw(game)
             disc(x, y, Window.BADGE_RING, hunter.kind.key, spirit and 0.35 or 1)
             icon(badge, x, y, Window.BADGE_SIZE, spirit and 0.35 or 1)
         end
+        local x, y = game:Where(hunter)
+        x, y = x + Window.BADGE_AWAY, y + Window.BADGE_AWAY
+        disc(x, y, Window.BADGE_RING, "background", spirit and 0.35 or 1)
+        local level =
+            '<text x="%.1f" y="%.1f" fill="#ffffff" font-size="11" text-anchor="middle" opacity="%.2f">%d</text>'
+        add(level, (x - 0.5) * CELL, (y - 0.5) * CELL + 4, spirit and 0.35 or 1, hunter.level)
     end
     add("</svg>")
 end
 
----Whether this is a moment worth drawing: the shield up, one hunter slain and others fleeing; and a power there.
+---Whether this is a moment worth drawing: the shield up, one hunter slain and others fleeing; and a power there, on the
+---second level, when one hunter is ahead of the others. For the cow none, as only her own pictures are at hand.
 local function pretty(game)
-    if not isCow and not game.power then return false end
+    if isCow == (game.power ~= nil) or game.trap or not isCow and game.level < 2 then return false end
     local fleeing, spirits = 0, 0
+    for i, hunter in ipairs(game.hunters) do
+        local other, power = game.hunters[i % 4 + 1], game.power
+        if Maze.Distance(hunter.cell, other.cell) < 4 then return false end
+        if power and Maze.Distance(hunter.cell, power.cell) < 4 then return false end
+    end
     for _, hunter in ipairs(game.hunters) do
         if hunter.machine.name == "fleeing" then fleeing = fleeing + 1 end
         if hunter.machine.name == "spirit" then
@@ -179,17 +190,20 @@ end
 local function play(seed)
     math.randomseed(seed)
     local controller = Addon.Controller.New(
-        view,
+        Addon.View.New({}),
         { name = "Murgulp", bestScores = { normal = 0 }, records = {} },
         math.random,
         "normal"
     )
     controller:Open()
     local game = controller.game
-    while game:State() ~= "over" and game.level == 1 do
+    while game:State() ~= "over" and game.level <= 2 do
         game:Turn(Addon.Bot.Steer(game) or Maze.LEFT)
         controller:Tick(0.05)
-        if pretty(game) then return true end
+        if pretty(game) then
+            draw(game)
+            return true
+        end
     end
     return false
 end

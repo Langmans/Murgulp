@@ -134,11 +134,14 @@ end
 ---Where a hunter goes when it hunts, or rests from that.
 ---@param hunter AddonHunter
 ---@return number dir
+---@return boolean isAfter whether it is after the murloc now
 local function Hunt(hunter)
     local kind, game = hunter.kind, hunter.game
-    if game.vanish > 0 then return Anywhere(hunter) end
-    if game:IsScattering() and game:Charge(hunter) == 0 then return Toward(hunter, kind.cornerX, kind.cornerY) end
-    return Toward(hunter, kind.target(game, hunter))
+    if game.vanish > 0 then return Anywhere(hunter), false end
+    if game:IsScattering() and game:Charge(hunter) == 0 then
+        return Toward(hunter, kind.cornerX, kind.cornerY), false
+    end
+    return Toward(hunter, kind.target(game, hunter)), true
 end
 
 ---The states of a hunter. steer says where it goes at a cell; without one it stands still.
@@ -160,7 +163,14 @@ Addon.HunterStates = {
         end,
     },
     hunting = {
-        steer = Hunt,
+        leave = function(hunter)
+            hunter.casting = 0
+        end,
+        steer = function(hunter)
+            local dir, isAfter = Hunt(hunter)
+            if isAfter and Addon.Spells.Try(hunter, dir) then dir = Hunt(hunter) end
+            return dir
+        end,
     },
     -- From a murloc with Divine Shield.
     fleeing = {
