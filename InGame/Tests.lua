@@ -54,10 +54,10 @@ function Tests:CallsExist()
     -- Methods of frames and textures the window needs.
     local frame = CreateFrame("Frame")
     frame:Hide()
-    for _, name in ipairs({ "SetPropagateKeyboardInput", "EnableKeyboard" }) do
+    for _, name in ipairs({ "SetPropagateKeyboardInput", "EnableKeyboard", "CreateMaskTexture" }) do
         if not frame[name] then missing[#missing + 1] = name end
     end
-    if not frame:CreateTexture().SetMask then missing[#missing + 1] = "SetMask" end
+    if not frame:CreateTexture().AddMaskTexture then missing[#missing + 1] = "AddMaskTexture" end
     AreEqual("", table.concat(missing, ", "))
 end
 

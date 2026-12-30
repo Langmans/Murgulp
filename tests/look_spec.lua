@@ -257,6 +257,21 @@ describe("the figures", function()
         assert.are.same({ 0, 1, 0, 1 }, small().texCoord)
     end)
 
+    it("cuts every figure and coin round once, also in the levels after the first", function()
+        local client = opened()
+        local controller, view = client.Addon.controller, client.Addon.WindowView
+        controller.game:StartLevel(2)
+        local round = { view.shield, view.murloc.body, view.murloc.icon, view.hunters[1].class.icon }
+        for _, potion in pairs(view.potions) do
+            round[#round + 1] = potion
+        end
+        for _, texture in ipairs(round) do
+            assert.are.equal(1, #texture.masks)
+            assert.are.equal("Interface\\CharacterFrame\\TempPortraitAlphaMask", texture.masks[1].texture)
+            assert.are.equal(texture, texture.masks[1].covers)
+        end
+    end)
+
     it("can lose the murloc, or freeze, and a power has its icon and its sound", function()
         local client = opened()
         local game, view = client.Addon.controller.game, client.Addon.WindowView

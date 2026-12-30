@@ -416,6 +416,9 @@ function NewClient(opts)
         end
         self.points[#self.points + 1] = { point, relativeTo, relativePoint, x, y }
     end
+    function Region:SetAllPoints(other)
+        self.covers = other or self.parent
+    end
     function Region:ClearAllPoints()
         self.points = {}
     end
@@ -448,7 +451,12 @@ function NewClient(opts)
             return client.atlases[atlas] and { width = 128, height = 128 } or nil
         end,
     }
+    -- A file as its mask and a part of the picture do not go together; a mask of its own (AddMaskTexture) does.
+    function Region:SetMask(file)
+        self.mask = file ~= "" and file or nil
+    end
     function Region:SetTexCoord(left, right, top, bottom)
+        assert(not self.mask, "Texture:SetTexCoord(): Cannot set tex coords when texture has mask.")
         self.texCoord = { left, right, top, bottom }
     end
     function Region:SetDesaturated(desaturated)
@@ -489,6 +497,14 @@ function NewClient(opts)
     end
     function Region:CreateTexture()
         return newRegion({ parent = self, kind = "Texture" })
+    end
+    function Region:CreateMaskTexture()
+        return newRegion({ parent = self, kind = "MaskTexture" })
+    end
+    function Region:AddMaskTexture(mask)
+        assert(mask.kind == "MaskTexture", "AddMaskTexture with something that is not a mask")
+        self.masks = self.masks or {}
+        self.masks[#self.masks + 1] = mask
     end
     -- A template brings a font; without one the text needs SetFont before SetText.
     function Region:CreateFontString(_, _, template)

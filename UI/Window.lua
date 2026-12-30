@@ -128,6 +128,15 @@ local function PutAt(region, x, y)
     region:SetPoint("CENTER", WindowView.board, "TOPLEFT", (x - 0.5) * CELL, (0.5 - y) * CELL)
 end
 
+---Cuts a texture round, for good. By a mask of its own: with SetMask the client refuses SetTexCoord.
+---@param texture Texture
+local function Round(texture)
+    local mask = WindowView.board:CreateMaskTexture()
+    mask:SetTexture(DISC, "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
+    mask:SetAllPoints(texture)
+    texture:AddMaskTexture(mask)
+end
+
 ---@param layer DrawLayer
 ---@param level number
 ---@param size number
@@ -136,7 +145,7 @@ end
 local function Disc(layer, level, size, color)
     local disc = WindowView.board:CreateTexture(nil, layer, nil, level)
     disc:SetTexture(WHITE)
-    disc:SetMask(DISC)
+    Round(disc)
     disc:SetSize(size, size)
     Paint(disc, color)
     return disc
@@ -421,7 +430,7 @@ function WindowView:ShowLevel(game, kind)
         local potion, isNew = pool:Acquire()
         if isNew then
             potion:SetTexture(WHITE)
-            potion:SetMask(DISC)
+            Round(potion)
         end
         local Show = big and ShowBig or ShowSmall
         Show(potion)
