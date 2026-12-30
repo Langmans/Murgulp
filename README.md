@@ -5,6 +5,11 @@
 ![WoW Forever](https://img.shields.io/badge/WoW-Forever%20(16001)-c79c6e)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
+> [!NOTE]
+> **Inspiration:** my brother. I was telling him about the addons I make, and that people build minigames in World of Warcraft
+> too. Then he asked whether that old arcade game was in it yet, the one with the maze, the dots and the four ghosts. We could
+> not find one, so now there is a murloc.
+
 A maze game with a murloc, in a window in World of Warcraft: slurp up all the gold while four
 adventurers hunt you. Divine Shield lies there four times: for a few seconds they flee, and you can catch
 them.
