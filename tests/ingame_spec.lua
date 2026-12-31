@@ -21,6 +21,18 @@ local function FakeWoWUnit()
         if not value then error("expected true", 2) end
     end
     unit.Exists = unit.IsTrue
+    local replaced = {}
+    function unit.Replace(from, key, value)
+        replaced[#replaced + 1] = { from, key, from[key] }
+        from[key] = value
+    end
+    -- The real one does this after every test, also a failed one.
+    function unit.ClearReplaces()
+        for i = #replaced, 1, -1 do
+            local from, key, value = unpack(replaced[i])
+            from[key], replaced[i] = value, nil
+        end
+    end
     return unit
 end
 
@@ -46,8 +58,12 @@ describe("the in-game tests", function()
             assert.are.equal(5, #unit.groups[1].tests)
             for _, test in ipairs(unit.groups[1].tests) do
                 local ok, err = pcall(test.run)
+                unit.ClearReplaces()
                 assert(ok, test.name .. ": " .. tostring(err))
             end
+            -- They run at every login and reload, so the player should hear nothing of them.
+            assert.are.equal(#game.played, game.stopped)
+            assert.is_true(game.Addon.db.profile.sounds)
         end)
     end
 

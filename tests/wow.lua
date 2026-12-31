@@ -133,8 +133,8 @@ function NewClient(opts)
     -- Chat. client.guild, client.group ("party", "raid" or "instance") and client.chatLocked say what the
     -- player is in; client.said keeps what was sent. The real client drops or refuses the rest.
     client.said, client.wire = {}, {}
-    -- client.played: the sound kits played.
-    client.played = {}
+    -- client.played: the sound kits played; client.stopped: how many of those were stopped at once.
+    client.played, client.stopped = {}, 0
     function PlaySound(kit)
         assert(type(kit) == "number", "PlaySound takes a sound kit's number")
         client.played[#client.played + 1] = kit
@@ -148,7 +148,9 @@ function NewClient(opts)
         client.played[#client.played + 1] = name
         return true, #client.played
     end
-    function StopSound() end
+    function StopSound()
+        client.stopped = client.stopped + 1
+    end
     function GetCVar()
         return "1"
     end

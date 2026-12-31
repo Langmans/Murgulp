@@ -98,6 +98,9 @@ end
 function Tests:WindowShowsTheMaze()
     if InCombatLockdown() then return end
     local controller, view, Maze = Addon.controller, Addon.WindowView, Addon.Maze
+    -- Without the cry a level begins with, as WoWUnit runs this five times at every login and reload. It puts
+    -- the option back after the test.
+    Unit.Replace(Addon.db.profile, "sounds", false)
     controller:Open()
     AreEqual(Maze.count.potion, view.drops:GetNumActive())
     AreEqual(Maze.count.big, view.bigs:GetNumActive())

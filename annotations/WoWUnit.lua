@@ -13,6 +13,7 @@
 ---@field IsTrue fun(value: WoWUnitValue)
 ---@field IsFalse fun(value: WoWUnitValue)
 ---@field Exists fun(value: WoWUnitValue)
+---@field Replace fun(from: table, key: string, value: WoWUnitValue) for as long as the test takes
 
 ---@type WoWUnitLibrary?
 WoWUnit = nil
