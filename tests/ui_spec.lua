@@ -287,8 +287,7 @@ describe("the demo", function()
         client:slash("")
         client.Addon:GetOptionsTable().args.general.args.demo.func()
         assert.is_true(controller.demo)
-        client.inCombat = true
-        client:fire("PLAYER_REGEN_DISABLED")
+        client:fight()
         client:slash("demo")
         assert.is_false(controller.shown)
         assert.is_true(client:printedContains("Not in combat."))
@@ -327,6 +326,67 @@ describe("the window", function()
         assert.is_true(view.frame.propagates)
     end)
 
+    it("takes the keys it plays with off the character, only while the game goes on", function()
+        local client, view, controller = window()
+        local function Free(key)
+            return GetBindingAction(key, true) == client.bindings[key]
+        end
+        for _, key in ipairs({ "UP", "LEFT", "DOWN", "RIGHT", "W", "A", "S", "D", "P", "TAB" }) do
+            assert.are.same({ owner = view.frame, command = "" }, client.overrides[key])
+        end
+        assert.is_nil(client.overrides.ENTER)
+        controller:Key("P")
+        controller:Tick(0)
+        assert.is_true(Free("W"))
+        controller:Key("P")
+        controller:Tick(0)
+        assert.is_false(Free("W"))
+        controller.game.machine:Go("over")
+        controller:Tick(0)
+        assert.is_true(Free("W"))
+        controller:Pause()
+        controller:Tick(0)
+        assert.is_false(Free("W"))
+        controller:Key("ESCAPE")
+        assert.is_true(Free("W"))
+        assert.is_true(Free("TAB"))
+        assert.are.same({}, client.errors)
+    end)
+
+    -- The whole interface hidden, with Alt-Z: the client runs OnHide of all in it, and no OnUpdate.
+    it("gives the keys back when the interface is hidden, and takes them again after", function()
+        local client, view, controller = window()
+        view.frame.scripts.OnHide(view.frame)
+        assert.are.same({}, client.overrides)
+        controller:Tick(0)
+        assert.are.equal("", GetBindingAction("W", true))
+    end)
+
+    it("starts the demo with Tab, and gives the own game back with it, paused", function()
+        local _, view, controller = window()
+        local own = controller.game
+        view.frame.scripts.OnKeyDown(view.frame, "TAB")
+        assert.is_false(view.frame.propagates)
+        assert.is_true(controller.demo)
+        assert.are_not.equal(own, controller.game)
+        view.frame.scripts.OnKeyDown(view.frame, "TAB")
+        assert.is_false(controller.demo)
+        assert.are.equal(own, controller.game)
+        assert.is_true(own.paused)
+    end)
+
+    it("begins a new game when Tab ends the demo and there is none to go back to", function()
+        local client, _, controller = window()
+        client:slash("")
+        controller.game = nil
+        client:slash("demo")
+        local demo = controller.game
+        controller:Key("TAB")
+        assert.is_false(controller.demo)
+        assert.are_not.equal(demo, controller.game)
+        assert.are.equal("ready", controller.game:State())
+    end)
+
     it("lets key bindings with Shift, Ctrl or Alt through", function()
         local client, view, controller = window()
         client.modifier = true
@@ -359,10 +419,10 @@ describe("the window", function()
 
     it("goes away for a fight, and does not open during one", function()
         local client, view = window()
-        client.inCombat = true
+        client:fight()
         view.frame.scripts.OnKeyDown(view.frame, "LEFT")
-        client:fire("PLAYER_REGEN_DISABLED")
         assert.is_false(view.frame:IsShown())
+        assert.are.same({}, client.overrides)
         assert.is_true(client:printedContains("/" .. client.Addon.SLASH_ALIAS))
         local lines = #client.printed
         client:fire("PLAYER_REGEN_DISABLED")

@@ -409,6 +409,8 @@
 ---@field BADGE_AWAY number in cells
 ---@field Badges fun(hunter: AddonHunter, icon: string, face: string): string?, string?
 ---@field ApplyLook fun(self: AddonWindowView)
+---@field held? boolean whether the game has the keys it is played with, not the character
+---@field HoldKeys fun(self: AddonWindowView, held: boolean)
 ---@field Build fun(self: AddonWindowView, controller: AddonController)
 ---@field frame Frame
 ---@field board Frame
@@ -428,6 +430,7 @@
 ---@field hunters AddonHunterFigure[]
 
 ---@class AddonController
+---@field DIRECTIONS table<string, number> per key to move, where to
 ---@field view AddonView
 ---@field store AddonStore
 ---@field random fun(n: number): number
@@ -448,7 +451,7 @@
 ---@field OnRecord? fun() told when there is a new best game
 ---@field StartDemo fun(self: AddonController, watched?: AddonWatched)
 ---@field EndDemo fun(self: AddonController)
----@field TakeOver fun(self: AddonController, dir: number)
+---@field TakeOver fun(self: AddonController, dir?: number)
 ---@field PlayDemo fun(self: AddonController, elapsed: number)
 ---@field KeepBest fun(self: AddonController)
 ---@field Open fun(self: AddonController)

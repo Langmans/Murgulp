@@ -127,6 +127,22 @@ function NewClient(opts)
             return unpack(results, 1, results.n)
         end
     end
+    -- The player's own keys, and what a frame has put over them: "" for nothing at all. Protected in combat.
+    client.bindings, client.overrides = { W = "MOVEFORWARD", TAB = "TARGETNEARESTENEMY" }, {}
+    function SetOverrideBinding(owner, _, key, command)
+        assert(not client.inCombat, "SetOverrideBinding in combat")
+        client.overrides[key] = { owner = owner, command = command }
+    end
+    function ClearOverrideBindings(owner)
+        assert(not client.inCombat, "ClearOverrideBindings in combat")
+        for key, override in pairs(client.overrides) do
+            if override.owner == owner then client.overrides[key] = nil end
+        end
+    end
+    function GetBindingAction(key, checkOverride)
+        local override = checkOverride and client.overrides[key]
+        return override and override.command or not override and client.bindings[key] or ""
+    end
     function IsModifierKeyDown()
         return client.modifier == true
     end
@@ -676,6 +692,12 @@ function NewClient(opts)
             if frame.events[event] and frame.scripts.OnEvent then frame.scripts.OnEvent(frame, event, ...) end
         end
         return self
+    end
+
+    ---Starts a fight: the client locks right after the event.
+    function client:fight()
+        self:fire("PLAYER_REGEN_DISABLED")
+        self.inCombat = true
     end
 
     ---Moves the clock on in steps of a tenth of a second: each step runs the timers that came due (a

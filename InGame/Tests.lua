@@ -38,6 +38,8 @@ function Tests:CallsExist()
         "Screenshot",
         "CreateTexturePool",
         "InCombatLockdown",
+        "SetOverrideBinding",
+        "ClearOverrideBindings",
         "C_ChatInfo.SendChatMessage",
         "C_ChatInfo.InChatMessagingLockdown",
         "LE_PARTY_CATEGORY_INSTANCE",
@@ -92,6 +94,19 @@ end
 function Tests:SavedDataIsLoaded()
     Exists(Addon.db)
     AreEqual(Addon.db.sv, _G[Addon.Global("DB")])
+end
+
+-- The character stands still while the murloc moves, and has its keys back after.
+function Tests:KeysAreOnlyTheGames()
+    if InCombatLockdown() then return end
+    local controller, own = Addon.controller, GetBindingAction("W", true)
+    Unit.Replace(Addon.db.profile, "sounds", false)
+    controller:Open()
+    local during = GetBindingAction("W", true)
+    controller:Close()
+    controller.game = nil
+    AreEqual("", during)
+    AreEqual(own, GetBindingAction("W", true))
 end
 
 -- The window on real frames: every potion has a texture of its own in its place, and a drunk one goes.

@@ -85,7 +85,7 @@ L.freeze = "Frozen!"
 L.blast = "Boom!"
 L.vanish = "Where did it go?"
 L.ward = "Protected!"
-L.KEYS = "Arrows or WASD: move   P: pause   Esc: close"
+L.KEYS = "Arrows or WASD: move   P: pause   Tab: demo   Esc: close"
 
 L.FIGHT = "Paused for the fight: type %s to go on."
 L.NOT_IN_COMBAT = "Not in combat."

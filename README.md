@@ -24,12 +24,14 @@ them.
 |---|---|
 | Arrows or W A S D | move |
 | P | pause, go on, or a new game |
+| Tab | the game plays by itself, and back |
 | Esc | close |
 
-`/gulp demo` lets the murloc play by itself. A key to move ends the demo; your own game waits for you,
-and your best score stays yours.
+`/gulp demo`, or Tab, lets the murloc play by itself. Tab or a key to move ends the demo; your own game waits
+for you, and your best score stays yours.
 
-Every other key keeps doing what it does. In a fight the game pauses and closes by itself.
+Your character stands still while you play, and walks again when the game is paused. Every other key keeps
+doing what it does. In a fight the game pauses and closes by itself.
 
 | Adventurer | Hunts by |
 |---|---|

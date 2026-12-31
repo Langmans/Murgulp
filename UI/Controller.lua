@@ -27,6 +27,7 @@ local SALTS = 2 ^ 31 - 1
 
 local Controller = {} --[[@as AddonController]]
 Controller.__index = Controller
+Controller.DIRECTIONS = DIRECTIONS
 Addon.Controller = Controller
 
 ---@param view AddonView
@@ -79,8 +80,8 @@ function Controller:EndDemo()
     self.game = (own and own:State() ~= "over" and own or nil) --[[@as AddonGame]]
 end
 
----A key to move during the demo: the player takes over, with the own game, paused, or a new one.
----@param dir number
+---The player takes over from the demo, with the own game, paused, or a new one.
+---@param dir? number where to, when it was a key to move
 function Controller:TakeOver(dir)
     self:EndDemo()
     if self.game then
@@ -88,7 +89,7 @@ function Controller:TakeOver(dir)
         self.view:ShowLevel(self.game)
     else
         self:NewGame()
-        self.game:Turn(dir)
+        if dir then self.game:Turn(dir) end
     end
 end
 
@@ -177,6 +178,13 @@ function Controller:Key(key)
         return true
     elseif key == "P" then
         self:Pause()
+        return true
+    elseif key == "TAB" then
+        if self.demo then
+            self:TakeOver()
+        else
+            self:StartDemo()
+        end
         return true
     end
     local dir = DIRECTIONS[key]

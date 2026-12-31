@@ -327,6 +327,10 @@ function WindowView:Build(controller)
     frame:SetScript("OnUpdate", function(_, elapsed)
         controller:Tick(elapsed)
     end)
+    -- Also when the whole interface is hidden (Alt-Z); the next frame drawn takes the keys again.
+    frame:SetScript("OnHide", function()
+        self:HoldKeys(false)
+    end)
 
     self.board = CreateFrame("Frame", nil, frame)
     self.board:SetPoint("TOPLEFT", MARGIN, -TOP)
@@ -361,6 +365,24 @@ function WindowView:Build(controller)
         hunter.level:SetDrawLayer("OVERLAY", 6)
         self.hunters[i] = hunter
     end
+end
+
+---Takes the keys the game is played with off the character, or gives them back. To keep them from going on
+---(OnKeyDown) does not always stop the character. Not in combat, when the client allows neither; the window
+---goes just before that.
+---@param held boolean
+function WindowView:HoldKeys(held)
+    if held == self.held then return end
+    self.held = held
+    if not held then
+        ClearOverrideBindings(self.frame)
+        return
+    end
+    for key in pairs(Addon.Controller.DIRECTIONS) do
+        SetOverrideBinding(self.frame, true, key, "")
+    end
+    SetOverrideBinding(self.frame, true, "P", "")
+    SetOverrideBinding(self.frame, true, "TAB", "")
 end
 
 ---@param shown boolean
@@ -504,6 +526,8 @@ end
 ---@param game AddonGame
 ---@param best number
 function WindowView:Draw(game, best)
+    -- While it is paused or over, the player can walk on.
+    self:HoldKeys(not game.paused and game:State() ~= "over")
     -- On and off by turns, for what is about to end.
     local blink = game.shield < WARNING and math.floor(game.shield * 6) % 2 == 0
     -- Slain, it shrinks away.
